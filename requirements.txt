@@ -1,0 +1,5 @@
+flask
+pydantic[email]
+pydantic-settings
+pymysql
+spectree
