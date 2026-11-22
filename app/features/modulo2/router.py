@@ -1,4 +1,18 @@
-# from flask import Blueprint
+"""Endpoints de gestion de Flota"""
+
+from flask import Blueprint
+# from spectree import Response
+from app.core.docs import spec
+
+fleet_bp = Blueprint("fleet", __name__, url_prefix="/fleet")
+
+@fleet_bp.get("/")
+@spec.validate(tags=["Flota"])
+def ejemplo():
+    pass
+
+
+
 # from spectree import Response
 # from app.core.docs import spec
 
