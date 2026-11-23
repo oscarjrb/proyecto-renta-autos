@@ -1,5 +1,5 @@
 DROP DATABASE IF EXISTS rentaCar;
-CREATE DATABASE rentaCar
+CREATE DATABASE rentaCar;
 USE rentaCar;
 
 create table Departamentos(
@@ -20,9 +20,9 @@ create table Categorias_Presupuesto(
 	constraint CHK_Categorias_Presupuesto_monto_garantia check (monto_garantia >= 0)
 );
 
-create table Categorias_Terreno(
-	id_Categoria_Terreno int auto_increment primary key,
-	nombre_Terreno varchar(50) unique not null,
+create table Categorias_Vehiculo(
+	id_Categoria_Vehiculo int auto_increment primary key,
+	nombre varchar(50) unique not null,
 	descripcion text null
 );
 
@@ -168,7 +168,6 @@ create table Modelos(
 	id_Modelo int auto_increment primary key,
 	id_Marca int not null,
 	nombre_Modelo varchar(50) not null,
-	tipo_Carroceria varchar(50) not null,
 	constraint FK_MODELOS_MARCAS foreign key (id_Marca) references Marcas(id_Marca)
 	on delete restrict on update cascade,
 	unique (id_Marca, nombre_Modelo)
@@ -178,7 +177,7 @@ create table Versiones(
 	id_Version int auto_increment primary key,
 	id_Modelo int not null,
 	id_Categoria_Presupuesto int not null,
-	id_Categoria_Terreno int not null,
+	id_Categoria_Vehiculo int not null,
 	nombre_Version varchar(50) not null,
 	anio year not null,
 	id_Transmision int not null,
@@ -194,7 +193,7 @@ create table Versiones(
 	on delete restrict on update cascade,
 	constraint FK_VERSIONES_CATEGORIASPRESUPUESTO foreign key (id_Categoria_Presupuesto) references Categorias_Presupuesto(id_Categoria_Presupuesto)
 	on delete restrict on update cascade,
-	constraint FK_VERSIONES_CATEGORIASTERRENO foreign key (id_Categoria_Terreno) references Categorias_Terreno(id_Categoria_Terreno)
+	constraint FK_VERSIONES_CATEGORIASTERRENO foreign key (id_Categoria_Vehiculo) references Categorias_Vehiculo(id_Categoria_Vehiculo)
 	on delete restrict on update cascade,
 	constraint FK_VERSIONES_TRANSMISIONES foreign key (id_Transmision) references Tipos_Transmision(id_Transmision)
 	on delete restrict on update cascade,
