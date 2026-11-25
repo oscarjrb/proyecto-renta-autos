@@ -21,10 +21,10 @@ insert into Categorias_Presupuesto (nombre_Gama, descripcion, monto_garantia) va
 ('Todoterreno', 'Unidades 4x4 preparadas para rutas exigentes', 7000.00),
 ('Comercial', 'Vehículos utilitarios para carga o transporte grupal', 6000.00);
 
-insert into Categorias_Terreno (nombre_Terreno, descripcion) values
-('Pavimento', 'Apto para calles pavimentadas y carreteras urbanas'),
-('Mixto', 'Apto para ciudad y caminos de terracería en buen estado'),
-('Off-Road', 'Apto para terrenos irregulares, pendientes y zonas rurales');
+insert into Categorias_Vehiculo (nombre, descripcion) values
+('Sedan', 'Apto para calles pavimentadas y carreteras urbanas'),
+('SUV', 'Apto para ciudad y caminos de terracería en buen estado'),
+('Pickup', 'Apto para terrenos irregulares, pendientes y zonas rurales');
 
 insert into Tipos_Transmision (nombre_Transmision) values
 ('Manual'),
@@ -151,14 +151,14 @@ insert into Sucursales (id_Ciudad, nombre_Sucursal, direccion, telefono, capacid
 (4, 'Sucursal La Ceiba', 'Bulevar 15 de Septiembre, La Ceiba', '+504 2440-5566', 25, 1),
 (5, 'Sucursal Comayagua', 'Salida hacia Tegucigalpa, Barrio Torondón, Comayagua', '+504 2772-4433', 20, 0);
 
-insert into Modelos (id_Marca, nombre_Modelo, tipo_Carroceria) values
-(1, 'Yaris', 'Sedán'),
-(1, 'Hilux', 'Pickup'),
-(2, 'Tucson', 'SUV'),
-(3, 'Rio', 'Sedán'),
-(5, 'Ranger', 'Pickup');
+insert into Modelos (id_Marca, nombre_Modelo) values
+(1, 'Yaris'),
+(1, 'Hilux'),
+(2, 'Tucson'),
+(3, 'Rio'),
+(5, 'Ranger');
 
-insert into Versiones (id_Modelo, id_Categoria_Presupuesto, id_Categoria_Terreno, nombre_Version, anio, id_Transmision, id_Combustible, numero_Puertas, capacidad_Pasajeros, tarifa_Diaria) values
+insert into Versiones (id_Modelo, id_Categoria_Presupuesto, id_Categoria_Vehiculo, nombre_Version, anio, id_Transmision, id_Combustible, numero_Puertas, capacidad_Pasajeros, tarifa_Diaria) values
 (1, 1, 1, 'XLE', 2024, 2, 1, 4, 5, 1150.00),
 (2, 4, 3, 'SR 4x4', 2025, 1, 2, 4, 5, 2200.00),
 (3, 2, 2, 'GLS', 2024, 2, 1, 5, 5, 1650.00),
