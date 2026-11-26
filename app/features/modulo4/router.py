@@ -37,7 +37,7 @@ bp = Blueprint(
     static_folder="static",
 )
 
-URL_LOGIN = "/login"  # Cambiar por la ruta real cuando este el login
+URL_LOGIN = "/login" # Cambiar por la ruta real cuando este el login
 
 def revisar_sesion():
     # Verifica que exista un usuario en sesion antes de entrar
