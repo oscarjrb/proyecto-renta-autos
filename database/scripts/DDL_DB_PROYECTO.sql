@@ -2,145 +2,13 @@ DROP DATABASE IF EXISTS rentaCar;
 CREATE DATABASE rentaCar;
 USE rentaCar;
 
+-- Tabla: Departamentos
 create table Departamentos(
 	id_Departamento int auto_increment primary key,
 	nombre_Departamento varchar(50) unique not null
 );
 
-create table Marcas(
-	id_Marca int auto_increment primary key,
-	nombre_Marca varchar(50) unique not null
-);
-
-create table Categorias_Presupuesto(
-	id_Categoria_Presupuesto int auto_increment primary key,
-	nombre_Gama varchar(50) unique not null,
-	descripcion text null,
-	monto_garantia decimal(10,2) not null,
-	constraint CHK_Categorias_Presupuesto_monto_garantia check (monto_garantia >= 0)
-);
-
-create table Categorias_Vehiculo(
-	id_Categoria_Vehiculo int auto_increment primary key,
-	nombre varchar(50) unique not null,
-	descripcion text null
-);
-
-create table Tipos_Transmision(
-	id_Transmision int auto_increment primary key,
-	nombre_Transmision varchar(50) unique not null
-);
-
-create table Tipos_Combustible(
-	id_Combustible int auto_increment primary key,
-	nombre_Combustible varchar(50) unique not null
-);
-
-create table Estados_Vehiculo(
-	id_Estado int auto_increment primary key,
-	nombre_Estado varchar(50) unique not null
-);
-
-create table Roles(
-	id_Rol int auto_increment primary key,
-	nombre_Rol varchar(50) unique not null
-);
-
-create table Estados_Usuario(
-	id_Estado_Usuario int auto_increment primary key,
-	nombre_Estado varchar(50) unique not null
-);
-
-create table Tipos_Empleado(
-	id_Tipo_Empleado int auto_increment primary key,
-	nombre_Tipo_Empleado varchar(50) unique not null,
-	descripcion text null
-);
-
-create table Estados_Empleado(
-	id_Estado_Empleado int auto_increment primary key,
-	nombre_Estado_Empleado varchar(50) unique not null,
-	descripcion text null
-);
-
-create table Tipos_Adquisicion(
-	id_Tipo_Adquisicion int auto_increment primary key,
-	nombre_Tipo_Adquisicion varchar(50) unique not null,
-	descripcion text null
-);
-
-create table Proveedores(
-	id_Proveedor int auto_increment primary key,
-	nombre_Proveedor varchar(150) unique not null,
-	rtn_Proveedor varchar(14) unique not null,
-	telefono varchar(30) not null,
-	correo varchar(150) null,
-	direccion text not null
-);
-
-create table Tipos_Cliente(
-	id_Tipo_Cliente int auto_increment primary key,
-	nombre_Tipo varchar(50) unique not null,
-	descripcion text null,
-	porcentaje_Descuento decimal(5,2) not null default 0,
-	constraint CHK_Tipos_Cliente_porcentaje_Descuento check (porcentaje_Descuento between 0 and 100)
-);
-
-create table Estados_Cliente(
-	id_Estado_Cliente int auto_increment primary key,
-	nombre_Estado varchar(50) unique not null,
-	descripcion text null
-);
-
-create table Categorias_Licencia(
-	id_Categoria_Licencia int auto_increment primary key,
-	nombre_Categoria varchar(50) unique not null,
-	descripcion text null
-);
-
-create table Bancos_Emisores(
-	id_Banco int auto_increment primary key,
-	nombre_Banco varchar(50) unique not null
-);
-
-create table Marcas_Tarjeta(
-	id_Marca_Tarjeta int auto_increment primary key,
-	nombre_Marca_Tarjeta varchar(50) unique not null
-);
-
-create table Tipos_Tarjeta(
-	id_Tipo_Tarjeta int auto_increment primary key,
-	nombre_Tipo_Tarjeta varchar(50) unique not null,
-	descripcion text null
-);
-
-create table Estados_Contrato(
-	id_Estado_Contrato int auto_increment primary key,
-	nombre_Estado_Contrato varchar(50) unique not null,
-	descripcion text null
-);
-
-create table Servicios_Adicionales(
-	id_Servicio_Adicional int auto_increment primary key,
-	nombre_Servicio_Adicional varchar(100) unique not null,
-	descripcion text null,
-	costo_Diario decimal(10,2) not null,
-	estado_Servicio_Adicional boolean default 1 not null,
-	constraint CHK_Servicios_Adicionales_costo_Diario check (costo_Diario >= 0)
-);
-
-create table Metodos_Pago(
-	id_Metodo_Pago int auto_increment primary key,
-	nombre_Metodo_Pago varchar(50) unique not null,
-	descripcion text null
-);
-
-create table Tipos_Inspeccion(
-	id_Tipo_Inspeccion int auto_increment primary key,
-	nombre_Tipo_Inspeccion varchar(50) unique not null,
-	descripcion text null
-);
-
+-- Tabla: Ciudades
 create table Ciudades(
 	id_Ciudad int auto_increment primary key,
 	id_Departamento int not null,
@@ -150,6 +18,7 @@ create table Ciudades(
 	unique (id_Departamento, nombre_Ciudad)
 );
 
+-- Tabla: Sucursales
 create table Sucursales(
 	id_Sucursal int auto_increment primary key,
 	id_Ciudad int not null,
@@ -164,15 +33,52 @@ create table Sucursales(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Marcas
+create table Marcas(
+	id_Marca int auto_increment primary key,
+	nombre_Marca varchar(50) unique not null
+);
+
+-- Tabla: Modelos
 create table Modelos(
 	id_Modelo int auto_increment primary key,
 	id_Marca int not null,
 	nombre_Modelo varchar(50) not null,
+	tipo_Carroceria varchar(50) null,
 	constraint FK_MODELOS_MARCAS foreign key (id_Marca) references Marcas(id_Marca)
 	on delete restrict on update cascade,
 	unique (id_Marca, nombre_Modelo)
 );
 
+-- Tabla: Categorias_Presupuesto
+create table Categorias_Presupuesto(
+	id_Categoria_Presupuesto int auto_increment primary key,
+	nombre_Gama varchar(50) unique not null,
+	descripcion text null,
+	monto_garantia decimal(10,2) not null,
+	constraint CHK_Categorias_Presupuesto_monto_garantia check (monto_garantia >= 0)
+);
+
+-- Tabla: Categorias_Vehiculo 
+create table Categorias_Vehiculo(
+	id_Categoria_Vehiculo int auto_increment primary key,
+	nombre_Categoria_Vehiculo varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Tipos_Transmision
+create table Tipos_Transmision(
+	id_Transmision int auto_increment primary key,
+	nombre_Transmision varchar(50) unique not null
+);
+
+-- Tabla: Tipos_Combustible
+create table Tipos_Combustible(
+	id_Combustible int auto_increment primary key,
+	nombre_Combustible varchar(50) unique not null
+);
+
+-- Tabla: Versiones
 create table Versiones(
 	id_Version int auto_increment primary key,
 	id_Modelo int not null,
@@ -193,7 +99,7 @@ create table Versiones(
 	on delete restrict on update cascade,
 	constraint FK_VERSIONES_CATEGORIASPRESUPUESTO foreign key (id_Categoria_Presupuesto) references Categorias_Presupuesto(id_Categoria_Presupuesto)
 	on delete restrict on update cascade,
-	constraint FK_VERSIONES_CATEGORIASTERRENO foreign key (id_Categoria_Vehiculo) references Categorias_Vehiculo(id_Categoria_Vehiculo)
+	constraint FK_VERSIONES_CATEGORIASVEHICULO foreign key (id_Categoria_Vehiculo) references Categorias_Vehiculo(id_Categoria_Vehiculo)
 	on delete restrict on update cascade,
 	constraint FK_VERSIONES_TRANSMISIONES foreign key (id_Transmision) references Tipos_Transmision(id_Transmision)
 	on delete restrict on update cascade,
@@ -202,6 +108,13 @@ create table Versiones(
 	unique (id_Modelo, nombre_Version, anio)
 );
 
+-- Tabla: Estados_Vehiculo
+create table Estados_Vehiculo(
+	id_Estado int auto_increment primary key,
+	nombre_Estado varchar(50) unique not null
+);
+
+-- Tabla: Vehiculos
 create table Vehiculos(
 	id_Vehiculo int auto_increment primary key,
 	id_Version int not null,
@@ -225,6 +138,19 @@ create table Vehiculos(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Roles
+create table Roles(
+	id_Rol int auto_increment primary key,
+	nombre_Rol varchar(50) unique not null
+);
+
+-- Tabla: Estados_Usuario
+create table Estados_Usuario(
+	id_Estado_Usuario int auto_increment primary key,
+	nombre_Estado varchar(50) unique not null
+);
+
+-- Tabla: Usuarios
 create table Usuarios(
 	id_Usuario int auto_increment primary key,
 	id_Rol int not null,
@@ -237,6 +163,21 @@ create table Usuarios(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Tipos_Empleado
+create table Tipos_Empleado(
+	id_Tipo_Empleado int auto_increment primary key,
+	nombre_Tipo_Empleado varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Estados_Empleado
+create table Estados_Empleado(
+	id_Estado_Empleado int auto_increment primary key,
+	nombre_Estado_Empleado varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Empleados
 create table Empleados(
 	id_Empleado int auto_increment primary key,
 	id_Usuario int unique not null,
@@ -248,8 +189,10 @@ create table Empleados(
 	segundo_Nombre varchar(100) null,
 	primer_Apellido varchar(100) not null,
 	segundo_Apellido varchar(100) null,
+    genero varchar(1) not null,
 	telefono varchar(30) not null,
 	correo varchar(150) unique not null,
+    constraint CHK_Empleados_genero check (genero in ('F', 'M')),
 	constraint FK_EMPLEADOS_USUARIOS foreign key (id_Usuario) references Usuarios(id_Usuario)
 	on delete restrict on update cascade,
 	constraint FK_EMPLEADOS_SUCURSALES foreign key (id_Sucursal) references Sucursales(id_Sucursal)
@@ -260,6 +203,24 @@ create table Empleados(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Tipos_Adquisicion
+create table Tipos_Adquisicion(
+	id_Tipo_Adquisicion int auto_increment primary key,
+	nombre_Tipo_Adquisicion varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Proveedores
+create table Proveedores(
+	id_Proveedor int auto_increment primary key,
+	nombre_Proveedor varchar(150) unique not null,
+	rtn_Proveedor varchar(14) unique not null,
+	telefono varchar(30) not null,
+	correo varchar(150) null,
+	direccion text not null
+);
+
+-- Tabla: Adquisiciones
 create table Adquisiciones(
 	id_Adquisicion int auto_increment primary key,
 	id_Tipo_Adquisicion int not null,
@@ -283,6 +244,7 @@ create table Adquisiciones(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Detalles_Adquisicion
 create table Detalles_Adquisicion(
 	id_Detalle_Adquisicion int auto_increment primary key,
 	id_Adquisicion int not null,
@@ -295,6 +257,30 @@ create table Detalles_Adquisicion(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Tipos_Cliente
+create table Tipos_Cliente(
+	id_Tipo_Cliente int auto_increment primary key,
+	nombre_Tipo varchar(50) unique not null,
+	descripcion text null,
+	porcentaje_Descuento decimal(5,2) not null default 0,
+	constraint CHK_Tipos_Cliente_porcentaje_Descuento check (porcentaje_Descuento between 0 and 100)
+);
+
+-- Tabla: Estados_Cliente
+create table Estados_Cliente(
+	id_Estado_Cliente int auto_increment primary key,
+	nombre_Estado varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Categorias_Licencia
+create table Categorias_Licencia(
+	id_Categoria_Licencia int auto_increment primary key,
+	nombre_Categoria varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Clientes
 create table Clientes(
 	id_Cliente int auto_increment primary key,
 	id_Usuario int unique null,
@@ -305,11 +291,13 @@ create table Clientes(
 	segundo_Nombre varchar(100) null,
 	primer_Apellido varchar(100) not null,
 	segundo_Apellido varchar(100) null,
+    genero varchar(1) not null,
 	telefono varchar(30) not null,
 	correo varchar(150) unique not null,
 	es_Exonerado boolean not null default 0,
 	codigo_Constancia_Exonerado varchar(50) null,
 	codigo_Registro_SAG varchar(50) null,
+    constraint CHK_Clientes_genero check (genero in ('F', 'M')),
 	constraint CHK_Clientes_exoneracion check (es_Exonerado = 0 or codigo_Constancia_Exonerado is not null),
 	constraint FK_CLIENTES_USUARIOS foreign key (id_Usuario) references Usuarios(id_Usuario)
 	on delete restrict on update cascade,
@@ -319,6 +307,7 @@ create table Clientes(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Licencias
 create table Licencias(
 	id_Licencia int auto_increment primary key,
 	id_Cliente int not null,
@@ -328,6 +317,7 @@ create table Licencias(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Detalles_Licencia
 create table Detalles_Licencia(
 	id_Detalle_Licencia int auto_increment primary key,
 	id_Licencia int not null,
@@ -339,6 +329,26 @@ create table Detalles_Licencia(
 	unique (id_Licencia, id_Categoria_Licencia)
 );
 
+-- Tabla: Bancos_Emisores
+create table Bancos_Emisores(
+	id_Banco int auto_increment primary key,
+	nombre_Banco varchar(50) unique not null
+);
+
+-- Tabla: Marcas_Tarjeta
+create table Marcas_Tarjeta(
+	id_Marca_Tarjeta int auto_increment primary key,
+	nombre_Marca_Tarjeta varchar(50) unique not null
+);
+
+-- Tabla: Tipos_Tarjeta
+create table Tipos_Tarjeta(
+	id_Tipo_Tarjeta int auto_increment primary key,
+	nombre_Tipo_Tarjeta varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Tarjetas_Cliente
 create table Tarjetas_Cliente(
 	id_Tarjeta int auto_increment primary key,
 	id_Cliente int not null,
@@ -359,6 +369,14 @@ create table Tarjetas_Cliente(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Estados_Contrato
+create table Estados_Contrato(
+	id_Estado_Contrato int auto_increment primary key,
+	nombre_Estado_Contrato varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Contratos
 create table Contratos(
 	id_Contrato int auto_increment primary key,
 	id_Empleado int not null,
@@ -401,21 +419,7 @@ create table Contratos(
 	on delete restrict on update cascade
 );
 
-create table Contratos_Servicios(
-	id_Contratos_Servicios int auto_increment primary key,
-	id_Contrato int not null,
-	id_Servicio_Adicional int not null,
-	cantidad int not null,
-	costo_Aplicado decimal(10,2) not null,
-	constraint CHK_Contratos_Servicios_cantidad check (cantidad > 0),
-	constraint CHK_Contratos_Servicios_costo_Aplicado check (costo_Aplicado >= 0),
-	constraint FK_CONTRATOSSERVICIOS_CONTRATOS foreign key (id_Contrato) references Contratos(id_Contrato)
-	on delete restrict on update cascade,
-	constraint FK_CONTRATOSSERVICIOS_SERVICIOSADICIONALES foreign key (id_Servicio_Adicional) references Servicios_Adicionales(id_Servicio_Adicional)
-	on delete restrict on update cascade,
-	unique (id_Contrato, id_Servicio_Adicional)
-);
-
+-- Tabla: Facturas
 create table Facturas(
 	id_Factura int auto_increment primary key,
 	id_Empleado int not null,
@@ -447,6 +451,7 @@ create table Facturas(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Detalles_Factura
 create table Detalles_Factura(
 	id_Detalle_Factura int auto_increment primary key,
 	id_Factura int not null,
@@ -461,6 +466,14 @@ create table Detalles_Factura(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Metodos_Pago
+create table Metodos_Pago(
+	id_Metodo_Pago int auto_increment primary key,
+	nombre_Metodo_Pago varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Pagos
 create table Pagos(
 	id_Pago int auto_increment primary key,
 	id_Factura int not null,
@@ -478,6 +491,14 @@ create table Pagos(
 	on delete restrict on update cascade
 );
 
+-- Tabla: Tipos_Inspeccion
+create table Tipos_Inspeccion(
+	id_Tipo_Inspeccion int auto_increment primary key,
+	nombre_Tipo_Inspeccion varchar(50) unique not null,
+	descripcion text null
+);
+
+-- Tabla: Inspecciones
 create table Inspecciones(
 	id_Inspeccion int auto_increment primary key,
 	id_Contrato int not null,

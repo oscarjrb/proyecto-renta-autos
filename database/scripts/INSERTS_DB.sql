@@ -21,7 +21,7 @@ insert into Categorias_Presupuesto (nombre_Gama, descripcion, monto_garantia) va
 ('Todoterreno', 'Unidades 4x4 preparadas para rutas exigentes', 7000.00),
 ('Comercial', 'Vehículos utilitarios para carga o transporte grupal', 6000.00);
 
-insert into Categorias_Vehiculo (nombre, descripcion) values
+insert into Categorias_Vehiculo (nombre_Categoria_Vehiculo, descripcion) values
 ('Sedan', 'Apto para calles pavimentadas y carreteras urbanas'),
 ('SUV', 'Apto para ciudad y caminos de terracería en buen estado'),
 ('Pickup', 'Apto para terrenos irregulares, pendientes y zonas rurales');
@@ -120,13 +120,6 @@ insert into Estados_Contrato (nombre_Estado_Contrato, descripcion) values
 ('Cancelado', 'Contrato anulado antes de iniciar'),
 ('Vencido', 'Plazo estimado superado sin devolución registrada');
 
-insert into Servicios_Adicionales (nombre_Servicio_Adicional, descripcion, costo_Diario, estado_Servicio_Adicional) values
-('Seguro Cobertura Total', 'Cobertura ampliada contra daños y colisión', 450.00, 1),
-('GPS Rastreo', 'Dispositivo de localización satelital en tiempo real', 180.00, 1),
-('Silla para Bebé', 'Asiento de seguridad infantil homologado', 120.00, 1),
-('Conductor Adicional', 'Registro de un segundo conductor autorizado', 200.00, 1),
-('Wi-Fi Portátil', 'Router móvil con datos para viaje', 150.00, 1);
-
 insert into Metodos_Pago (nombre_Metodo_Pago, descripcion) values
 ('Efectivo', 'Pago en moneda local en caja'),
 ('Tarjeta de Crédito', 'Cargo procesado mediante pasarela o POS con tarjeta de crédito'),
@@ -179,11 +172,11 @@ insert into Usuarios (id_Rol, correo_Acceso, contrasena_Hash, id_Estado_Usuario)
 (3, 'inspector1@aethelit.hn', '$2b$12$2w3e4r5t6y7u8i9o0p1l2k3j4h5g6f7d8s9a0z1x2c3v4b5n6m7q8', 1),
 (4, 'carlos.mendoza@correo.hn', '$2b$12$5t6y7u8i9o0p9o8i7u6y5t4r3e2w1q2w3e4r5t6y7u8i9o0p1a2s3', 1);
 
-insert into Empleados (id_Usuario, id_Sucursal, id_Tipo_Empleado, id_Estado_Empleado, rtn, primer_Nombre, segundo_Nombre, primer_Apellido, segundo_Apellido, telefono, correo) values
-(1, null, 1, 1, '08011990001122', 'Luis', 'Alberto', 'Pineda', 'Castro', '+504 9910-1101', 'luis.pineda@aethelit.hn'),
-(2, 1, 1, 1, '08011994002233', 'María', 'Fernanda', 'Zelaya', 'Mejía', '+504 9820-2202', 'maria.zelaya@aethelit.hn'),
-(3, 1, 2, 1, '08011998003344', 'Diego', 'Josué', 'Lagos', 'Valladares', '+504 9730-3303', 'diego.lagos@aethelit.hn'),
-(4, 2, 3, 1, '05011996004455', 'Sofía', 'Elena', 'Reyes', 'Dubón', '+504 9640-4404', 'sofia.reyes@aethelit.hn');
+insert into Empleados (id_Usuario, id_Sucursal, id_Tipo_Empleado, id_Estado_Empleado, rtn, primer_Nombre, segundo_Nombre, primer_Apellido, segundo_Apellido, telefono, correo, genero) values
+(1, null, 1, 1, '08011990001122', 'Luis', 'Alberto', 'Pineda', 'Castro', '+504 9910-1101', 'luis.pineda@aethelit.hn', 'M'),
+(2, 1, 1, 1, '08011994002233', 'María', 'Fernanda', 'Zelaya', 'Mejía', '+504 9820-2202', 'maria.zelaya@aethelit.hn', 'F'),
+(3, 1, 2, 1, '08011998003344', 'Diego', 'Josué', 'Lagos', 'Valladares', '+504 9730-3303', 'diego.lagos@aethelit.hn', 'M'),
+(4, 2, 3, 1, '05011996004455', 'Sofía', 'Elena', 'Reyes', 'Dubón', '+504 9640-4404', 'sofia.reyes@aethelit.hn', 'F');
 
 insert into Adquisiciones (id_Tipo_Adquisicion, id_Proveedor, id_Empleado, fecha_Adquisicion, numero_Factura, cai_Proveedor, subtotal, isv, total_Adquisicion) values
 (1, 1, 1, '2026-01-15', '001-001-01-00001021', 'CAI-FLORES-2026-001A', 420000.00, 63000.00, 483000.00),
@@ -199,12 +192,12 @@ insert into Detalles_Adquisicion (id_Adquisicion, id_Vehiculo, costo_Unitario) v
 (4, 4, 390000.00),
 (5, 5, 740000.00);
 
-insert into Clientes (id_Usuario, id_Tipo_Cliente, id_Estado_Cliente, rtn, primer_Nombre, segundo_Nombre, primer_Apellido, segundo_Apellido, telefono, correo, es_Exonerado, codigo_Constancia_Exonerado, codigo_Registro_SAG) values
-(5, 1, 1, '08011992055110', 'Carlos', 'Eduardo', 'Mendoza', 'Aguilar', '+504 9955-1010', 'carlos.mendoza@correo.hn', 0, null, null),
-(null, 2, 1, '08019008776655', 'Valeria', 'Nicole', 'Herrera', 'Cálix', '+504 9844-2020', 'valeria.herrera@empresa.hn', 0, null, null),
-(null, 3, 1, '08011989033221', 'Jorge', 'Antonio', 'Bueso', 'Turcios', '+504 9711-3030', 'jorge.bueso@correo.hn', 0, null, null),
-(null, 4, 1, '08019009119988', 'Andrea', 'Beatriz', 'Fúnez', 'Osorto', '+504 9622-4040', 'andrea.funez@institucion.hn', 1, 'CONST-EXON-2026-019', 'SAG-HN-4421'),
-(null, 1, 1, '03011995066778', 'Kevin', 'Alejandro', 'Núñez', 'Galeas', '+504 9588-5050', 'kevin.nunez@correo.hn', 0, null, null);
+insert into Clientes (id_Usuario, id_Tipo_Cliente, id_Estado_Cliente, rtn, primer_Nombre, segundo_Nombre, primer_Apellido, segundo_Apellido, telefono, correo, es_Exonerado, codigo_Constancia_Exonerado, codigo_Registro_SAG, genero) values
+(5, 1, 1, '08011992055110', 'Carlos', 'Eduardo', 'Mendoza', 'Aguilar', '+504 9955-1010', 'carlos.mendoza@correo.hn', 0, null, null, 'M'),
+(null, 2, 1, '08019008776655', 'Valeria', 'Nicole', 'Herrera', 'Cálix', '+504 9844-2020', 'valeria.herrera@empresa.hn', 0, null, null, 'F'),
+(null, 3, 1, '08011989033221', 'Jorge', 'Antonio', 'Bueso', 'Turcios', '+504 9711-3030', 'jorge.bueso@correo.hn', 0, null, null, 'M'),
+(null, 4, 1, '08019009119988', 'Andrea', 'Beatriz', 'Fúnez', 'Osorto', '+504 9622-4040', 'andrea.funez@institucion.hn', 1, 'CONST-EXON-2026-019', 'SAG-HN-4421', 'F'),
+(null, 1, 1, '03011995066778', 'Kevin', 'Alejandro', 'Núñez', 'Galeas', '+504 9588-5050', 'kevin.nunez@correo.hn', 0, null, null, 'M');
 
 insert into Licencias (id_Cliente, numero_Licencia, fecha_Vencimiento) values
 (1, '0801-1992-05511', '2028-06-30'),
@@ -233,13 +226,6 @@ insert into Contratos (id_Empleado, id_Cliente, id_Tarjeta, id_Vehiculo, id_Sucu
 (3, 3, 3, 4, 2, 2, 2, '2026-10-12 08:00:00', '2026-10-15 08:00:00', '2026-10-15 08:15:00', 25900.00, 26500.00, 3150.00, 3000.00, 3),
 (2, 4, 4, 2, 1, 1, 1, '2026-10-20 14:00:00', '2026-10-22 14:00:00', '2026-10-22 13:30:00', 8050.00, 8400.00, 4400.00, 7000.00, 3),
 (3, 5, 5, 1, 1, 1, null, '2026-11-18 11:00:00', '2026-11-21 11:00:00', null, 14250.00, null, 3450.00, 3000.00, 1);
-
-insert into Contratos_Servicios (id_Contrato, id_Servicio_Adicional, cantidad, costo_Aplicado) values
-(1, 2, 3, 540.00),
-(2, 1, 4, 1800.00),
-(2, 4, 4, 800.00),
-(3, 3, 3, 360.00),
-(4, 2, 2, 360.00);
 
 insert into Facturas (id_Empleado, id_Contrato, cai, numero_Factura, fecha_Emision, rango_Autorizado, fecha_Limite_Emision, subtotal_Gravado, subtotal_Exento, subtotal_Exonerado, porcentaje_Descuento_Aplicado, monto_Descuento, isv, total_Pagar, total_En_Letras, estado_Factura) values
 (3, 1, '1A2B3C-4D5E6F-7G8H9I-J0K1L2-M3N4O5-P6', '000-001-01-00000001', '2026-10-04 09:00:00', '000-001-01-00000001 al 000-001-01-00001000', '2026-12-31', 3990.00, 0.00, 0.00, 0.00, 0.00, 598.50, 4588.50, 'CUATRO MIL QUINIENTOS OCHENTA Y OCHO LEMPIRAS CON 50/100', 1),
