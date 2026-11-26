@@ -1,0 +1,24 @@
+{% extends 'cot_base.html' %}
+{% block titulo %}Contrato #{{ c.id_Contrato }}{% endblock %}
+
+{% block contenido %}
+<div class="card">
+  <div class="card-body">
+    <h1 class="h4">
+      Contrato #{{ c.id_Contrato }}
+      <span class="badge bg-info text-dark">{{ c.estado }}</span>
+    </h1>
+    <p class="mb-1">{{ c.cliente }} · RTN {{ c.rtn }}</p>
+    <p class="mb-1">{{ c.vehiculo }} · placa {{ c.placa }}</p>
+    <p class="mb-1">
+      Del {{ c.fecha_Inicio.strftime('%d/%m/%Y %H:%M') }}
+      al {{ c.fecha_Fin_Estimada.strftime('%d/%m/%Y %H:%M') }}
+    </p>
+    <p class="mb-3">
+      Subtotal L. {{ '%.2f'|format(c.monto_Subtotal) }} ·
+      Depósito L. {{ '%.2f'|format(c.deposito_garantia) }}
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('modulo4.nueva') }}">Nueva cotización</a>
+  </div>
+</div>
+{% endblock %}

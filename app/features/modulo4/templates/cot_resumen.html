@@ -1,0 +1,84 @@
+{% extends 'cot_base.html' %}
+{% block titulo %}Resumen de cotización{% endblock %}
+
+{% block contenido %}
+<h1 class="h4 mb-3">Resumen de cotización</h1>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h6">Cliente</h2>
+        <p class="mb-0">{{ cot.cliente.nombre }} · RTN {{ cot.cliente.rtn }}</p>
+        <p class="text-muted small mb-0">
+          Licencia vigente hasta {{ cot.cliente.licencia_vence.strftime('%d/%m/%Y') }}
+          {% if cot.cliente.es_Exonerado %}· Cliente exonerado de ISV{% endif %}
+          {% if not cot.cliente.id_tarjeta %}· Sin tarjeta registrada para el depósito{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6">Vehículo</h2>
+        <p class="mb-0">
+          {{ cot.vehiculo.nombre_Marca }} {{ cot.vehiculo.nombre_Modelo }}
+          {{ cot.vehiculo.nombre_Version }} {{ cot.vehiculo.anio }}
+        </p>
+        <p class="text-muted small">
+          Placa {{ cot.vehiculo.placa }} · {{ cot.vehiculo.color }} · {{ cot.vehiculo.nombre_Gama }}
+        </p>
+        <p class="small mb-0">
+          Salida: {{ datos.inicio.strftime('%d/%m/%Y %H:%M') }} en {{ cot.vehiculo.nombre_Sucursal }}
+        </p>
+        <p class="small mb-0">
+          Devolución: {{ datos.fin.strftime('%d/%m/%Y %H:%M') }} en {{ cot.sucursal_devolucion }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6">Desglose</h2>
+        <table class="table table-sm mb-0 tabla-desglose">
+          <tr>
+            <td>
+              Alquiler ({{ cot.dias }} día{{ 's' if cot.dias != 1 }} × L. {{ '%.2f'|format(cot.vehiculo.tarifa_dia) }})
+            </td>
+            <td class="text-end">L. {{ '%.2f'|format(cot.totales.alquiler) }}</td>
+          </tr>
+          <tr class="fw-semibold">
+            <td>Subtotal</td>
+            <td class="text-end">L. {{ '%.2f'|format(cot.totales.subtotal) }}</td>
+          </tr>
+          <tr>
+            <td>ISV 15%{% if cot.totales.exonerado %} (exonerado){% endif %}</td>
+            <td class="text-end">L. {{ '%.2f'|format(cot.totales.isv) }}</td>
+          </tr>
+          <tr class="table-light fw-bold fila-total">
+            <td>Total estimado</td>
+            <td class="text-end">L. {{ '%.2f'|format(cot.totales.total) }}</td>
+          </tr>
+          <tr class="text-muted">
+            <td>Depósito en garantía (reembolsable)</td>
+            <td class="text-end">L. {{ '%.2f'|format(cot.totales.deposito) }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('modulo4.abrir_contrato') }}" class="mt-3 d-flex gap-2">
+  <input type="hidden" name="id_cliente" value="{{ datos.id_cliente }}">
+  <input type="hidden" name="id_vehiculo" value="{{ datos.id_vehiculo }}">
+  <input type="hidden" name="id_sucursal_devolucion" value="{{ datos.id_sucursal_devolucion }}">
+  <input type="hidden" name="inicio" value="{{ datos.inicio.strftime('%Y-%m-%dT%H:%M') }}">
+  <input type="hidden" name="fin" value="{{ datos.fin.strftime('%Y-%m-%dT%H:%M') }}">
+
+  <a class="btn btn-light" href="{{ url_for('modulo4.nueva') }}">Cancelar</a>
+  <button class="btn btn-success" type="submit">Abrir contrato</button>
+</form>
+{% endblock %}
