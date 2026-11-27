@@ -18,6 +18,7 @@ def create_app():
     """Endpoint base del sistema"""
     app = Flask(__name__)
     app.config["DEBUG"] = settings.DEBUG
+    app.secret_key = getattr(settings, "SECRET_KEY", "rentacar-dev-secret-key-2026")
 
     @app.get("/")
     @spec.validate(tags=["Sistema"])

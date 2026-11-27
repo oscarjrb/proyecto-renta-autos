@@ -7,11 +7,11 @@ class Settings(BaseSettings):
     APP_NAME: str = "Mi Proyecto"
     DEBUG: bool = False
 
-    DB_HOST: str
+    DB_HOST: str = "localhost"
     DB_PORT: int = 3306
-    DB_NAME: str
-    DB_USER: str
-    DB_PASSWORD: str
+    DB_NAME: str = "aethelit_db"
+    DB_USER: str = "root"
+    DB_PASSWORD: str = "12345"
 
     model_config = SettingsConfigDict(env_file=".env")
 
