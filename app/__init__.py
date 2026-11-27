@@ -18,6 +18,7 @@ def create_app():
     """Endpoint base del sistema"""
     app = Flask(__name__)
     app.config["DEBUG"] = settings.DEBUG
+    app.secret_key = settings.SECRET_KEY
 
     @app.get("/")
     @spec.validate(tags=["Sistema"])

@@ -8,8 +8,8 @@
       Contrato #{{ c.id_Contrato }}
       <span class="badge bg-info text-dark">{{ c.estado }}</span>
     </h1>
-    <p class="mb-1">{{ c.cliente }} · RTN {{ c.rtn }}</p>
-    <p class="mb-1">{{ c.vehiculo }} · placa {{ c.placa }}</p>
+    <p class="mb-1">{{ c.cliente }} | RTN {{ c.rtn }}</p>
+    <p class="mb-1">{{ c.vehiculo }} | placa {{ c.placa }}</p>
     <p class="mb-1">
       Del {{ c.fecha_Inicio.strftime('%d/%m/%Y %H:%M') }}
       al {{ c.fecha_Fin_Estimada.strftime('%d/%m/%Y %H:%M') }}

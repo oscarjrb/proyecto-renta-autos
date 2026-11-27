@@ -9,11 +9,11 @@
     <div class="card mb-3">
       <div class="card-body">
         <h2 class="h6">Cliente</h2>
-        <p class="mb-0">{{ cot.cliente.nombre }} · RTN {{ cot.cliente.rtn }}</p>
+        <p class="mb-0">{{ cot.cliente.nombre }} | RTN {{ cot.cliente.rtn }}</p>
         <p class="text-muted small mb-0">
           Licencia vigente hasta {{ cot.cliente.licencia_vence.strftime('%d/%m/%Y') }}
-          {% if cot.cliente.es_Exonerado %}· Cliente exonerado de ISV{% endif %}
-          {% if not cot.cliente.id_tarjeta %}· Sin tarjeta registrada para el depósito{% endif %}
+          {% if cot.cliente.es_Exonerado %}| Cliente exonerado de ISV{% endif %}
+          {% if not cot.cliente.id_tarjeta %}| Sin tarjeta registrada para el depósito{% endif %}
         </p>
       </div>
     </div>
@@ -26,7 +26,7 @@
           {{ cot.vehiculo.nombre_Version }} {{ cot.vehiculo.anio }}
         </p>
         <p class="text-muted small">
-          Placa {{ cot.vehiculo.placa }} · {{ cot.vehiculo.color }} · {{ cot.vehiculo.nombre_Gama }}
+          Placa {{ cot.vehiculo.placa }} | {{ cot.vehiculo.color }} | {{ cot.vehiculo.nombre_Gama }}
         </p>
         <p class="small mb-0">
           Salida: {{ datos.inicio.strftime('%d/%m/%Y %H:%M') }} en {{ cot.vehiculo.nombre_Sucursal }}

@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     """Leyendo el .env"""
     APP_NAME: str = "Mi Proyecto"
     DEBUG: bool = False
+    SECRET_KEY: str = "clave-desarrollo-aethelit"
 
     DB_HOST: str
     DB_PORT: int = 3306

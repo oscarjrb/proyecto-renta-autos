@@ -29,7 +29,7 @@ from .schemas import (
 
 log = logging.getLogger(__name__)
 
-bp = Blueprint(
+rent_bp = Blueprint(
     "modulo4",
     __name__,
     url_prefix="/cotizaciones",
@@ -40,16 +40,17 @@ bp = Blueprint(
 URL_LOGIN = "/login" # Cambiar por la ruta real cuando este el login
 
 def revisar_sesion():
+    # ["id_usuario"] = 1  # Solo para hacer la prueba
     # Verifica que exista un usuario en sesion antes de entrar
     if not session.get("id_usuario"):
-        if request.path.startswith(bp.url_prefix + "/api/"):
+        if request.path.startswith(rent_bp.url_prefix + "/api/"):
             return jsonify(error="Tu sesion expiro. Inicia sesion de nuevo."), 401
         flash("Inicia sesion para continuar.", "warning")
         return redirect(URL_LOGIN)
     return None
 
 # --- Pantallas HTML ---
-@bp.get("/nueva")
+@rent_bp.get("/nueva")
 def nueva():
     respuesta_login = revisar_sesion()
     if respuesta_login is not None:
@@ -62,7 +63,7 @@ def nueva():
         url_login=URL_LOGIN,
     )
 
-@bp.post("/calcular")
+@rent_bp.post("/calcular")
 def calcular():
     respuesta_login = revisar_sesion()
     if respuesta_login is not None:
@@ -80,7 +81,7 @@ def calcular():
         return redirect(url_for("modulo4.nueva"))
     return render_template("cot_resumen.html", cot=cotizacion, datos=solicitud)
 
-@bp.post("/contrato")
+@rent_bp.post("/contrato")
 def abrir_contrato():
     respuesta_login = revisar_sesion()
     if respuesta_login is not None:
@@ -99,7 +100,7 @@ def abrir_contrato():
     flash(f"Contrato #{id_contrato} creado correctamente.", "success")
     return redirect(url_for("modulo4.ver_contrato", id_contrato=id_contrato))
 
-@bp.get("/contrato/<int:id_contrato>")
+@rent_bp.get("/contrato/<int:id_contrato>")
 def ver_contrato(id_contrato):
     respuesta_login = revisar_sesion()
     if respuesta_login is not None:
@@ -111,7 +112,7 @@ def ver_contrato(id_contrato):
     return render_template("cot_contrato.html", c=contrato)
 
 # --- Endpoints JSON ---
-@bp.get("/api/cliente")
+@rent_bp.get("/api/cliente")
 @spec.validate(
     query=ClienteQuery,
     resp=Response(
@@ -132,7 +133,7 @@ def api_cliente():
         return jsonify(error="No existe un cliente con ese RTN."), 404
     return jsonify(cliente)
 
-@bp.get("/api/vehiculos")
+@rent_bp.get("/api/vehiculos")
 @spec.validate(
     query=VehiculosQuery,
     resp=Response(
