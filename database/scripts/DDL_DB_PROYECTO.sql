@@ -44,7 +44,7 @@ create table Modelos(
 	id_Modelo int auto_increment primary key,
 	id_Marca int not null,
 	nombre_Modelo varchar(50) not null,
-	tipo_Carroceria varchar(50) not null,
+	tipo_Carroceria varchar(50) null,
 	constraint FK_MODELOS_MARCAS foreign key (id_Marca) references Marcas(id_Marca)
 	on delete restrict on update cascade,
 	unique (id_Marca, nombre_Modelo)
