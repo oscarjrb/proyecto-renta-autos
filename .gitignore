@@ -225,3 +225,6 @@ __marimo__/
 *.pyc
 .vscode/
 .idea/
+node_modules/
+package-lock.json
+package.json
