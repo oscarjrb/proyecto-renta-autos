@@ -1,0 +1,96 @@
+
+USE rentaCar;
+INSERT INTO Roles (id_Rol, nombre_Rol) VALUES 
+(1, 'Administrador'),
+(2, 'Agente de Ventas'),
+(3, 'Atención al Cliente'),
+(4, 'Cliente')
+ON DUPLICATE KEY UPDATE nombre_Rol = VALUES(nombre_Rol);
+
+INSERT INTO Estados_Usuario (id_Estado_Usuario, nombre_Estado) VALUES 
+(1, 'Activo'),
+(2, 'Inactivo'),
+(3, 'Bloqueado')
+ON DUPLICATE KEY UPDATE nombre_Estado = VALUES(nombre_Estado);
+
+INSERT INTO Departamentos (id_Departamento, nombre_Departamento) VALUES 
+(1, 'Francisco Morazán'),
+(2, 'Cortés')
+ON DUPLICATE KEY UPDATE nombre_Departamento = VALUES(nombre_Departamento);
+
+INSERT INTO Ciudades (id_Ciudad, id_Departamento, nombre_Ciudad) VALUES 
+(1, 1, 'Tegucigalpa'),
+(2, 2, 'San Pedro Sula')
+ON DUPLICATE KEY UPDATE nombre_Ciudad = VALUES(nombre_Ciudad);
+
+INSERT INTO Sucursales (id_Sucursal, id_Ciudad, nombre_Sucursal, direccion, telefono, capacidad_Maxima_Autos, autos_actuales) VALUES 
+(1, 1, 'Sucursal Aeropuerto Toncontín', 'Blvd. Comunidad Económica Europea', '+504 2233-4455', 40, 0),
+(2, 2, 'Sucursal Aeropuerto Ramón V. Morales', 'Boulevard del Norte, La Lima', '+504 2555-6677', 35, 0)
+ON DUPLICATE KEY UPDATE nombre_Sucursal = VALUES(nombre_Sucursal);
+
+INSERT INTO Tipos_Empleado (id_Tipo_Empleado, nombre_Tipo_Empleado, descripcion) VALUES 
+(1, 'Gerente General', 'Administrador principal del sistema y operaciones'),
+(2, 'Agente de Mostrador', 'Atención directa, entrega y recepción de autos')
+ON DUPLICATE KEY UPDATE nombre_Tipo_Empleado = VALUES(nombre_Tipo_Empleado);
+
+INSERT INTO Estados_Empleado (id_Estado_Empleado, nombre_Estado_Empleado, descripcion) VALUES 
+(1, 'Activo', 'Empleado laborando regularmente'),
+(2, 'Vacaciones', 'Temporalmente fuera'),
+(3, 'Inactivo', 'Baja laboral')
+ON DUPLICATE KEY UPDATE nombre_Estado_Empleado = VALUES(nombre_Estado_Empleado);
+
+INSERT INTO Tipos_Cliente (id_Tipo_Cliente, nombre_Tipo, descripcion, porcentaje_Descuento) VALUES 
+(1, 'Particular', 'Cliente estándar', 0.00),
+(2, 'Corporativo VIP', 'Empresas con convenio', 15.00)
+ON DUPLICATE KEY UPDATE nombre_Tipo = VALUES(nombre_Tipo);
+
+INSERT INTO Estados_Cliente (id_Estado_Cliente, nombre_Estado, descripcion) VALUES 
+(1, 'Activo', 'Apto para realizar reservas'),
+(2, 'Suspendido', 'Restricción por mora o daño')
+ON DUPLICATE KEY UPDATE nombre_Estado = VALUES(nombre_Estado);
+
+INSERT INTO Usuarios (id_Usuario, id_Rol, correo_Acceso, contrasena_Hash, id_Estado_Usuario) VALUES 
+(1, 1, 'admin@gmail.com', SHA2('1234', 256), 1)
+ON DUPLICATE KEY UPDATE correo_Acceso = VALUES(correo_Acceso);
+
+INSERT INTO Empleados (id_Empleado, id_Usuario, id_Sucursal, id_Tipo_Empleado, id_Estado_Empleado, rtn, primer_Nombre, primer_Apellido, genero, telefono, correo) VALUES 
+(1, 1, 1, 1, 1, '08011990123456', 'Carlos', 'Mendoza', 'M', '+504 9988-7766', 'admin@gmail.com')
+ON DUPLICATE KEY UPDATE primer_Nombre = VALUES(primer_Nombre);
+
+INSERT INTO Marcas (id_Marca, nombre_Marca) VALUES 
+(1, 'Porsche'),
+(2, 'Toyota'),
+(3, 'BMW')
+ON DUPLICATE KEY UPDATE nombre_Marca = VALUES(nombre_Marca);
+
+INSERT INTO Modelos (id_Modelo, id_Marca, nombre_Modelo, tipo_Carroceria) VALUES 
+(1, 1, 'Taycan 4S', 'Sedán Deportivo'),
+(2, 2, 'Prado TXL', 'Camioneta SUV')
+ON DUPLICATE KEY UPDATE nombre_Modelo = VALUES(nombre_Modelo);
+
+INSERT INTO Categorias_Presupuesto (id_Categoria_Presupuesto, nombre_Gama, descripcion, monto_garantia) VALUES 
+(1, 'Lujo Exclusivo', 'Vehículos de alta gama', 1500.00),
+(2, 'Gama Media / Todo Terreno', 'SUVs y camionetas familiares', 800.00)
+ON DUPLICATE KEY UPDATE nombre_Gama = VALUES(nombre_Gama);
+
+INSERT INTO Categorias_Vehiculo (id_Categoria_Vehiculo, nombre_Categoria_Vehiculo, descripcion) VALUES 
+(1, 'Eléctrico Premium', '100% Cero Emisiones'),
+(2, 'Combustión 4x4', 'Tracción en las cuatro ruedas')
+ON DUPLICATE KEY UPDATE nombre_Categoria_Vehiculo = VALUES(nombre_Categoria_Vehiculo);
+
+INSERT INTO Tipos_Transmision (id_Transmision, nombre_Transmision) VALUES (1, 'Automática'), (2, 'Manual')
+ON DUPLICATE KEY UPDATE nombre_Transmision = VALUES(nombre_Transmision);
+
+INSERT INTO Tipos_Combustible (id_Combustible, nombre_Combustible) VALUES (1, 'Eléctrico'), (2, 'Diésel'), (3, 'Gasolina')
+ON DUPLICATE KEY UPDATE nombre_Combustible = VALUES(nombre_Combustible);
+
+INSERT INTO Estados_Vehiculo (id_Estado, nombre_Estado) VALUES 
+(1, 'Disponible'), 
+(2, 'Alquilado'), 
+(3, 'En Mantenimiento')
+ON DUPLICATE KEY UPDATE nombre_Estado = VALUES(nombre_Estado);
+
+INSERT INTO Metodos_Pago (id_Metodo_Pago, nombre_Metodo_Pago) VALUES 
+(1, 'Tarjeta de Crédito'), 
+(2, 'Transferencia Bancaria')
+ON DUPLICATE KEY UPDATE nombre_Metodo_Pago = VALUES(nombre_Metodo_Pago);
