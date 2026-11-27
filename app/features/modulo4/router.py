@@ -40,7 +40,7 @@ rent_bp = Blueprint(
 URL_LOGIN = "/login" # Cambiar por la ruta real cuando este el login
 
 def revisar_sesion():
-    # ["id_usuario"] = 1  # Solo para hacer la prueba
+    # session["id_usuario"] = 1  # Solo para hacer la prueba
     # Verifica que exista un usuario en sesion antes de entrar
     if not session.get("id_usuario"):
         if request.path.startswith(rent_bp.url_prefix + "/api/"):
