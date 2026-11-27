@@ -1,0 +1,55 @@
+"""Endpoints de gestion de Clientes"""
+
+from pydantic import ValidationError
+from flask import Blueprint, jsonify, request, render_template
+
+from app.core.docs import spec
+from app.features.modulo3.schemas import ClienteCreate
+from app.features.modulo3.service import (
+    crear_cliente,
+    listar_clientes,
+    obtener_cliente_por_id,
+)
+
+cust_bp = Blueprint("costumers", __name__, url_prefix="/costumers", template_folder="templates")
+
+@cust_bp.get("/")
+@spec.validate(tags=["Clientes"])
+def get_clientes():
+    """Lista todos los clientes registrados."""
+    clientes = listar_clientes()
+    return jsonify(clientes), 200
+
+@cust_bp.get("/<int:id_cliente>")
+@spec.validate(tags=["Clientes"])
+def get_cliente(id_cliente: int):
+    """Obtiene un cliente por su id."""
+    cliente = obtener_cliente_por_id(id_cliente)
+    if not cliente:
+        return jsonify({"error": "Cliente no encontrado"}), 404
+    return jsonify(cliente), 200
+
+@cust_bp.post("/")
+@spec.validate(tags=["Clientes"])
+def post_cliente():
+    """crea un nuevo cliente validando el cuerpo con Pydantic."""
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error": "se requiere un cuerpo JSON valido"}),400
+
+    try:
+        datos_validados = ClienteCreate(**data)
+        nuevo_cliente = crear_cliente (datos_validados)
+        return jsonify(nuevo_cliente), 201
+    except ValidationError as exc:
+        return jsonify({"error": "Error de validacion", "detalles": exc.errors()}), 400
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 400
+
+@cust_bp.get("/vista")
+def vista_clientes():
+    return render_template("clientes.html")
+
+    
+
+
