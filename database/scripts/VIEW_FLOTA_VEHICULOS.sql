@@ -1,4 +1,4 @@
-use RentaCar;
+use aethelit_db;
 
 CREATE OR REPLACE VIEW vw_vehiculos_catalogo AS
 SELECT
