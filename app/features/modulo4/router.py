@@ -37,7 +37,7 @@ rent_bp = Blueprint(
     static_folder="static",
 )
 
-URL_LOGIN = "/login" # Cambiar por la ruta real cuando este el login
+URL_LOGIN = "/login"  # Cambiar por la ruta real cuando este el login
 
 def revisar_sesion():
     # session["id_usuario"] = 1  # Solo para hacer la prueba
@@ -50,16 +50,50 @@ def revisar_sesion():
     return None
 
 # --- Pantallas HTML ---
+@rent_bp.get("/")
+def listado():
+    respuesta_login = revisar_sesion()
+    if respuesta_login is not None:
+        return respuesta_login
+
+    estado = request.args.get("estado", "").strip()
+    rtn = request.args.get("rtn", "").strip()
+    cotizaciones = service.listar_cotizaciones(estado=estado or None, rtn=rtn or None)
+    return render_template(
+        "cot_listado.html",
+        cotizaciones=cotizaciones,
+        estado_filtro=estado,
+        rtn_filtro=rtn,
+    )
+
+@rent_bp.post("/<int:id_contrato>/eliminar")
+def eliminar_cotizacion(id_contrato):
+    respuesta_login = revisar_sesion()
+    if respuesta_login is not None:
+        return respuesta_login
+
+    try:
+        service.eliminar_cotizacion_borrador(id_contrato)
+        flash(f"Cotización #{id_contrato} eliminada (marcada como Cancelada).", "success")
+    except ErrorCotizacion as err:
+        flash(str(err), "danger")
+    except pymysql.MySQLError:
+        log.exception("Error al eliminar la cotizacion #%s", id_contrato)
+        flash("No se pudo eliminar la cotizacion. Intenta de nuevo.", "danger")
+
+    return redirect(url_for("modulo4.listado"))
+
 @rent_bp.get("/nueva")
 def nueva():
     respuesta_login = revisar_sesion()
     if respuesta_login is not None:
         return respuesta_login
 
-    sucursales = service.datos_formulario()
+    datos = service.datos_formulario()
     return render_template(
         "cot_nueva.html",
-        sucursales=sucursales,
+        sucursales=datos["sucursales"],
+        categorias=datos["categorias"],
         url_login=URL_LOGIN,
     )
 
@@ -150,7 +184,11 @@ def api_vehiculos():
 
     query = request.context.query
     try:
-        resultado = service.listar_vehiculos(query.inicio, query.fin)
+        resultado = service.listar_vehiculos(
+            query.inicio,
+            query.fin,
+            categoria=query.categoria,
+        )
         return jsonify(resultado)
     except ErrorCotizacion as err:
         return jsonify(error=str(err)), 400

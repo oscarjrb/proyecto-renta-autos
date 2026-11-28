@@ -28,10 +28,15 @@ class ClienteResponse(BaseModel):
 class VehiculosQuery(BaseModel):
     inicio: str = Field(description="Fecha/hora salida YYYY-MM-DDTHH:MM")
     fin: str = Field(description="Fecha/hora devolucion YYYY-MM-DDTHH:MM")
+    categoria: Optional[str] = Field(
+        default=None,
+        description="Nombre de categoria de vehiculo (ej. SUV, Sedan, Pickup)",
+    )
 
 class VehiculoDisponible(BaseModel):
     id: int
     descripcion: str
+    categoria: str
     placa: str
     color: str
     transmision: str
@@ -62,7 +67,7 @@ def parsear_fechas(inicio_txt, fin_txt):
     except (ValueError, TypeError):
         raise ErrorCotizacion("Indica la fecha y hora de salida y de devolucion.")
 
-    # 5 minutos de margen por si el reloj del navegador esta un atrasado
+    # 5 minutos de margen por si el reloj del navegador esta un poco atrasado
     limite_pasado = datetime.now() - timedelta(minutes=5)
     if inicio < limite_pasado:
         raise ErrorCotizacion("La fecha de salida no puede estar en el pasado.")
