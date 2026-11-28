@@ -10,7 +10,6 @@
   let vehiculoSeleccionado = false;
 
   function escaparTexto(texto) {
-    // Evita que caracteres especiales rompan o inyecten HTML
     return String(texto)
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
@@ -40,7 +39,6 @@
 
   function actualizarBotonCalcular() {
     const boton = document.getElementById("btnCalcular");
-    // Solo se habilita si hay un cliente valido y un vehiculo elegido
     boton.disabled = !(clienteValido && vehiculoSeleccionado);
   }
 
@@ -159,6 +157,7 @@
     const lista = document.getElementById("listaVehiculos");
     const inicio = document.getElementById("inicio").value;
     const fin = document.getElementById("fin").value;
+    const categoria = document.getElementById("categoriaVehiculo").value;
 
     if (!inicio || !fin) {
       lista.innerHTML = '<div class="col-12">' + crearAlerta("warning", "Elige la salida y la devolución.") + "</div>";
@@ -166,10 +165,14 @@
     }
 
     try {
-      const url =
+      let url =
         urlVehiculos +
         "?inicio=" + encodeURIComponent(inicio) +
         "&fin=" + encodeURIComponent(fin);
+
+      if (categoria) {
+        url += "&categoria=" + encodeURIComponent(categoria);
+      }
 
       const resultado = await pedirDatosJSON(url);
       if (!resultado) {
@@ -183,7 +186,7 @@
 
       const vehiculos = resultado.datos.vehiculos;
       if (!vehiculos || vehiculos.length === 0) {
-        lista.innerHTML = '<div class="col-12">' + crearAlerta("warning", "No hay vehículos disponibles en esas fechas.") + "</div>";
+        lista.innerHTML = '<div class="col-12">' + crearAlerta("warning", "No hay vehículos disponibles con ese filtro.") + "</div>";
         return;
       }
 
@@ -196,6 +199,7 @@
               '<div class="card-body">' +
                 '<div class="fw-semibold">' + escaparTexto(v.descripcion) + "</div>" +
                 '<div class="text-muted small">' +
+                  escaparTexto(v.categoria) + " · " +
                   escaparTexto(v.placa) + " · " +
                   escaparTexto(v.color) + " · " +
                   escaparTexto(v.transmision) + " · " +
@@ -217,7 +221,6 @@
   }
 
   function manejarCambioFechas() {
-    // Al cambiar fechas, se limpia el vehículo elegido porque la disponibilidad puede cambiar
     vehiculoSeleccionado = false;
     document.getElementById("idVehiculo").value = "";
     document.getElementById("listaVehiculos").innerHTML = "";
@@ -231,7 +234,14 @@
     actualizarBotonCalcular();
   }
 
-  // Configura fecha minima de salida en hora local (evitando desfase por UTC)
+  function manejarCambioCategoria() {
+    // Si ya había vehículos cargados y cambia el tipo, refresca la lista automáticamente
+    const lista = document.getElementById("listaVehiculos");
+    if (lista.innerHTML.trim() !== "") {
+      buscarVehiculos();
+    }
+  }
+
   const ahoraLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
     .toISOString()
     .slice(0, 16);
@@ -239,6 +249,7 @@
 
   document.getElementById("inicio").addEventListener("change", manejarCambioFechas);
   document.getElementById("fin").addEventListener("change", manejarCambioFechas);
+  document.getElementById("categoriaVehiculo").addEventListener("change", manejarCambioCategoria);
   document.getElementById("btnBuscarCliente").addEventListener("click", buscarCliente);
   document.getElementById("btnVehiculos").addEventListener("click", buscarVehiculos);
 

@@ -8,7 +8,6 @@ TASA_ISV = Decimal("0.15")
 CENTAVO = Decimal("0.01")
 
 def redondear_dinero(valor):
-    # Redondea a 2
     return Decimal(str(valor)).quantize(CENTAVO, rounding=ROUND_HALF_UP)
 
 def calcular_dias_renta(inicio, fin):
@@ -54,7 +53,7 @@ def obtener_cliente(cursor, rtn=None, id_cliente=None):
         cursor.execute(sql + " WHERE c.id_Cliente = %s", (id_cliente,))
     return cursor.fetchone()
 
-def obtener_vehiculos_disponibles(cursor, inicio, fin, id_vehiculo=None):
+def obtener_vehiculos_disponibles(cursor, inicio, fin, id_vehiculo=None, categoria=None):
     # Un vehiculo esta libre si su estado lo permite y NO tiene un contrato
     # Reservado o Activo cuyas fechas se crucen con [inicio, fin]
     sql = """
@@ -70,12 +69,14 @@ def obtener_vehiculos_disponibles(cursor, inicio, fin, id_vehiculo=None):
             ve.nombre_Version,
             ve.anio,
             ve.capacidad_Pasajeros,
+            cv.nombre_Categoria_Vehiculo AS categoria_vehiculo,
             tr.nombre_Transmision,
             cp.nombre_Gama,
             cp.monto_garantia,
             COALESCE(v.tarifa_Personalizada, ve.tarifa_Diaria) AS tarifa_dia
         FROM Vehiculos v
         JOIN Versiones ve ON ve.id_Version = v.id_Version
+        JOIN Categorias_Vehiculo cv ON cv.id_Categoria_Vehiculo = ve.id_Categoria_Vehiculo
         JOIN Modelos mo ON mo.id_Modelo = ve.id_Modelo
         JOIN Marcas ma ON ma.id_Marca = mo.id_Marca
         JOIN Categorias_Presupuesto cp ON cp.id_Categoria_Presupuesto = ve.id_Categoria_Presupuesto
@@ -98,6 +99,10 @@ def obtener_vehiculos_disponibles(cursor, inicio, fin, id_vehiculo=None):
         sql = sql + " AND v.id_Vehiculo = %s"
         parametros.append(id_vehiculo)
 
+    if categoria:
+        sql = sql + " AND cv.nombre_Categoria_Vehiculo = %s"
+        parametros.append(categoria.strip())
+
     sql = sql + " ORDER BY ma.nombre_Marca, mo.nombre_Modelo, tarifa_dia"
     cursor.execute(sql, parametros)
     return cursor.fetchall()
@@ -108,7 +113,7 @@ def validar_licencia_cliente(cliente, fecha_devolucion):
         raise ErrorCotizacion("El cliente no tiene licencia de conducir registrada.")
     if vence < fecha_devolucion.date():
         raise ErrorCotizacion(
-            f"La licencia vence el {vence:%d/%m/%Y}, antes de la devolución ({fecha_devolucion:%d/%m/%Y})."
+            f"La licencia vence el {vence:%d/%m/%Y}, antes de la devolucion ({fecha_devolucion:%d/%m/%Y})."
         )
 
 def calcular_totales(tarifa_dia, dias, exonerado, deposito):
@@ -177,7 +182,17 @@ def datos_formulario():
                 "SELECT id_Sucursal, nombre_Sucursal FROM Sucursales ORDER BY nombre_Sucursal"
             )
             sucursales = cursor.fetchall()
-        return sucursales
+
+            cursor.execute(
+                """
+                SELECT id_Categoria_Vehiculo, nombre_Categoria_Vehiculo
+                  FROM Categorias_Vehiculo
+                 ORDER BY nombre_Categoria_Vehiculo
+                """
+            )
+            categorias = cursor.fetchall()
+
+        return {"sucursales": sucursales, "categorias": categorias}
     finally:
         conexion.close()
 
@@ -202,12 +217,14 @@ def buscar_cliente_por_rtn(rtn):
         "tarjeta": cliente["ultimos_digitos"],
     }
 
-def listar_vehiculos(inicio_txt, fin_txt):
+def listar_vehiculos(inicio_txt, fin_txt, categoria=None):
     inicio, fin = parsear_fechas(inicio_txt, fin_txt)
     conexion = get_connection()
     try:
         with conexion.cursor() as cursor:
-            filas = obtener_vehiculos_disponibles(cursor, inicio, fin)
+            filas = obtener_vehiculos_disponibles(
+                cursor, inicio, fin, categoria=categoria
+            )
     finally:
         conexion.close()
 
@@ -220,6 +237,7 @@ def listar_vehiculos(inicio_txt, fin_txt):
         lista.append({
             "id": fila["id_Vehiculo"],
             "descripcion": descripcion,
+            "categoria": fila["categoria_vehiculo"],
             "placa": fila["placa"],
             "color": fila["color"],
             "transmision": fila["nombre_Transmision"],
@@ -248,7 +266,6 @@ def abrir_contrato(solicitud, id_usuario):
     try:
         conexion.begin()
         with conexion.cursor() as cursor:
-            # 1.- Verificar que el usuario tenga un empleado asociado
             cursor.execute(
                 "SELECT id_Empleado FROM Empleados WHERE id_Usuario = %s",
                 (id_usuario,),
@@ -256,19 +273,16 @@ def abrir_contrato(solicitud, id_usuario):
             empleado = cursor.fetchone()
             if empleado is None:
                 raise ErrorCotizacion(
-                    "Tu usuario no está registrado como empleado, así que no puede abrir contratos."
+                    "Tu usuario no esta registrado como empleado, asi que no puede abrir contratos."
                 )
 
-            # 2.- Bloquear la fila del vehiculo mientras dura esta transaccion
             cursor.execute(
                 "SELECT id_Vehiculo FROM Vehiculos WHERE id_Vehiculo = %s FOR UPDATE",
                 (solicitud.id_vehiculo,),
             )
 
-            # 3.- Volver a calcular la cotizacion
             cot = armar_cotizacion(cursor, solicitud)
 
-            # 4.- Buscar el estado inicial 'Borrador'
             cursor.execute(
                 "SELECT id_Estado_Contrato FROM Estados_Contrato WHERE nombre_Estado_Contrato = %s",
                 ("Borrador",),
@@ -280,7 +294,6 @@ def abrir_contrato(solicitud, id_usuario):
             vehiculo = cot["vehiculo"]
             totales = cot["totales"]
 
-            # 5.- Guardar el contrato
             cursor.execute(
                 """
                 INSERT INTO Contratos (
@@ -344,5 +357,100 @@ def obtener_contrato(id_contrato):
                 (id_contrato,),
             )
             return cursor.fetchone()
+    finally:
+        conexion.close()
+
+def listar_cotizaciones(estado=None, rtn=None):
+    conexion = get_connection()
+    try:
+        with conexion.cursor() as cursor:
+            sql = """
+                SELECT
+                    ct.id_Contrato,
+                    ct.fecha_Inicio,
+                    ct.fecha_Fin_Estimada,
+                    ct.fecha_Creacion_Contrato,
+                    ct.monto_Subtotal,
+                    ct.deposito_garantia,
+                    ec.nombre_Estado_Contrato AS estado,
+                    CONCAT_WS(' ', cl.primer_Nombre, cl.segundo_Nombre,
+                              cl.primer_Apellido, cl.segundo_Apellido) AS cliente,
+                    cl.rtn,
+                    v.placa,
+                    CONCAT_WS(' ', ma.nombre_Marca, mo.nombre_Modelo, ve.nombre_Version) AS vehiculo
+                FROM Contratos ct
+                JOIN Estados_Contrato ec ON ec.id_Estado_Contrato = ct.id_Estado_Contrato
+                JOIN Clientes cl ON cl.id_Cliente = ct.id_Cliente
+                JOIN Vehiculos v ON v.id_Vehiculo = ct.id_Vehiculo
+                JOIN Versiones ve ON ve.id_Version = v.id_Version
+                JOIN Modelos mo ON mo.id_Modelo = ve.id_Modelo
+                JOIN Marcas ma ON ma.id_Marca = mo.id_Marca
+                WHERE 1=1
+            """
+            parametros = []
+            if estado:
+                sql = sql + " AND ec.nombre_Estado_Contrato = %s"
+                parametros.append(estado.strip())
+            if rtn:
+                sql = sql + " AND cl.rtn LIKE %s"
+                parametros.append(f"%{rtn.strip()}%")
+
+            sql = sql + " ORDER BY ct.id_Contrato DESC"
+            cursor.execute(sql, parametros)
+            return cursor.fetchall()
+    finally:
+        conexion.close()
+
+def eliminar_cotizacion_borrador(id_contrato):
+    # Cancela/elimina logicamente una cotizacion solo si esta en estado 'Borrador'
+    conexion = get_connection()
+    try:
+        conexion.begin()
+        with conexion.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    ct.id_Contrato,
+                    ec.nombre_Estado_Contrato AS estado,
+                    (SELECT COUNT(*) FROM Facturas f WHERE f.id_Contrato = ct.id_Contrato) AS num_facturas,
+                    (SELECT COUNT(*) FROM Inspecciones i WHERE i.id_Contrato = ct.id_Contrato) AS num_inspecciones
+                FROM Contratos ct
+                JOIN Estados_Contrato ec ON ec.id_Estado_Contrato = ct.id_Estado_Contrato
+                WHERE ct.id_Contrato = %s
+                FOR UPDATE
+                """,
+                (id_contrato,),
+            )
+            contrato = cursor.fetchone()
+            if contrato is None:
+                raise ErrorCotizacion("La cotizacion/contrato no existe.")
+
+            if contrato["estado"] != "Borrador":
+                raise ErrorCotizacion(
+                    f"Solo se pueden eliminar cotizaciones en estado 'Borrador' (estado actual: {contrato['estado']})."
+                )
+
+            if contrato["num_facturas"] > 0 or contrato["num_inspecciones"] > 0:
+                raise ErrorCotizacion(
+                    "No se puede eliminar porque ya tiene facturas o inspecciones asociadas."
+                )
+
+            cursor.execute(
+                "SELECT id_Estado_Contrato FROM Estados_Contrato WHERE nombre_Estado_Contrato = %s",
+                ("Cancelado",),
+            )
+            estado_cancelado = cursor.fetchone()
+            if estado_cancelado is None:
+                raise ErrorCotizacion("No existe el estado 'Cancelado' en la BD.")
+
+            cursor.execute(
+                "UPDATE Contratos SET id_Estado_Contrato = %s WHERE id_Contrato = %s",
+                (estado_cancelado["id_Estado_Contrato"], id_contrato),
+            )
+
+        conexion.commit()
+    except Exception:
+        conexion.rollback()
+        raise
     finally:
         conexion.close()
