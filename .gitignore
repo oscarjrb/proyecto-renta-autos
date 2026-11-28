@@ -1,3 +1,5 @@
+.env
+node_modules/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -150,8 +152,8 @@ activemq-data/
 *.sage.py
 
 # Environments
-# .env
-# .envrc
+.env
+.envrc
 .venv
 env/
 venv/

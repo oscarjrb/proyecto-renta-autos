@@ -6,15 +6,13 @@ SELECT
     ma.nombre_Marca AS marca,
     mo.nombre_Modelo AS modelo,
     ve.anio AS anio,
-    cv.nombre_Categoria_Vehiculo AS categoria,
+    cv.nombre AS categoria,
     v.placa AS placa,
     tt.nombre_Transmision AS transmision,
     ve.capacidad_Pasajeros AS pasajeros,
     tc.nombre_Combustible AS combustible,
     ev.nombre_Estado AS disponibilidad,
-    ve.tarifa_Diaria AS tarifa_diaria,
-    v.vin AS vin,
-    v.color AS color
+    ve.tarifa_Diaria AS tarifa_diaria
 
 FROM Vehiculos v
 
