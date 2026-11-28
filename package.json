@@ -1,0 +1,26 @@
+{
+  "name": "proyecto-renta-autos",
+  "version": "1.0.0",
+  "description": "Repositorio para el proyecto de Bases de Datos I",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "npx @tailwindcss/cli -i ./app/features/modulo2/templates/styles/input_catalogo.css -o ./app/features/modulo2/templates/styles/catalogo.css --watch",
+    "build": "npx @tailwindcss/cli -i ./app/features/modulo2/templates/styles/input_catalogo.css -o ./app/features/modulo2/templates/styles/catalogo.css --minify"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oscarjrb/proyecto-renta-autos.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/oscarjrb/proyecto-renta-autos/issues"
+  },
+  "homepage": "https://github.com/oscarjrb/proyecto-renta-autos#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
