@@ -4,6 +4,7 @@ from flask import Flask
 from app.core.config import settings
 from app.core.database import fetch_one
 from app.core.docs import spec
+from flask_cors import CORS
 
 from app.features.modulo1.router import auth_bp
 from app.features.modulo2.router import fleet_bp
@@ -17,6 +18,7 @@ from app.features.modulo7.router import rpt_bp
 def create_app():
     """Endpoint base del sistema"""
     app = Flask(__name__)
+    CORS(app)
     app.config["DEBUG"] = settings.DEBUG
     app.secret_key = getattr(settings, "SECRET_KEY", "aethelit-dev-secret-key-2026")
 
