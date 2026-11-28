@@ -20,6 +20,7 @@ def create_app():
     app = Flask(__name__)
     CORS(app)
     app.config["DEBUG"] = settings.DEBUG
+    app.config["SECRET_KEY"] = settings.SECRET_KEY
 
     @app.get("/")
     @spec.validate(tags=["Sistema"])

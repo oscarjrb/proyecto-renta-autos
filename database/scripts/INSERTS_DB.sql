@@ -1,4 +1,4 @@
-USE rentaCar;
+USE aethelit_db;
 
 -- 1. Catálogos base sin dependencias
 INSERT INTO Departamentos (nombre_Departamento) VALUES

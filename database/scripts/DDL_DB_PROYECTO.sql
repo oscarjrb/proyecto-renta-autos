@@ -1,6 +1,6 @@
-DROP DATABASE IF EXISTS rentaCar;
-CREATE DATABASE rentaCar;
-USE rentaCar;
+DROP DATABASE IF EXISTS aethelit_db;
+CREATE DATABASE aethelit_db;
+USE aethelit_db;
 
 -- Tabla: Departamentos
 create table Departamentos(

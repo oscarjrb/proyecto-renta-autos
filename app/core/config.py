@@ -7,6 +7,8 @@ class Settings(BaseSettings):
     APP_NAME: str = "Mi Proyecto"
     DEBUG: bool = False
 
+    SECRET_KEY: str
+
     DB_HOST: str
     DB_PORT: int = 3306
     DB_NAME: str
