@@ -1,209 +1,168 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administración de Vehículos y Mantenimiento</title>
-  <link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración de flota</title>
+    <link rel="stylesheet" href="{{ url_for('fleet.static', filename='styles/catalogo.css') }}">
 </head>
-<body>
 
-  <aside class="sidebar">
-    <div class="logo">Auto<span>Renta</span> HN</div>
-    <h4>Módulo 2: Flota</h4>
-    <a href="catalogo.html">2.1 Catálogo y disponibilidad</a>
-    <a href="vehiculos.html" class="active">2.2 Vehículos y mantenimiento</a>
-  </aside>
+<body class="min-h-screen grid grid-cols-1 md:grid-cols-6 bg-gray-50">
 
-  <main class="content">
-    <div class="page-header">
-      <div class="crumb">Módulo 2 · Gestión de la flota y categorías</div>
-      <h1>Administración de Vehículos y Mantenimiento</h1>
-      <p>CRUD de la flota y programación de servicios preventivos.</p>
-    </div>
+    <aside class="bg-blue-400 p-5">
+        <h1 class="text-3xl font-bold text-white">Aethelit</h1>
+        <nav class="flex flex-col gap-4 mt-8">
+            <a href="./catalogo" class="text-white">Catálogo</a>
+            <a href="./admin" class="text-white font-bold">Administración</a>
+        </nav>
+    </aside>
 
-    <section class="stats">
-      <div class="card stat"><div class="num">24</div><div class="lbl">Total de vehículos</div></div>
-      <div class="card stat"><div class="num" style="color:var(--green)">13</div><div class="lbl">Disponibles</div></div>
-      <div class="card stat"><div class="num" style="color:var(--blue)">8</div><div class="lbl">En renta</div></div>
-      <div class="card stat"><div class="num" style="color:var(--orange)">3</div><div class="lbl">En taller</div></div>
-    </section>
+    <main class="md:col-span-5 p-6">
+        <header class="mb-6">
+            <h1 class="text-3xl font-bold">Administración de vehículos</h1>
+            <p class="text-gray-500">Gestiona la flota y sus mantenimientos.</p>
+        </header>
 
-    <div class="toolbar">
-      <div class="field">
-        <label for="buscar">Buscar</label>
-        <input type="text" id="buscar" placeholder="Placa, VIN o modelo...">
-      </div>
-      <div class="field">
-        <label for="estado">Estado</label>
-        <select id="estado">
-          <option>Todos</option>
-          <option>Disponible</option>
-          <option>En Renta</option>
-          <option>Taller</option>
-        </select>
-      </div>
-      <div class="spacer"></div>
-      <a href="#modal-vehiculo" class="btn btn-primary">+ Nuevo vehículo</a>
-    </div>
 
-    <section class="card table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Placa</th>
-            <th>VIN</th>
-            <th>Vehículo</th>
-            <th>Año</th>
-            <th>Kilometraje</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>HBC-1234</strong></td>
-            <td class="mono">JTDKB20U093012345</td>
-            <td>Toyota Yaris</td>
-            <td>2023</td>
-            <td>18,450 km</td>
-            <td><span class="badge disponible">Disponible</span></td>
-            <td class="actions">
-              <a href="#modal-vehiculo" class="btn btn-outline btn-sm">Editar</a>
-              <a href="#" class="btn btn-danger btn-sm">Eliminar</a>
-            </td>
-          </tr>
-          <tr>
-            <td><strong>HAA-9087</strong></td>
-            <td class="mono">2T3RFREV5NW123456</td>
-            <td>Toyota RAV4</td>
-            <td>2024</td>
-            <td>9,820 km</td>
-            <td><span class="badge renta">En Renta</span></td>
-            <td class="actions">
-              <a href="#modal-vehiculo" class="btn btn-outline btn-sm">Editar</a>
-              <a href="#" class="btn btn-danger btn-sm">Eliminar</a>
-            </td>
-          </tr>
-          <tr>
-            <td><strong>HBK-7745</strong></td>
-            <td class="mono">MR0FB3CD7P0123456</td>
-            <td>Toyota Hilux 4x4</td>
-            <td>2023</td>
-            <td>34,100 km</td>
-            <td><span class="badge taller">Taller</span></td>
-            <td class="actions">
-              <a href="#modal-vehiculo" class="btn btn-outline btn-sm">Editar</a>
-              <a href="#" class="btn btn-danger btn-sm">Eliminar</a>
-            </td>
-          </tr>
-          <tr>
-            <td><strong>HCT-3310</strong></td>
-            <td class="mono">KNAPN81ABN7123456</td>
-            <td>Kia Sportage</td>
-            <td>2023</td>
-            <td>22,760 km</td>
-            <td><span class="badge disponible">Disponible</span></td>
-            <td class="actions">
-              <a href="#modal-vehiculo" class="btn btn-outline btn-sm">Editar</a>
-              <a href="#" class="btn btn-danger btn-sm">Eliminar</a>
-            </td>
-          </tr>
-          <tr>
-            <td><strong>HDA-2268</strong></td>
-            <td class="mono">3N6CD33B7NK123456</td>
-            <td>Nissan Frontier 4x4</td>
-            <td>2022</td>
-            <td>47,300 km</td>
-            <td><span class="badge renta">En Renta</span></td>
-            <td class="actions">
-              <a href="#modal-vehiculo" class="btn btn-outline btn-sm">Editar</a>
-              <a href="#" class="btn btn-danger btn-sm">Eliminar</a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <article class="bg-white p-4 rounded-xl border border-gray-200">
+                <p class="text-gray-500">Total</p>
+                <h2 id="totalVehiculos" class="text-2xl font-bold">0</h2>
+            </article>
+            <article class="bg-white p-4 rounded-xl border border-gray-200">
+                <p class="text-gray-500">Disponibles</p>
+                <h2 id="disponibles" class="text-2xl font-bold text-green-600">0</h2>
+            </article>
+            <article class="bg-white p-4 rounded-xl border border-gray-200">
+                <p class="text-gray-500">Alquilados</p>
+                <h2 id="rentados" class="text-2xl font-bold text-blue-600">0</h2>
+            </article>
+            <article class="bg-white p-4 rounded-xl border border-gray-200">
+                <p class="text-gray-500">Mantenimiento</p>
+                <h2 id="taller" class="text-2xl font-bold text-orange-500">0</h2>
+            </article>
+        </section>
 
-    <section class="two-col">
-      <div class="card">
-        <h2>Servicios preventivos programados</h2>
 
-        <div class="service">
-          <div class="info">
-            <strong>Cambio de aceite · HBK-7745</strong>
-            <span>Toyota Hilux · Próximo a los 35,000 km (faltan 900)</span>
-          </div>
-          <div class="progress danger"><div style="width:92%"></div></div>
-          <span class="badge taller">En taller</span>
-        </div>
+        <section class="bg-white rounded-xl border border-gray-200 p-4 mb-5 flex flex-col md:flex-row gap-3">
+            <input id="buscar" type="search" placeholder="Buscar por placa, VIN o modelo..."
+                class="flex-1 border border-gray-200 rounded-lg p-2">
 
-        <div class="service">
-          <div class="info">
-            <strong>Revisión de frenos · HDA-2268</strong>
-            <span>Nissan Frontier · Próximo a los 50,000 km (faltan 2,700)</span>
-          </div>
-          <div class="progress warn"><div style="width:78%"></div></div>
-          <a href="#modal-servicio" class="btn btn-outline btn-sm">Programar</a>
-        </div>
+            <select id="filtroEstado" class="border border-gray-200 rounded-lg p-2 cursor-pointer">
+                <option value="">Todos los estados</option>
+            </select>
 
-        <div class="service">
-          <div class="info">
-            <strong>Rotación de llantas · HBC-1234</strong>
-            <span>Toyota Yaris · Próximo a los 25,000 km (faltan 6,550)</span>
-          </div>
-          <div class="progress"><div style="width:45%"></div></div>
-          <a href="#modal-servicio" class="btn btn-outline btn-sm">Programar</a>
-        </div>
-      </div>
-    </section>
-  </main>
+            <button id="nuevoVehiculo" class="bg-blue-500 text-white rounded-lg px-4 py-2 cursor-pointer
+                                            transition duration-300 ease-in-out hover:bg-blue-600
+            ">
+                Nuevo vehículo
+            </button>
+        </section>
 
-  <div class="modal" id="modal-vehiculo">
-    <form class="box">
-      <h2>Datos del vehículo</h2>
-      <div class="form-grid">
-        <div class="field"><label>Placa</label><input type="text" placeholder="HXX-0000"></div>
-        <div class="field"><label>VIN</label><input type="text" placeholder="17 caracteres"></div>
-        <div class="field"><label>Marca</label><input type="text"></div>
-        <div class="field"><label>Modelo</label><input type="text"></div>
-        <div class="field"><label>Año</label><input type="number" min="2000" max="2027" placeholder="2024"></div>
-        <div class="field"><label>Kilometraje actual</label><input type="number" min="0"></div>
-        <div class="field">
-          <label>Categoría</label>
-          <select><option>Sedán</option><option>SUV</option><option>Pickup 4x4</option></select>
-        </div>
-        <div class="field">
-          <label>Estado</label>
-          <select><option>Disponible</option><option>En Renta</option><option>Taller</option></select>
-        </div>
-        <div class="field full"><label>Tarifa diaria (L)</label><input type="number" min="0" step="0.01"></div>
-      </div>
-      <div class="buttons">
-        <a href="#" class="btn btn-outline">Cancelar</a>
-        <button type="button" class="btn btn-primary">Guardar</button>
-      </div>
-    </form>
-  </div>
 
-  <div class="modal" id="modal-servicio">
-    <form class="box">
-      <h2>Programar servicio preventivo</h2>
-      <div class="form-grid">
-        <div class="field full">
-          <label>Tipo de servicio</label>
-          <select><option>Cambio de aceite</option><option>Revisión de frenos</option><option>Rotación de llantas</option><option>Alineación y balanceo</option></select>
-        </div>
-        <div class="field"><label>Fecha programada</label><input type="date"></div>
-        <div class="field"><label>Cada (km)</label><input type="number" placeholder="5000"></div>
-        <div class="field full"><label>Notas</label><input type="text" placeholder="Opcional"></div>
-      </div>
-      <div class="buttons">
-        <a href="#" class="btn btn-outline">Cancelar</a>
-        <button type="button" class="btn btn-primary">Programar</button>
-      </div>
-    </form>
-  </div>
+        <section class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="p-4  flex justify-between">
+                <h2 class="font-bold">Vehículos registrados</h2>
+                <span id="cantidadResultados" class="text-sm text-gray-500">0 vehículos</span>
+            </div>
 
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="p-3">Placa</th>
+                            <th class="p-3">Vehículo</th>
+                            <th class="p-3">Año</th>
+                            <th class="p-3">Kilometraje</th>
+                            <th class="p-3">Estado</th>
+                            <th class="p-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaVehiculos"></tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <section class="bg-white rounded-xl border border-gray-200 p-5 mt-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-bold text-lg">Servicios preventivos</h2>
+                <button id="nuevoMantenimiento"
+                    class="bg-orange-500 text-white rounded-lg px-4 py-2 cursor-pointer
+                            transition duration-300 ease-in-out hover:bg-orange-600
+                    ">
+                    Programar servicio
+                </button>
+            </div>
+            <div id="listaMantenimientos" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <dialog id="modalVehiculo" class="m-auto w-[95%] max-w-xl rounded-xl p-6 backdrop:bg-black/50">
+        <form id="formVehiculo" class="space-y-4">
+            <h2 id="tituloVehiculo" class="font-bold text-xl">Nuevo vehículo</h2>
+            <input type="hidden" id="idVehiculo">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <select id="version" required class="border border-gray-200 rounded-lg p-2">
+                    <option value="">Versión</option>
+                </select>
+                <select id="sucursal" required class="border border-gray-200 rounded-lg p-2">
+                    <option value="">Sucursal</option>
+                </select>
+                <select id="estado" required class="border border-gray-200 rounded-lg p-2">
+                    <option value="">Estado</option>
+                </select>
+                <input id="placa" placeholder="Placa" minlength="5" maxlength="10" required class="border border-gray-200 rounded-lg p-2">
+                <input id="vin" placeholder="VIN" minlength="17" maxlength="17" required class="border border-gray-200 rounded-lg p-2">
+                <input id="motor" placeholder="Número de motor" minlength="4" maxlength="25" required class="border border-gray-200 rounded-lg p-2">
+                <input id="color" placeholder="Color" required class="border border-gray-200 rounded-lg p-2">
+                <input id="kilometraje" type="number" min="0" step="0.01" placeholder="Kilometraje" required class="border border-gray-200 rounded-lg p-2">
+                <input id="combustibleActual" type="number" min="0" max="100" value="100" placeholder="Combustible %" required class="border border-gray-200 rounded-lg p-2">
+                <input id="tarifa" type="number" min="0.01" step="0.01" placeholder="Tarifa personalizada (opcional)" class="border border-gray-200 rounded-lg p-2">
+            </div>
+
+            <p id="errorVehiculo" class="text-red-600 text-sm"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" class="cerrarModal border border-gray-200 rounded-lg px-4 py-2 cursor-pointer
+                ">Cancelar</button>
+                <button class="bg-blue-500 text-white rounded-lg px-4 py-2
+                cursor-pointer transition duration-300 ease-in-out hover:bg-blue-600
+                ">Guardar</button>
+            </div>
+        </form>
+    </dialog>
+
+
+    <dialog id="modalMantenimiento" class="m-auto w-[95%] max-w-lg rounded-xl p-6 backdrop:bg-black/50">
+        <form id="formMantenimiento" class="space-y-4">
+            <h2 class="font-bold text-xl">Programar mantenimiento</h2>
+
+            <select id="vehiculoMantenimiento" required class="w-full border border-gray-200 rounded-lg p-2">
+                <option value="">Selecciona un vehículo</option>
+            </select>
+
+            <input id="tipoServicio" placeholder="Tipo de servicio" maxlength="100"
+                required class="w-full border border-gray-200 rounded-lg p-2">
+
+            <input id="fechaServicio" type="date" required class="w-full border border-gray-200 rounded-lg p-2">
+
+            <input id="kmServicio" type="number" min="0" step="0.01"
+                placeholder="Kilometraje programado (opcional)" class="w-full border border-gray-200 rounded-lg p-2">
+
+            <textarea id="notasServicio" placeholder="Notas (opcional)"
+                class="w-full border border-gray-200 rounded-lg p-2"></textarea>
+
+            <p id="errorMantenimiento" class="text-red-600 text-sm"></p>
+
+            <div class="flex justify-end gap-2">
+                <button type="button" class="cerrarModal border border-gray-200 rounded-lg px-4 py-2 cursor-pointer">Cancelar</button>
+                <button class="bg-orange-500 text-white rounded-lg px-4 py-2 cursor-pointer">Programar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script type="module" src="{{ url_for('fleet.static', filename='js/catalogo_admin.js') }}"></script>
 </body>
 </html>
