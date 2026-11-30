@@ -138,6 +138,32 @@ create table Vehiculos(
 	on delete restrict on update cascade
 );
 
+
+-- Tabla: Mantenimientos
+CREATE TABLE Mantenimientos(
+    id_Mantenimiento INT AUTO_INCREMENT PRIMARY KEY,
+    id_Vehiculo INT NOT NULL,
+    tipo_Servicio VARCHAR(100) NOT NULL,
+    fecha_Programada DATE NOT NULL,
+    kilometraje_Programado DECIMAL(10,2) NULL,
+    notas TEXT NULL,
+    estado_Mantenimiento VARCHAR(20) NOT NULL DEFAULT 'Programado',
+    fecha_Creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT CHK_MANTENIMIENTOS_kilometraje
+        CHECK (kilometraje_Programado IS NULL OR kilometraje_Programado >= 0),
+
+    CONSTRAINT CHK_MANTENIMIENTOS_estado
+        CHECK (estado_Mantenimiento IN ('Programado', 'Completado', 'Cancelado')),
+
+    CONSTRAINT FK_MANTENIMIENTOS_VEHICULOS
+        FOREIGN KEY (id_Vehiculo)
+        REFERENCES Vehiculos(id_Vehiculo)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+
+
 -- Tabla: Roles
 create table Roles(
 	id_Rol int auto_increment primary key,
