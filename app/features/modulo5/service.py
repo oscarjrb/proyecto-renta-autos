@@ -8,6 +8,20 @@ def _cursor_diccionario(conexion):
     return conexion.cursor(DictCursor)
 
 
+def _obtener_columnas_tabla(cursor, tabla: str) -> set[str]:
+    cursor.execute(f"SHOW COLUMNS FROM {tabla}")
+    return {fila["Field"].lower() for fila in cursor.fetchall()}
+
+
+def _normalizar_silueta(tipo_carroceria: str | None) -> str:
+    texto = str(tipo_carroceria or "").strip().lower()
+    if "pick" in texto:
+        return "pickup"
+    if "suv" in texto or "camioneta" in texto:
+        return "suv"
+    return "sedan"
+
+
 def listar_inspecciones():
     """Devuelve todas las inspecciones con nombres legibles de empleado y tipo"""
     conexion = get_connection()
@@ -51,14 +65,91 @@ def obtener_inspeccion_por_id(id_inspeccion: int):
         conexion.close()
 
 
+def obtener_empleado_sesion(id_empleado=None, id_usuario=None, correo=None):
+    """Obtiene los datos del empleado asociado a la sesión actual"""
+    if not id_empleado and not id_usuario and not correo:
+        return None
+
+    conexion = get_connection()
+    try:
+        with _cursor_diccionario(conexion) as cursor:
+            columnas = _obtener_columnas_tabla(cursor, "Empleados")
+            if id_empleado:
+                cursor.execute(
+                    """
+                    SELECT
+                        id_Empleado,
+                        CONCAT(primer_Nombre, ' ', primer_Apellido) AS nombre,
+                        correo
+                    FROM Empleados
+                    WHERE id_Empleado = %s
+                    LIMIT 1
+                    """,
+                    (id_empleado,),
+                )
+                fila = cursor.fetchone()
+                if fila:
+                    return fila
+
+            if id_usuario and "id_usuario" in columnas:
+                cursor.execute(
+                    """
+                    SELECT
+                        id_Empleado,
+                        CONCAT(primer_Nombre, ' ', primer_Apellido) AS nombre,
+                        correo
+                    FROM Empleados
+                    WHERE id_usuario = %s
+                    LIMIT 1
+                    """,
+                    (id_usuario,),
+                )
+                fila = cursor.fetchone()
+                if fila:
+                    return fila
+
+            if correo and "correo" in columnas:
+                cursor.execute(
+                    """
+                    SELECT
+                        id_Empleado,
+                        CONCAT(primer_Nombre, ' ', primer_Apellido) AS nombre,
+                        correo
+                    FROM Empleados
+                    WHERE LOWER(correo) = LOWER(%s)
+                    LIMIT 1
+                    """,
+                    (correo,),
+                )
+                return cursor.fetchone()
+
+            return None
+    finally:
+        conexion.close()
+
+
 def listar_contratos():
     conexion = get_connection()
     try:
         with _cursor_diccionario(conexion) as cursor:
-            cursor.execute(
-                "SELECT id_Contrato, id_Vehiculo, kilometraje_Salida FROM Contratos ORDER BY id_Contrato DESC"
-            )
-            return cursor.fetchall()
+            consulta = """
+                SELECT
+                    c.id_Contrato,
+                    c.id_Vehiculo,
+                    c.kilometraje_Salida,
+                    m.nombre_Modelo,
+                    m.tipo_Carroceria
+                FROM Contratos c
+                INNER JOIN Vehiculos v ON c.id_Vehiculo = v.id_Vehiculo
+                INNER JOIN Versiones ver ON v.id_Version = ver.id_Version
+                INNER JOIN Modelos m ON ver.id_Modelo = m.id_Modelo
+                ORDER BY c.id_Contrato DESC
+            """
+            cursor.execute(consulta)
+            filas = cursor.fetchall()
+            for fila in filas:
+                fila["clave_silueta"] = _normalizar_silueta(fila.get("tipo_Carroceria"))
+            return filas
     finally:
         conexion.close()
 
@@ -75,29 +166,47 @@ def listar_tipos_inspeccion():
         conexion.close()
 
 
-def listar_empleados():
+def listar_empleados(solo_inspectores: bool = False):
     conexion = get_connection()
     try:
         with _cursor_diccionario(conexion) as cursor:
-            cursor.execute(
-                """
+            columnas = _obtener_columnas_tabla(cursor, "Empleados")
+            condicion = ""
+            params = ()
+
+            if solo_inspectores:
+                if "correo" in columnas:
+                    condicion = "WHERE LOWER(correo) LIKE %s"
+                    params = ("inspector%",)
+                elif "rol" in columnas:
+                    condicion = "WHERE LOWER(rol) LIKE %s"
+                    params = ("%inspect%",)
+                elif "cargo" in columnas:
+                    condicion = "WHERE LOWER(cargo) LIKE %s"
+                    params = ("%inspect%",)
+                elif "puesto" in columnas:
+                    condicion = "WHERE LOWER(puesto) LIKE %s"
+                    params = ("%inspect%",)
+
+            consulta = f"""
                 SELECT
                     id_Empleado,
                     CONCAT(primer_Nombre, ' ', primer_Apellido) AS nombre
                 FROM Empleados
+                {condicion}
                 ORDER BY nombre ASC
-                """
-            )
+            """
+            cursor.execute(consulta, params)
             return cursor.fetchall()
     finally:
         conexion.close()
 
 
-def listar_catalogos_inspeccion():
+def listar_catalogos_inspeccion(solo_inspectores: bool = True):
     return {
         "tipos_inspeccion": listar_tipos_inspeccion(),
         "contratos": listar_contratos(),
-        "empleados": listar_empleados(),
+        "empleados": listar_empleados(solo_inspectores=solo_inspectores),
     }
 
 
@@ -117,7 +226,7 @@ def crear_inspeccion(datos: CrearInspeccion):
                 (datos.id_Empleado,),
             )
             if not cursor.fetchone():
-                raise ValueError("El empleado especificado no existe.")
+                raise ValueError("El empleado inspector especificado no existe.")
 
             cursor.execute(
                 "SELECT id_Tipo_Inspeccion FROM Tipos_Inspeccion WHERE id_Tipo_Inspeccion = %s",

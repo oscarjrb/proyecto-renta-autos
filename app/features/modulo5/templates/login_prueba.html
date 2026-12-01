@@ -1,0 +1,110 @@
+<!-- =========================================================================
+     [TEMPORAL - SOLO PRUEBA: BORRAR ESTE ARCHIVO AL TERMINAR DE PROBAR]
+     ========================================================================= -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login de Prueba - Inspecciones</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      color: #222;
+      margin: 0;
+      padding: 40px 20px;
+    }
+    .caja {
+      max-width: 420px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+    .fila {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .boton {
+      width: 100%;
+      padding: 10px 14px;
+      background-color: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .alerta {
+      padding: 10px 12px;
+      background-color: #fef3c7;
+      border-left: 4px solid #d97706;
+      margin-bottom: 14px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .ayuda {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #555;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="caja">
+    <h1>Login de Prueba</h1>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+        {% for categoria, mensaje in mensajes %}
+          <div class="alerta">{{ mensaje }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('insp_bp.test_login') }}">
+      <div class="fila">
+        <label for="correo">Correo / Usuario:</label>
+        <input type="text" id="correo" name="correo" placeholder="inspector1@rentacar.hn" required>
+      </div>
+
+      <div class="fila">
+        <label for="contrasena">Contraseña:</label>
+        <input type="password" id="contrasena" name="contrasena" placeholder="hash_demo_inspector_04" required>
+      </div>
+
+      <button type="submit" class="boton">Ingresar</button>
+    </form>
+
+    <div class="ayuda">
+      <strong>Ejemplos de prueba:</strong><br>
+      Inspector 1: <code>inspector1@rentacar.hn</code> / <code>hash_demo_inspector_04</code><br>
+      Inspector 2: <code>inspector2@rentacar.hn</code> / <code>hash_demo_inspector_05</code><br>
+      Admin: <code>admin@rentacar.hn</code> / <code>hash_demo_admin_01</code>
+    </div>
+  </div>
+</body>
+</html>
+<!-- =========================================================================
+     [FIN TEMPORAL - SOLO PRUEBA: BORRAR ESTE ARCHIVO]
+     ========================================================================= -->
