@@ -13,7 +13,7 @@
       padding: 24px;
     }
     .caja {
-      max-width: 650px;
+      max-width: 780px;
       margin: 0 auto;
       background: #fff;
       padding: 22px;
@@ -38,7 +38,7 @@
       box-sizing: border-box;
       font-family: inherit;
     }
-    .btn {
+    .boton {
       display: inline-block;
       padding: 9px 15px;
       background-color: #2563eb;
@@ -49,10 +49,19 @@
       font-size: 14px;
       cursor: pointer;
     }
-    .btn-secundario {
+    .boton-secundario {
       background-color: #e5e7eb;
       color: #111;
       margin-left: 8px;
+    }
+    .boton-pequeno {
+      padding: 6px 11px;
+      font-size: 13px;
+      background-color: #4b5563;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
     }
     .alerta {
       padding: 10px 12px;
@@ -61,16 +70,66 @@
       margin-bottom: 14px;
       border-radius: 4px;
     }
+    .controles-silueta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .controles-silueta select {
+      width: auto;
+      min-width: 165px;
+    }
+    .etiqueta-vehiculo-fijo {
+      padding: 6px 11px;
+      background-color: #e2e8f0;
+      color: #1e293b;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .lienzo-total {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+    .marcador-punto {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .lista-marcas {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
   <div class="caja">
     <h1>Editar Inspección #{{ inspeccion.id_Inspeccion }}</h1>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alerta">{{ message }}</div>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+        {% for categoria, mensaje in mensajes %}
+          <div class="alerta">{{ mensaje }}</div>
         {% endfor %}
       {% endif %}
     {% endwith %}
@@ -79,9 +138,9 @@
       <div class="fila">
         <label for="id_Tipo_Inspeccion">Tipo de Inspección:</label>
         <select name="id_Tipo_Inspeccion" id="id_Tipo_Inspeccion" required>
-          {% for t in tipos %}
-            <option value="{{ t.id_Tipo_Inspeccion }}" {% if t.id_Tipo_Inspeccion == inspeccion.id_Tipo_Inspeccion %}selected{% endif %}>
-              {{ t.nombre_Tipo_Inspeccion }}
+          {% for tipo in tipos %}
+            <option value="{{ tipo.id_Tipo_Inspeccion }}" {% if tipo.id_Tipo_Inspeccion == inspeccion.id_Tipo_Inspeccion %}selected{% endif %}>
+              {{ tipo.nombre_Tipo_Inspeccion }}
             </option>
           {% endfor %}
         </select>
@@ -98,13 +157,269 @@
       </div>
 
       <div class="fila">
+        <label>Vista total del vehículo (marcas guardadas cargadas; haga clic para agregar o ajustar):</label>
+        <div class="controles-silueta">
+          <span class="etiqueta-vehiculo-fijo" id="etiqueta-vehiculo">Vehículo: Sedán</span>
+
+          <select id="tipo_dano" aria-label="Tipo de daño">
+            <option value="Rayón">Rayón</option>
+            <option value="Golpe">Golpe</option>
+            <option value="Abolladura">Abolladura</option>
+          </select>
+
+          <button type="button" class="boton-pequeno" id="btn-deshacer">Deshacer último</button>
+          <button type="button" class="boton-pequeno" id="btn-limpiar">Limpiar</button>
+        </div>
+
+        <div class="lienzo-total" id="lienzo-total">
+          <!-- VISTA TOTAL: SEDÁN -->
+          <svg id="total-sedan" class="svg-total" viewBox="0 0 660 426" style="width: 100%; display: block; cursor: crosshair;">
+            <rect x="0" y="0" width="660" height="222" fill="#f8fafc"/>
+            <line x1="0" y1="222" x2="660" y2="222" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
+            <line x1="330" y1="222" x2="330" y2="426" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
+
+            <text x="16" y="20" font-size="11" font-weight="bold" fill="#475569">VISTA SUPERIOR (FRENTE IZQUIERDA · ATRÁS DERECHA)</text>
+            <path d="M155,68 Q165,50 198,50 L435,50 Q468,50 480,72 L490,96 L490,144 L480,168 Q468,186 435,186 L198,186 Q165,186 155,168 L145,144 L145,96 Z"
+                  fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+            <ellipse cx="242" cy="42" rx="15" ry="7" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
+            <ellipse cx="242" cy="194" rx="15" ry="7" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
+            <path d="M235,64 L372,64 L388,80 L388,156 L372,172 L235,172 L220,156 L220,80 Z"
+                  fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/>
+            <rect x="255" y="76" width="98" height="84" rx="9" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+            <text x="115" y="122" text-anchor="middle" font-size="11" fill="#64748b">Frente</text>
+            <text x="530" y="122" text-anchor="middle" font-size="11" fill="#64748b">Atrás</text>
+
+            <text x="16" y="242" font-size="11" font-weight="bold" fill="#475569">LADO IZQUIERDO</text>
+            <path d="M24,352 L24,332 Q28,321 56,318 L102,312 L142,281 Q156,274 180,274 L238,274 Q252,274 263,288 L288,316 L302,322 Q306,326 306,336 L306,352 L268,352 A22,22 0 0,0 224,352 L104,352 A22,22 0 0,0 60,352 Z"
+                  fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+            <path d="M146,284 L178,284 L178,314 L114,314 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <path d="M186,284 L234,284 L256,314 L186,314 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <line x1="182" y1="282" x2="182" y2="350" stroke="#475569" stroke-width="1.6"/>
+            <circle cx="82" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="82" cy="354" r="9" fill="#cbd5e1"/>
+            <circle cx="246" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="246" cy="354" r="9" fill="#cbd5e1"/>
+            <text x="165" y="408" text-anchor="middle" font-size="11" fill="#64748b">Frente ←  |  → Atrás</text>
+
+            <text x="346" y="242" font-size="11" font-weight="bold" fill="#475569">LADO DERECHO</text>
+            <path d="M636,352 L636,332 Q632,321 604,318 L558,312 L518,281 Q504,274 480,274 L422,274 Q408,274 397,288 L372,316 L358,322 Q354,326 354,336 L354,352 L392,352 A22,22 0 0,1 436,352 L556,352 A22,22 0 0,1 600,352 Z"
+                  fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+            <path d="M514,284 L482,284 L482,314 L546,314 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <path d="M474,284 L426,284 L404,314 L474,314 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <line x1="478" y1="282" x2="478" y2="350" stroke="#475569" stroke-width="1.6"/>
+            <circle cx="578" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="578" cy="354" r="9" fill="#cbd5e1"/>
+            <circle cx="414" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="414" cy="354" r="9" fill="#cbd5e1"/>
+            <text x="495" y="408" text-anchor="middle" font-size="11" fill="#64748b">Atrás ←  |  → Frente</text>
+          </svg>
+
+          <!-- VISTA TOTAL: PICK UP -->
+          <svg id="total-pickup" class="svg-total" viewBox="0 0 660 426" style="width: 100%; display: none; cursor: crosshair;">
+            <rect x="0" y="0" width="660" height="222" fill="#f8fafc"/>
+            <line x1="0" y1="222" x2="660" y2="222" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
+            <line x1="330" y1="222" x2="330" y2="426" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
+
+            <text x="16" y="20" font-size="11" font-weight="bold" fill="#475569">VISTA SUPERIOR PICK UP (FRENTE IZQUIERDA · PAILA DERECHA)</text>
+            <path d="M148,68 Q158,50 190,50 L452,50 Q478,50 486,70 L486,170 Q478,190 452,190 L190,190 Q158,190 148,172 L138,148 L138,92 Z"
+                  fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+            <ellipse cx="232" cy="42" rx="15" ry="7" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
+            <ellipse cx="232" cy="198" rx="15" ry="7" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
+            <rect x="222" y="64" width="94" height="112" rx="9" fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/>
+            <rect x="240" y="76" width="50" height="88" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+            <rect x="322" y="62" width="152" height="116" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>
+            <text x="265" y="124" text-anchor="middle" font-size="11" fill="#334155">Cabina</text>
+            <text x="398" y="124" text-anchor="middle" font-size="12" fill="#334155">Paila</text>
+            <text x="108" y="124" text-anchor="middle" font-size="11" fill="#64748b">Frente</text>
+            <text x="522" y="124" text-anchor="middle" font-size="11" fill="#64748b">Atrás</text>
+
+            <text x="16" y="242" font-size="11" font-weight="bold" fill="#475569">LADO IZQUIERDO (CABINA Y PAILA)</text>
+            <path d="M24,352 L24,332 Q28,321 56,318 L102,312 L138,278 Q152,271 174,271 L220,271 L227,312 L302,318 Q306,322 306,334 L306,352 L268,352 A22,22 0 0,0 224,352 L104,352 A22,22 0 0,0 60,352 Z"
+                  fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+            <path d="M142,281 L174,281 L214,281 L220,312 L112,312 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <line x1="176" y1="279" x2="176" y2="350" stroke="#475569" stroke-width="1.6"/>
+            <circle cx="82" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="82" cy="354" r="9" fill="#cbd5e1"/>
+            <circle cx="246" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="246" cy="354" r="9" fill="#cbd5e1"/>
+            <text x="165" y="408" text-anchor="middle" font-size="11" fill="#64748b">Frente ←  |  → Atrás</text>
+
+            <text x="346" y="242" font-size="11" font-weight="bold" fill="#475569">LADO DERECHO (CABINA Y PAILA)</text>
+            <path d="M636,352 L636,332 Q632,321 604,318 L558,312 L522,278 Q508,271 486,271 L440,271 L433,312 L358,318 Q354,322 354,334 L354,352 L392,352 A22,22 0 0,1 436,352 L556,352 A22,22 0 0,1 600,352 Z"
+                  fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+            <path d="M518,281 L486,281 L446,281 L440,312 L548,312 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <line x1="484" y1="279" x2="484" y2="350" stroke="#475569" stroke-width="1.6"/>
+            <circle cx="578" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="578" cy="354" r="9" fill="#cbd5e1"/>
+            <circle cx="414" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="414" cy="354" r="9" fill="#cbd5e1"/>
+            <text x="495" y="408" text-anchor="middle" font-size="11" fill="#64748b">Atrás ←  |  → Frente</text>
+          </svg>
+
+          <!-- VISTA TOTAL: SUV -->
+          <svg id="total-suv" class="svg-total" viewBox="0 0 660 426" style="width: 100%; display: none; cursor: crosshair;">
+            <rect x="0" y="0" width="660" height="222" fill="#f8fafc"/>
+            <line x1="0" y1="222" x2="660" y2="222" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
+            <line x1="330" y1="222" x2="330" y2="426" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
+
+            <text x="16" y="20" font-size="11" font-weight="bold" fill="#475569">VISTA SUPERIOR SUV (FRENTE IZQUIERDA · ATRÁS DERECHA)</text>
+            <path d="M150,66 Q160,48 195,48 L442,48 Q474,48 484,70 L490,96 L490,144 L484,170 Q474,192 442,192 L195,192 Q160,192 150,174 L140,146 L140,94 Z"
+                  fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+            <ellipse cx="235" cy="40" rx="15" ry="7" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
+            <ellipse cx="235" cy="200" rx="15" ry="7" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.8"/>
+            <path d="M228,62 L395,62 L410,78 L410,162 L395,178 L228,178 L212,162 L212,78 Z"
+                  fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/>
+            <rect x="248" y="74" width="126" height="88" rx="9" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+            <text x="110" y="124" text-anchor="middle" font-size="11" fill="#64748b">Frente</text>
+            <text x="530" y="124" text-anchor="middle" font-size="11" fill="#64748b">Atrás</text>
+
+            <text x="16" y="242" font-size="11" font-weight="bold" fill="#475569">LADO IZQUIERDO</text>
+            <path d="M24,352 L24,328 Q28,317 56,314 L100,308 L134,270 Q148,263 172,263 L282,263 Q296,263 302,278 L306,318 L306,352 L268,352 A22,22 0 0,0 224,352 L104,352 A22,22 0 0,0 60,352 Z"
+                  fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+            <path d="M138,274 L172,274 L228,274 L228,312 L108,312 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <path d="M236,274 L280,274 L294,312 L236,312 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <line x1="232" y1="272" x2="232" y2="350" stroke="#475569" stroke-width="1.6"/>
+            <circle cx="82" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="82" cy="354" r="9" fill="#cbd5e1"/>
+            <circle cx="246" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="246" cy="354" r="9" fill="#cbd5e1"/>
+            <text x="165" y="408" text-anchor="middle" font-size="11" fill="#64748b">Frente ←  |  → Atrás</text>
+
+            <text x="346" y="242" font-size="11" font-weight="bold" fill="#475569">LADO DERECHO</text>
+            <path d="M636,352 L636,328 Q632,317 604,314 L560,308 L526,270 Q512,263 488,263 L378,263 Q364,263 358,278 L354,318 L354,352 L392,352 A22,22 0 0,1 436,352 L556,352 A22,22 0 0,1 600,352 Z"
+                  fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+            <path d="M522,274 L488,274 L432,274 L432,312 L552,312 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <path d="M424,274 L380,274 L366,312 L424,312 Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+            <line x1="428" y1="272" x2="428" y2="350" stroke="#475569" stroke-width="1.6"/>
+            <circle cx="578" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="578" cy="354" r="9" fill="#cbd5e1"/>
+            <circle cx="414" cy="354" r="20" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="414" cy="354" r="9" fill="#cbd5e1"/>
+            <text x="495" y="408" text-anchor="middle" font-size="11" fill="#64748b">Atrás ←  |  → Frente</text>
+          </svg>
+        </div>
+
+        <input type="hidden" name="marcas_danos" id="marcas_danos" value='{{ inspeccion.marcas_danos or "[]" }}'>
+        <div class="lista-marcas" id="lista-marcas">Sin marcas registradas.</div>
+      </div>
+
+      <div class="fila">
         <label for="observaciones">Observaciones:</label>
         <textarea id="observaciones" name="observaciones" rows="3">{{ inspeccion.observaciones or '' }}</textarea>
       </div>
 
-      <button type="submit" class="btn">Guardar cambios</button>
-      <a href="{{ url_for('insp_bp.vista') }}" class="btn btn-secundario">Volver al historial</a>
+      <button type="submit" class="boton">Guardar cambios</button>
+      <a href="{{ url_for('insp_bp.vista') }}" class="boton boton-secundario">Volver al historial</a>
     </form>
   </div>
+
+  <script>
+    (function () {
+      const lienzo = document.getElementById("lienzo-total");
+      const etiquetaVehiculo = document.getElementById("etiqueta-vehiculo");
+      const selectorDano = document.getElementById("tipo_dano");
+      const btnDeshacer = document.getElementById("btn-deshacer");
+      const btnLimpiar = document.getElementById("btn-limpiar");
+      const inputMarcas = document.getElementById("marcas_danos");
+      const listaMarcas = document.getElementById("lista-marcas");
+
+      const svgs = {
+        sedan: document.getElementById("total-sedan"),
+        pickup: document.getElementById("total-pickup"),
+        suv: document.getElementById("total-suv"),
+      };
+
+      const nombresVehiculo = {
+        sedan: "Sedán",
+        pickup: "Pick up",
+        suv: "SUV",
+      };
+
+      let marcas = [];
+      try {
+        const parsed = JSON.parse(inputMarcas.value || "[]");
+        if (Array.isArray(parsed)) {
+          marcas = parsed;
+        }
+      } catch (e) {
+        marcas = [];
+      }
+
+      const siluetaFija =
+        marcas.length > 0 && marcas[0].silueta && svgs[marcas[0].silueta]
+          ? marcas[0].silueta
+          : "sedan";
+
+      etiquetaVehiculo.textContent = "Vehículo: " + nombresVehiculo[siluetaFija];
+
+      function detectarZona(xPct, yPct) {
+        if (yPct <= 52.1) return "Superior";
+        return xPct <= 50 ? "Lado izquierdo" : "Lado derecho";
+      }
+
+      function mostrarVehiculo() {
+        Object.keys(svgs).forEach((clave) => {
+          svgs[clave].style.display = clave === siluetaFija ? "block" : "none";
+        });
+      }
+
+      function renderizarMarcas() {
+        lienzo.querySelectorAll(".marcador-punto").forEach((el) => el.remove());
+        inputMarcas.value = JSON.stringify(marcas);
+
+        if (!marcas.length) {
+          listaMarcas.textContent = "Sin marcas registradas.";
+          return;
+        }
+
+        marcas.forEach((m, idx) => {
+          const punto = document.createElement("span");
+          punto.className = "marcador-punto";
+          punto.textContent = idx + 1;
+          punto.style.left = m.x + "%";
+          punto.style.top = m.y + "%";
+          lienzo.appendChild(punto);
+        });
+
+        listaMarcas.innerHTML = marcas
+          .map(
+            (m, i) =>
+              `<strong>#${i + 1}</strong>: ${m.tipo} (${m.zona || detectarZona(m.x, m.y)})`
+          )
+          .join(" · ");
+      }
+
+      Object.values(svgs).forEach((svg) => {
+        svg.addEventListener("click", function (e) {
+          const rect = svg.getBoundingClientRect();
+          const xPct = Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(1));
+          const yPct = Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(1));
+          const zona = detectarZona(xPct, yPct);
+
+          marcas.push({
+            x: xPct,
+            y: yPct,
+            tipo: selectorDano.value,
+            silueta: siluetaFija,
+            zona: zona,
+          });
+          renderizarMarcas();
+        });
+      });
+
+      btnDeshacer.addEventListener("click", function () {
+        marcas.pop();
+        renderizarMarcas();
+      });
+
+      btnLimpiar.addEventListener("click", function () {
+        marcas = [];
+        renderizarMarcas();
+      });
+
+      mostrarVehiculo();
+      renderizarMarcas();
+    })();
+  </script>
 </body>
 </html>

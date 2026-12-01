@@ -1,14 +1,19 @@
+from pymysql.cursors import DictCursor
 from pymysql.err import IntegrityError
 from app.core.database import get_connection
-from .schemas import InspeccionCreate, InspeccionUpdate
+from .schemas import CrearInspeccion, ActualizarInspeccion
+
+
+def _cursor_diccionario(conexion):
+    return conexion.cursor(DictCursor)
 
 
 def listar_inspecciones():
-    """Devuelve todas las inspecciones con nombres legibles de empleado y tipo."""
-    conn = get_connection()
+    """Devuelve todas las inspecciones con nombres legibles de empleado y tipo"""
+    conexion = get_connection()
     try:
-        with conn.cursor() as cursor:
-            sql = """
+        with _cursor_diccionario(conexion) as cursor:
+            consulta = """
                 SELECT
                     i.id_Inspeccion,
                     i.id_Contrato,
@@ -19,63 +24,61 @@ def listar_inspecciones():
                     i.kilometraje,
                     i.nivel_Combustible,
                     i.observaciones,
+                    i.marcas_danos,
                     i.fecha_Hora_Inspeccion
                 FROM Inspecciones i
                 INNER JOIN Empleados e ON i.id_Empleado = e.id_Empleado
                 INNER JOIN Tipos_Inspeccion ti ON i.id_Tipo_Inspeccion = ti.id_Tipo_Inspeccion
                 ORDER BY i.id_Inspeccion DESC
             """
-            cursor.execute(sql)
+            cursor.execute(consulta)
             return cursor.fetchall()
     finally:
-        conn.close()
+        conexion.close()
 
 
 def obtener_inspeccion_por_id(id_inspeccion: int):
-    """Busca una inspección por su ID para cargarla al editar o validar existencia."""
-    conn = get_connection()
+    """Busca una inspección por su ID para cargarla al editar o validar si existe"""
+    conexion = get_connection()
     try:
-        with conn.cursor() as cursor:
+        with _cursor_diccionario(conexion) as cursor:
             cursor.execute(
                 "SELECT * FROM Inspecciones WHERE id_Inspeccion = %s",
                 (id_inspeccion,),
             )
             return cursor.fetchone()
     finally:
-        conn.close()
+        conexion.close()
 
 
 def listar_contratos():
-    """Lista los contratos disponibles para el <select> del formulario."""
-    conn = get_connection()
+    conexion = get_connection()
     try:
-        with conn.cursor() as cursor:
+        with _cursor_diccionario(conexion) as cursor:
             cursor.execute(
                 "SELECT id_Contrato, id_Vehiculo, kilometraje_Salida FROM Contratos ORDER BY id_Contrato DESC"
             )
             return cursor.fetchall()
     finally:
-        conn.close()
+        conexion.close()
 
 
 def listar_tipos_inspeccion():
-    """Lista los tipos de inspección (Entrada / Salida) para el <select>."""
-    conn = get_connection()
+    conexion = get_connection()
     try:
-        with conn.cursor() as cursor:
+        with _cursor_diccionario(conexion) as cursor:
             cursor.execute(
                 "SELECT id_Tipo_Inspeccion, nombre_Tipo_Inspeccion FROM Tipos_Inspeccion ORDER BY id_Tipo_Inspeccion ASC"
             )
             return cursor.fetchall()
     finally:
-        conn.close()
+        conexion.close()
 
 
 def listar_empleados():
-    """Lista los empleados con su nombre completo."""
-    conn = get_connection()
+    conexion = get_connection()
     try:
-        with conn.cursor() as cursor:
+        with _cursor_diccionario(conexion) as cursor:
             cursor.execute(
                 """
                 SELECT
@@ -87,11 +90,10 @@ def listar_empleados():
             )
             return cursor.fetchall()
     finally:
-        conn.close()
+        conexion.close()
 
 
 def listar_catalogos_inspeccion():
-    """Mantiene compatibilidad si otro archivo llama a los catálogos juntos."""
     return {
         "tipos_inspeccion": listar_tipos_inspeccion(),
         "contratos": listar_contratos(),
@@ -99,11 +101,10 @@ def listar_catalogos_inspeccion():
     }
 
 
-def crear_inspeccion(datos: InspeccionCreate):
-    """Valida llaves foráneas y guarda una nueva inspección en MySQL."""
-    conn = get_connection()
+def crear_inspeccion(datos: CrearInspeccion):
+    conexion = get_connection()
     try:
-        with conn.cursor() as cursor:
+        with _cursor_diccionario(conexion) as cursor:
             cursor.execute(
                 "SELECT id_Contrato FROM Contratos WHERE id_Contrato = %s",
                 (datos.id_Contrato,),
@@ -125,18 +126,21 @@ def crear_inspeccion(datos: InspeccionCreate):
             if not cursor.fetchone():
                 raise ValueError("El tipo de inspección especificado no existe.")
 
-            sql = """
+            marcas_a_guardar = datos.marcas_danos if datos.marcas_danos else "[]"
+
+            consulta = """
                 INSERT INTO Inspecciones (
                     id_Contrato,
                     id_Empleado,
                     id_Tipo_Inspeccion,
                     kilometraje,
                     nivel_Combustible,
-                    observaciones
-                ) VALUES (%s, %s, %s, %s, %s, %s)
+                    observaciones,
+                    marcas_danos
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s)
             """
             cursor.execute(
-                sql,
+                consulta,
                 (
                     datos.id_Contrato,
                     datos.id_Empleado,
@@ -144,22 +148,22 @@ def crear_inspeccion(datos: InspeccionCreate):
                     datos.kilometraje,
                     datos.nivel_Combustible,
                     datos.observaciones,
+                    marcas_a_guardar,
                 ),
             )
             nuevo_id = cursor.lastrowid
-        conn.commit()
+        conexion.commit()
         return obtener_inspeccion_por_id(nuevo_id)
-    except IntegrityError as e:
-        conn.rollback()
-        if e.args and e.args[0] == 1062:
+    except IntegrityError as error:
+        conexion.rollback()
+        if error.args and error.args[0] == 1062:
             raise ValueError("Ya existe una inspección de ese tipo registrada para este contrato.")
-        raise ValueError(f"Error de integridad en base de datos: {e}")
+        raise ValueError(f"Error de integridad en base de datos: {error}")
     finally:
-        conn.close()
+        conexion.close()
 
 
-def actualizar_inspeccion(id_inspeccion: int, datos: InspeccionUpdate):
-    """Actualiza una inspección existente conservando valores anteriores si vienen en None."""
+def actualizar_inspeccion(id_inspeccion: int, datos: ActualizarInspeccion):
     actual = obtener_inspeccion_por_id(id_inspeccion)
     if not actual:
         raise ValueError("La inspección que intentas editar no existe.")
@@ -169,59 +173,71 @@ def actualizar_inspeccion(id_inspeccion: int, datos: InspeccionUpdate):
         if datos.id_Tipo_Inspeccion is not None
         else actual["id_Tipo_Inspeccion"]
     )
-    nuevo_km = (
+    nuevo_kilometraje = (
         datos.kilometraje
         if datos.kilometraje is not None
         else actual["kilometraje"]
     )
-    nuevo_comb = (
+    nuevo_combustible = (
         datos.nivel_Combustible
         if datos.nivel_Combustible is not None
         else actual["nivel_Combustible"]
     )
-    nuevas_obs = (
+    nuevas_observaciones = (
         datos.observaciones
         if datos.observaciones is not None
         else actual["observaciones"]
     )
+    nuevas_marcas = (
+        datos.marcas_danos
+        if datos.marcas_danos is not None
+        else (actual.get("marcas_danos") or "[]")
+    )
 
-    conn = get_connection()
+    conexion = get_connection()
     try:
-        with conn.cursor() as cursor:
-            sql = """
+        with _cursor_diccionario(conexion) as cursor:
+            consulta = """
                 UPDATE Inspecciones
                 SET id_Tipo_Inspeccion = %s,
                     kilometraje = %s,
                     nivel_Combustible = %s,
-                    observaciones = %s
+                    observaciones = %s,
+                    marcas_danos = %s
                 WHERE id_Inspeccion = %s
             """
             cursor.execute(
-                sql,
-                (nuevo_tipo, nuevo_km, nuevo_comb, nuevas_obs, id_inspeccion),
+                consulta,
+                (
+                    nuevo_tipo,
+                    nuevo_kilometraje,
+                    nuevo_combustible,
+                    nuevas_observaciones,
+                    nuevas_marcas,
+                    id_inspeccion,
+                ),
             )
-        conn.commit()
+        conexion.commit()
         return obtener_inspeccion_por_id(id_inspeccion)
-    except IntegrityError as e:
-        conn.rollback()
-        if e.args and e.args[0] == 1062:
+    except IntegrityError as error:
+        conexion.rollback()
+        if error.args and error.args[0] == 1062:
             raise ValueError("Ya existe una inspección de ese tipo registrada para este contrato.")
         raise ValueError("No se pudo actualizar: revisa los datos ingresados.")
     finally:
-        conn.close()
+        conexion.close()
 
 
 def eliminar_inspeccion(id_inspeccion: int):
-    """Elimina una inspección por ID y devuelve True si se borró algún registro."""
-    conn = get_connection()
+    conexion = get_connection()
     try:
-        with conn.cursor() as cursor:
+        with _cursor_diccionario(conexion) as cursor:
             cursor.execute(
                 "DELETE FROM Inspecciones WHERE id_Inspeccion = %s",
                 (id_inspeccion,),
             )
             eliminados = cursor.rowcount
-        conn.commit()
+        conexion.commit()
         return eliminados > 0
     finally:
-        conn.close()
+        conexion.close()

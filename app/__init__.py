@@ -1,6 +1,6 @@
 """Archivo principal del app aqui se crea la instancia Flask que utilizaremos"""
 
-from flask import Flask
+from flask import Flask, session
 from app.core.config import settings
 from app.core.database import fetch_one
 from app.core.docs import spec
@@ -35,6 +35,19 @@ def create_app():
     def health_db():
         row = fetch_one("SELECT 1 AS ok")
         return {"db": row}
+
+    # -- BORRAR DESPUES DE PRUEBA --#
+    @app.get("/dev-login/<int:user_id>")
+    def acceso_prueba(user_id):
+        session.clear()
+        session["id_usuario"] = user_id
+        session["rol"] = "Administrador"
+        return {
+            "mensaje": "Sesion iniciada para pruebas",
+            "id_usuario": user_id,
+            "rol": "Administrador",
+        }
+
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(fleet_bp)

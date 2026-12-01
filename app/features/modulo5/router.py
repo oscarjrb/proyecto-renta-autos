@@ -1,7 +1,7 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from pydantic import ValidationError
 from app.features.modulo5 import service
-from app.features.modulo5.schemas import InspeccionCreate, InspeccionUpdate
+from app.features.modulo5.schemas import CrearInspeccion, ActualizarInspeccion
 
 insp_bp = Blueprint(
     "insp_bp",
@@ -10,19 +10,17 @@ insp_bp = Blueprint(
     template_folder="templates",
 )
 
+ROLES_GESTION_INSPECCION = {"administrador", "gerente"}
 
-def _es_admin() -> bool:
-    """
-    Valida si el usuario actual tiene rol de Administrador.
-    Ajusta las llaves si tu sesión guarda otro nombre (ej. 'rol', 'nombre_Rol' o 'id_Rol').
-    """
+
+def _es_administrador() -> bool:
     rol = (
         session.get("rol")
         or session.get("nombre_Rol")
         or session.get("tipo_usuario")
         or ""
     )
-    return str(rol).strip().lower() in {"administrador", "admin"}
+    return str(rol).strip().lower() in ROLES_GESTION_INSPECCION
 
 
 def _inspecciones_filtradas(tipo_filtro: str):
@@ -30,14 +28,13 @@ def _inspecciones_filtradas(tipo_filtro: str):
     if not tipo_filtro or tipo_filtro == "TODOS":
         return registros
     return [
-        item for item in registros
-        if str(item.get("nombre_Tipo_Inspeccion", "")).strip().lower() == tipo_filtro.strip().lower()
+        registro
+        for registro in registros
+        if str(registro.get("nombre_Tipo_Inspeccion", "")).strip().lower()
+        == tipo_filtro.strip().lower()
     ]
 
 
-# ---------------------------------------------------------------------------
-# 1. PANEL PRINCIPAL: /inspecciones/vista
-# ---------------------------------------------------------------------------
 @insp_bp.get("/vista")
 def vista():
     tipo_filtro = request.args.get("tipo", "TODOS")
@@ -51,38 +48,37 @@ def vista():
         empleados=catalogos["empleados"],
         inspecciones=inspecciones,
         tipo_filtro=tipo_filtro,
-        es_admin=_es_admin(),
+        es_administrador=_es_administrador(),
     )
 
 
-# ---------------------------------------------------------------------------
-# 2. VISTA APARTE PARA REGISTRAR: /inspecciones/registrar
-# ---------------------------------------------------------------------------
 @insp_bp.route("/registrar", methods=["GET", "POST"])
 def registrar():
     if request.method == "POST":
-        observaciones_raw = (request.form.get("observaciones") or "").strip()
-        payload = {
+        observaciones_texto = (request.form.get("observaciones") or "").strip()
+        marcas_raw = (request.form.get("marcas_danos") or "[]").strip()
+        datos_formulario = {
             "id_Contrato": request.form.get("id_Contrato"),
             "id_Empleado": request.form.get("id_Empleado"),
             "id_Tipo_Inspeccion": request.form.get("id_Tipo_Inspeccion"),
             "kilometraje": request.form.get("kilometraje"),
             "nivel_Combustible": request.form.get("nivel_Combustible"),
-            "observaciones": observaciones_raw if observaciones_raw else None,
+            "observaciones": observaciones_texto if observaciones_texto else None,
+            "marcas_danos": marcas_raw if marcas_raw else "[]",
         }
 
         try:
-            datos_validados = InspeccionCreate(**payload)
+            datos_validados = CrearInspeccion(**datos_formulario)
             service.crear_inspeccion(datos_validados)
             flash("Inspección registrada correctamente.", "success")
             return redirect(url_for("insp_bp.vista"))
-        except ValidationError as exc:
-            errores = "; ".join(err["msg"] for err in exc.errors())
+        except ValidationError as error:
+            errores = "; ".join(detalle["msg"] for detalle in error.errors())
             flash(f"Datos inválidos: {errores}", "warning")
-        except ValueError as exc:
-            flash(str(exc), "danger")
-        except Exception as exc:
-            flash(f"Error inesperado al registrar: {exc}", "danger")
+        except ValueError as error:
+            flash(str(error), "danger")
+        except Exception as error:
+            flash(f"Error inesperado al registrar: {error}", "danger")
 
     catalogos = service.listar_catalogos_inspeccion()
     return render_template(
@@ -93,13 +89,13 @@ def registrar():
     )
 
 
-# ---------------------------------------------------------------------------
-# 3. VISTA APARTE PARA EDITAR (SOLO ADMINISTRADOR): /inspecciones/<id>/editar
-# ---------------------------------------------------------------------------
 @insp_bp.route("/<int:id_inspeccion>/editar", methods=["GET", "POST"])
 def editar(id_inspeccion: int):
-    if not _es_admin():
-        flash("Acceso denegado: solo un Administrador puede editar inspecciones.", "danger")
+    if not _es_administrador():
+        flash(
+            "Acceso denegado: solo un Administrador o Gerente puede editar inspecciones.",
+            "danger",
+        )
         return redirect(url_for("insp_bp.vista"))
 
     inspeccion = service.obtener_inspeccion_por_id(id_inspeccion)
@@ -108,26 +104,28 @@ def editar(id_inspeccion: int):
         return redirect(url_for("insp_bp.vista"))
 
     if request.method == "POST":
-        observaciones_raw = (request.form.get("observaciones") or "").strip()
-        payload = {
+        observaciones_texto = (request.form.get("observaciones") or "").strip()
+        marcas_raw = (request.form.get("marcas_danos") or "[]").strip()
+        datos_formulario = {
             "id_Tipo_Inspeccion": request.form.get("id_Tipo_Inspeccion"),
             "kilometraje": request.form.get("kilometraje"),
             "nivel_Combustible": request.form.get("nivel_Combustible"),
-            "observaciones": observaciones_raw if observaciones_raw else None,
+            "observaciones": observaciones_texto if observaciones_texto else None,
+            "marcas_danos": marcas_raw if marcas_raw else "[]",
         }
 
         try:
-            datos_actualizados = InspeccionUpdate(**payload)
+            datos_actualizados = ActualizarInspeccion(**datos_formulario)
             service.actualizar_inspeccion(id_inspeccion, datos_actualizados)
             flash("Inspección actualizada correctamente.", "success")
             return redirect(url_for("insp_bp.vista"))
-        except ValidationError as exc:
-            errores = "; ".join(err["msg"] for err in exc.errors())
+        except ValidationError as error:
+            errores = "; ".join(detalle["msg"] for detalle in error.errors())
             flash(f"Datos inválidos: {errores}", "warning")
-        except ValueError as exc:
-            flash(str(exc), "danger")
-        except Exception as exc:
-            flash(f"Error inesperado al actualizar: {exc}", "danger")
+        except ValueError as error:
+            flash(str(error), "danger")
+        except Exception as error:
+            flash(f"Error inesperado al actualizar: {error}", "danger")
 
     catalogos = service.listar_catalogos_inspeccion()
     return render_template(
@@ -139,13 +137,13 @@ def editar(id_inspeccion: int):
     )
 
 
-# ---------------------------------------------------------------------------
-# 4. ELIMINAR INSPECCIÓN (SOLO ADMINISTRADOR): /inspecciones/<id>/eliminar
-# ---------------------------------------------------------------------------
 @insp_bp.post("/<int:id_inspeccion>/eliminar")
 def eliminar(id_inspeccion: int):
-    if not _es_admin():
-        flash("Acceso denegado: solo un Administrador puede eliminar inspecciones.", "danger")
+    if not _es_administrador():
+        flash(
+            "Acceso denegado: solo un Administrador o Gerente puede eliminar inspecciones.",
+            "danger",
+        )
         return redirect(url_for("insp_bp.vista"))
 
     try:
@@ -154,5 +152,7 @@ def eliminar(id_inspeccion: int):
             flash("Inspección eliminada correctamente.", "success")
         else:
             flash("La inspección no existía o ya fue eliminada.", "warning")
-    except Exception as exc:
-        flash(f"No se pudo eliminar la inspección: {exc}", "danger")
+    except Exception as error:
+        flash(f"No se pudo eliminar la inspección: {error}", "danger")
+
+    return redirect(url_for("insp_bp.vista"))
