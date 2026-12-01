@@ -12,6 +12,26 @@ const selectTransmision = document.querySelector("#transmision");
 const btnSiguientePagina = document.querySelector("#siguiente_pagina");
 const spanTotalEncontrados = document.querySelector("#total_encontrados");
 
+async function llenarSelect(select, url, clave) {
+    const data = await getData(url);
+    const items = Array.isArray(data)
+        ? data
+        : (clave ? data[clave] : Object.values(data).find(Array.isArray));
+
+    items.forEach(({ id, nombre }) => {
+        const option = document.createElement("option");
+        option.value = nombre;
+        option.textContent = nombre;
+        select.appendChild(option);
+    });
+}
+
+await Promise.all([
+    llenarSelect(selectCategoria, "/fleet/categorias"),
+    llenarSelect(selectTransmision, "/fleet/transmisiones"),
+]);
+
+
 let offset = 0;
 const limite = 12;
 
@@ -47,7 +67,7 @@ async function buscarVehiculos() {
     const parametros = construirParametros();
 
     const data = await getData(
-        `http://localhost:5000/fleet/?${parametros}`
+        `/fleet/?${parametros}`
     );
 
     data.vehiculos.forEach(item => {
