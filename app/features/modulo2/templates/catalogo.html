@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es" class="box-border h-screen font-sans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de Flota y Disponibilidad</title>
+  <link rel="stylesheet" href="{{ url_for('fleet.static', filename='styles/catalogo.css') }}">
+</head>
+<body class="min-h-full h-full grid grid-cols-6">
+
+  <aside class="sidebar bg-blue-400 col-span-1 h-full m-0 p-5">
+    <h1 id="nombreEmpresa" class="text-4xl font-bold text-white">Aethelit</h1>
+    <h2 class="text-2xl font-bold font-sans mt-16 text-white text-left">El viaje distinguido</h2>
+  </aside>
+
+  <main class="content bg-gray-50 col-span-5 h-full p-5">
+    <div class="page-header mt-2 mb-5">
+      <h1 class="text-3xl font-bold">Catálogo de Flota y Disponibilidad</h1>
+      <br>
+      <p>Consulta los vehículos disponibles en nuestro catalogo</p>
+    </div>
+
+    <form class="mt-5 mb-5 bg-white border border-gray-200 rounded-2xl p-5 flex flex-row justify-around">
+      <div class=
+        "
+        field text-center
+        ">
+        <label for="desde" class="block text-xs">Año desde</label>
+        <input id="desde" type="number" min="2000" max="2026" step="1" placeholder="AAAA" class=
+        "
+        border border-gray-200 rounded-lg p-2 text-center
+        transition duration-300 ease-in-out hover:bg-gray-50
+        ">
+      </div>
+      <div class="field text-center">
+        <label for="hasta" class="block text-xs">Año hasta</label>
+        <input id="hasta" type="number" min="2000" max="2026" step="1" placeholder="AAAA" class=
+        "
+        border border-gray-200 rounded-lg p-2 text-center
+        transition duration-300 ease-in-out hover:bg-gray-50
+        ">
+      </div>
+      <div class="field text-center">
+        <label for="categoria" class="block text-xs">Categoría</label>
+        <select id="categoria" class=
+        "
+        field border border-gray-200 rounded-lg p-2 text-center
+        transition duration-300 ease-in-out hover:bg-gray-50
+        cursor-pointer
+        ">
+          <option>Todas</option>
+        </select>
+      </div>
+      <div class="field text-center">
+        <label for="transmision" class="block text-xs">Transmisión</label>
+        <select id="transmision" class=
+        "
+        field border border-gray-200 rounded-lg p-2 text-center
+        transition duration-300 ease-in-out hover:bg-gray-50
+        cursor-pointer
+        ">
+          <option>Todas</option>
+        </select>
+      </div>
+      <div class="pt-3">
+        <button type="submit" id="buscar_disponibilidad" class=
+            "
+            text-white bg-blue-400 rounded-2xl border-white pl-5 pr-5 cursor-pointer
+            transition duration-300 ease-in-out hover:bg-blue-500 pb-2 pt-2
+            "
+        >Buscar</button>
+      </div>
+    </form>
+
+    <div class="results-bar flex flex-row justify-between">
+      <span id="total_encontrados" class="mt-auto mb-auto">6 vehículos encontrados</span>
+      <div class="m-auto">
+        <button id="siguiente_pagina" type="submit" class=
+            "
+        text-white bg-blue-400 rounded-2xl border-white pl-5 pr-5 cursor-pointer
+            transition duration-300 ease-in-out hover:bg-blue-500 pb-2 pt-2
+            ">Siguiente Pagina</button>
+      </div>
+      <!-- <div class="filter flex flex-col text-center">
+        <label for="filtro">Ordenar por</label>
+        <select id="filtro" class=
+        "
+        field border border-gray-200 rounded-lg p-2 text-center
+        transition duration-300 ease-in-out hover:bg-gray-50
+        cursor-pointer
+        ">
+          <option>Precio: mayor a menor</option>
+          <option>Precio: menor a mayor</option>
+        </select>
+      </div> -->
+    </div>
+
+    <section id="card_container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mt-10"></section>
+
+    </section>
+    <script type="module" src="{{ url_for('fleet.static', filename='js/catalogo.js') }}"></script>
+  </main>
+
+</body>
+</html>

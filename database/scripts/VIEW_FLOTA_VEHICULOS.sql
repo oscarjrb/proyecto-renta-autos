@@ -1,4 +1,4 @@
-use RentaCar;
+use aethelit_db;
 
 CREATE OR REPLACE VIEW vw_vehiculos_catalogo AS
 SELECT
@@ -6,7 +6,7 @@ SELECT
     ma.nombre_Marca AS marca,
     mo.nombre_Modelo AS modelo,
     ve.anio AS anio,
-    cv.nombre AS categoria,
+    cv.nombre_Categoria_Vehiculo AS categoria,
     v.placa AS placa,
     tt.nombre_Transmision AS transmision,
     ve.capacidad_Pasajeros AS pasajeros,

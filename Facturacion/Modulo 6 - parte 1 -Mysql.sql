@@ -1,3 +1,4 @@
+-- Rocio
 DROP DATABASE IF EXISTS rentaCar;
 CREATE DATABASE rentaCar;
 USE rentaCar;
@@ -466,6 +467,7 @@ create table Detalles_Factura(
 	on delete restrict on update cascade
 );
 
+
 -- Tabla: Metodos_Pago
 create table Metodos_Pago(
 	id_Metodo_Pago int auto_increment primary key,
@@ -518,3 +520,175 @@ create table Inspecciones(
 	on delete restrict on update cascade,
 	unique (id_Contrato, id_Tipo_Inspeccion)
 );
+
+-- modulo 6
+
+CREATE TABLE Finiquitos_Garantia(
+    id_Finiquito INT AUTO_INCREMENT PRIMARY KEY,
+    id_Contrato INT NOT NULL UNIQUE,
+    id_Empleado INT NOT NULL,
+    fecha_Finiquito DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    monto_Deposito DECIMAL(10,2) NOT NULL,
+    total_Deducciones DECIMAL(10,2) NOT NULL DEFAULT 0,
+    monto_Devolucion DECIMAL(10,2) NOT NULL,
+    estado_Finiquito VARCHAR(30) NOT NULL,
+    observaciones TEXT NULL,
+
+    CONSTRAINT CHK_Finiquito_Deposito
+    CHECK (monto_Deposito >= 0),
+    CONSTRAINT CHK_Finiquito_Deducciones
+    CHECK (total_Deducciones >= 0),
+    CONSTRAINT CHK_Finiquito_Devolucion
+    CHECK (monto_Devolucion >= 0),
+    CONSTRAINT CHK_Finiquito_Calculo
+    CHECK (monto_Devolucion + total_Deducciones = monto_Deposito),
+    CONSTRAINT FK_FINIQUITO_CONTRATOS
+    FOREIGN KEY (id_Contrato)
+    REFERENCES Contratos(id_Contrato),
+    CONSTRAINT FK_FINIQUITO_EMPLEADOS
+    FOREIGN KEY (id_Empleado)
+    REFERENCES Empleados(id_Empleado)
+);
+
+CREATE TABLE Detalles_Finiquito(
+    id_Detalle_Finiquito INT AUTO_INCREMENT PRIMARY KEY,
+    id_Finiquito INT NOT NULL,
+    concepto VARCHAR(100) NOT NULL,
+    descripcion TEXT NULL,
+    monto_Deduccion DECIMAL(10,2) NOT NULL,
+
+    CONSTRAINT CHK_Detalle_Finiquito_Monto
+    CHECK (monto_Deduccion > 0),
+    CONSTRAINT FK_DETALLES_FINIQUITO
+    FOREIGN KEY (id_Finiquito)
+    REFERENCES Finiquitos_Garantia(id_Finiquito)
+);
+
+SHOW TABLES;
+
+DESCRIBE Finiquitos_Garantia;
+DESCRIBE Detalles_Finiquito;
+
+
+INSERT INTO Facturas (
+    id_Empleado,id_Contrato,cai,numero_Factura,rango_Autorizado,
+    fecha_Limite_Emision,subtotal_Gravado,subtotal_Exento,subtotal_Exonerado,
+    porcentaje_Descuento_Aplicado,monto_Descuento,isv,total_Pagar,total_En_Letras
+)
+VALUES (
+    1,1,'CAI_AUTORIZADO','000-001-01-00000001','RANGO_AUTORIZADO',
+    '2026-12-31',1000.00,0.00,0.00,0.00,0.00,150.00,1150.00,
+    'MIL CIENTO CINCUENTA LEMPIRAS'
+);
+
+INSERT INTO Detalles_Factura (
+    id_Factura,
+    item,
+    cantidad,
+    precio_Unitario,
+    subtotal
+)
+VALUES
+(1, 'Alquiler de vehículo', 2, 500.00, 1000.00);
+
+SELECT *
+FROM Detalles_Factura
+WHERE id_Factura = 1;
+
+INSERT INTO Pagos (
+    id_Factura,
+    id_Tarjeta,
+    id_Metodo_Pago,
+    monto_Pagado,
+    referencia_Transaccion
+)
+VALUES (
+    1,
+    NULL,
+    1,
+    1150.00,
+    'TRANSACCION-001'
+);
+
+SELECT
+    id_Contrato,
+    deposito_garantia
+FROM Contratos
+WHERE id_Contrato = 1;
+
+SET @deposito = 5000.00;
+SET @deducciones = 1000.00;
+SET @devolucion = @deposito - @deducciones;
+
+INSERT INTO Finiquitos_Garantia (
+    id_Contrato,
+    id_Empleado,
+    monto_Deposito,
+    total_Deducciones,
+    monto_Devolucion,
+    estado_Finiquito,
+    observaciones
+)
+VALUES (
+    1,
+    1,
+    @deposito,
+    @deducciones,
+    @devolucion,
+    'Registrado',
+    'Liquidacion de garantia del contrato'
+);
+
+SET @id_finiquito = LAST_INSERT_ID();
+
+INSERT INTO Detalles_Finiquito (
+    id_Finiquito,
+    concepto,
+    descripcion,
+    monto_Deduccion
+)
+VALUES
+(
+    @id_finiquito,
+    'Daños al vehículo',
+    'Cargo por daños detectados en la devolucion',
+    800.00
+),
+(
+    @id_finiquito,
+    'Limpieza',
+    'Cargo por limpieza especial',
+    200.00
+);
+
+SELECT
+    f.id_Finiquito,
+    f.id_Contrato,
+    f.fecha_Finiquito,
+    f.monto_Deposito,
+    f.total_Deducciones,
+    f.monto_Devolucion,
+    f.estado_Finiquito
+FROM Finiquitos_Garantia f;
+
+
+SELECT
+    f.id_Finiquito,
+    d.concepto,
+    d.descripcion,
+    d.monto_Deduccion
+FROM Finiquitos_Garantia f
+INNER JOIN Detalles_Finiquito d
+    ON f.id_Finiquito = d.id_Finiquito;
+    
+    
+    SELECT
+    f.id_Factura,
+    f.numero_Factura,
+    f.fecha_Emision,
+    f.total_Pagar,
+    p.monto_Pagado,
+    p.fecha_Pago
+FROM Facturas f
+LEFT JOIN Pagos p
+    ON f.id_Factura = p.id_Factura;

@@ -1,3 +1,5 @@
+.env
+node_modules/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -225,3 +227,6 @@ __marimo__/
 *.pyc
 .vscode/
 .idea/
+node_modules/
+package-lock.json
+package.json

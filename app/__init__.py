@@ -5,6 +5,7 @@ from flask_cors import CORS
 from app.core.config import settings
 from app.core.database import fetch_one
 from app.core.docs import spec
+from flask_cors import CORS
 
 from app.features.modulo1.router import auth_bp
 from app.features.modulo2.router import fleet_bp

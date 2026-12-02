@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Cotizaciones{% endblock %} | Aethelit</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('modulo4.static', filename='css/cotizaciones.css') }}" rel="stylesheet">
+</head>
+<body>
+  <!-- Barra superior -->
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <span class="navbar-brand">Aethelit | Renta de autos</span>
+      <span class="text-white-50 small">{{ session.get('nombre', '') }}</span>
+    </div>
+  </nav>
+
+  <!-- Mensajes flash y contenido de cada pantalla -->
+  <main class="container py-4">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensajes %}
+      <div class="alert alert-{{ categoria }} alert-dismissible fade show">
+        {{ texto }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
