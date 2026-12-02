@@ -2,19 +2,19 @@ from flask import session
 
 ROLES_CONFIG = {
     "cliente": {
-        "destino_login": "/fleet/",
+        "destino_login": "/fleet/catalogo",
         "modulos": {"modulo1", "modulo2", "modulo3", "modulo4", "modulo6"},
         "menu": [
-            {"label": "Flota", "url": "/fleet/"},
+            {"label": "Flota", "url": "/fleet/catalogo"},
             {"label": "Mis Rentas", "url": "/rentals/"},
             {"label": "Facturación", "url": "/billing/"},
         ],
     },
     "asesor": {
-        "destino_login": "/fleet/",
+        "destino_login": "/fleet/catalogo",
         "modulos": {"modulo1", "modulo2", "modulo3", "modulo4", "modulo5", "modulo6", "modulo7"},
         "menu": [
-            {"label": "Flota", "url": "/fleet/"},
+            {"label": "Flota", "url": "/fleet/catalogo"},
             {"label": "Clientes", "url": "/costumers/"},
             {"label": "Rentas", "url": "/rentals/"},
             {"label": "Facturación", "url": "/billing/"},
@@ -28,10 +28,10 @@ ROLES_CONFIG = {
         ],
     },
     "admin": {
-        "destino_login": "/fleet/",
+        "destino_login": "/fleet/admin",
         "modulos": {"modulo1", "modulo2", "modulo3", "modulo4", "modulo5", "modulo6", "modulo7"},
         "menu": [
-            {"label": "Flota", "url": "/fleet/"},
+            {"label": "Flota", "url": "/fleet/admin"},
             {"label": "Clientes", "url": "/costumers/"},
             {"label": "Rentas", "url": "/rentals/"},
             {"label": "Inspecciones", "url": "/inspections/"},
@@ -44,7 +44,7 @@ ROLES_CONFIG = {
         "modulos": {"modulo1", "modulo2", "modulo3", "modulo4", "modulo5", "modulo6", "modulo7"},
         "menu": [
             {"label": "Reportes", "url": "/reports/"},
-            {"label": "Flota", "url": "/fleet/"},
+            {"label": "Flota", "url": "/fleet/catalogo"},
             {"label": "Rentas", "url": "/rentals/"},
             {"label": "Facturación", "url": "/billing/"},
         ],

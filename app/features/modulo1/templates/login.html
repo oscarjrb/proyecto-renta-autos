@@ -157,6 +157,8 @@
   <script>
     const form = document.getElementById("loginForm");
     const mensaje = document.getElementById("mensaje");
+    const params = new URLSearchParams(window.location.search);
+    const nextParam = params.get("next");
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -166,9 +168,16 @@
         identificador: document.getElementById("identificador").value.trim(),
         password: document.getElementById("password").value
       };
+      if (nextParam) {
+        payload.next = nextParam;
+      }
+
+      const endpoint = nextParam
+        ? `/acceso/login?next=${encodeURIComponent(nextParam)}`
+        : "/acceso/login";
 
       try {
-        const res = await fetch("/acceso/login", {
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)

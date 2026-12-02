@@ -1,3 +1,4 @@
+from urllib.parse import urlparse
 from flask import Blueprint, jsonify, render_template, request, session
 from pydantic import ValidationError
 from app.core.permisos import obtener_config_rol, obtener_rol_actual
@@ -10,6 +11,30 @@ auth_bp = Blueprint(
     url_prefix="/acceso",
     template_folder="templates",
 )
+
+
+def _es_ruta_segura(ruta: str | None) -> bool:
+    if not ruta:
+        return False
+    parsed = urlparse(ruta)
+    return not parsed.scheme and not parsed.netloc and ruta.startswith("/") and not ruta.startswith("//")
+
+
+def _destino_por_rol(rol: str | None, next_url: str | None = None) -> str:
+    if _es_ruta_segura(next_url):
+        return next_url
+    rol_limpio = str(rol or "").strip().lower()
+    if rol_limpio in {"admin", "administrador", "gerente"}:
+        return "/fleet/admin"
+    if rol_limpio == "inspector":
+        return "/inspecciones/vista"
+    if rol_limpio in {"cliente", "asesor"}:
+        return "/fleet/catalogo"
+    config = obtener_config_rol(rol)
+    destino = config.get("destino_login")
+    if destino and destino not in {"/fleet", "/fleet/", "/inspections", "/inspections/"}:
+        return destino
+    return "/fleet/catalogo"
 
 
 @auth_bp.get("/login")
@@ -33,7 +58,7 @@ def obtener_sesion():
                 "usuario_id": session.get("usuario_id"),
                 "cliente_id": session.get("cliente_id"),
                 "rol": rol or "invitado",
-                "destino": config["destino_login"],
+                "destino": _destino_por_rol(rol),
                 "menu": config["menu"],
                 "modulos": sorted(config["modulos"]),
             }
@@ -48,6 +73,8 @@ def post_login():
     if not data:
         return jsonify({"error": "Se requiere un cuerpo JSON válido"}), 400
 
+    next_url = request.args.get("next") or data.get("next")
+
     try:
         creds = LoginRequest(**data)
         resultado = autenticar_usuario(creds.identificador, creds.password)
@@ -56,7 +83,10 @@ def post_login():
         session["rol"] = resultado["rol"]
         if resultado.get("cliente"):
             session["cliente_id"] = resultado["cliente"].get("id_Cliente")
-        return jsonify(resultado), 200
+
+        respuesta = dict(resultado)
+        respuesta["destino"] = _destino_por_rol(resultado.get("rol"), next_url)
+        return jsonify(respuesta), 200
     except ValidationError as exc:
         return jsonify({"error": "Error de validación", "detalles": exc.errors()}), 400
     except ValueError as exc:
@@ -71,6 +101,8 @@ def post_registro():
     if not data:
         return jsonify({"error": "Se requiere un cuerpo JSON válido"}), 400
 
+    next_url = request.args.get("next") or data.get("next")
+
     try:
         datos_validados = ClienteRegistroRequest(**data)
         nuevo = registrar_cliente_y_usuario(datos_validados)
@@ -78,7 +110,10 @@ def post_registro():
         session["usuario_id"] = nuevo["id_Usuario"]
         session["rol"] = nuevo["rol"]
         session["cliente_id"] = nuevo["id_Cliente"]
-        return jsonify(nuevo), 201
+
+        respuesta = dict(nuevo)
+        respuesta["destino"] = _destino_por_rol(nuevo.get("rol"), next_url)
+        return jsonify(respuesta), 201
     except ValidationError as exc:
         return jsonify({"error": "Error de validación", "detalles": exc.errors()}), 400
     except ValueError as exc:

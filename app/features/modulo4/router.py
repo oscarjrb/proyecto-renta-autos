@@ -37,25 +37,41 @@ rent_bp = Blueprint(
     static_folder="static",
 )
 
-URL_LOGIN = "/login" # Cambiar por la ruta real cuando este el login
+URL_LOGIN = "/acceso/login"
+
+
+def _obtener_id_usuario_sesion():
+    return session.get("usuario_id") or session.get("id_usuario")
+
+
+def _obtener_rol_sesion():
+    rol_sesion = session.get("rol")
+    if rol_sesion:
+        return str(rol_sesion).strip().lower()
+    uid = _obtener_id_usuario_sesion()
+    if uid is None:
+        return None
+    rol_bd = service.obtener_rol_usuario(uid)
+    return str(rol_bd).strip().lower() if rol_bd else None
+
 
 def revisar_sesion():
-    #session["id_usuario"] = 1  # Solo para pruebas (Admin)
-    #session["id_usuario"] = 5  # Solo para pruebas (Cliente)
-    if not session.get("id_usuario"):
+    uid = _obtener_id_usuario_sesion()
+    if not uid:
         if request.path.startswith(rent_bp.url_prefix + "/api/"):
             return jsonify(error="Tu sesion expiro. Inicia sesion de nuevo."), 401
         flash("Inicia sesion para continuar.", "warning")
         return redirect(URL_LOGIN)
 
-    usuario_actual = session["id_usuario"]
-    if session.get("_nombre_para_usuario") != usuario_actual:
-        session["nombre_usuario"] = service.obtener_nombre_usuario(usuario_actual) or "Usuario"
-        session["_nombre_para_usuario"] = usuario_actual
+    if session.get("_nombre_para_usuario") != uid:
+        session["nombre_usuario"] = service.obtener_nombre_usuario(uid) or "Usuario"
+        session["_nombre_para_usuario"] = uid
     return None
 
+
 def _es_cliente_sesion():
-    return service.obtener_rol_usuario(session.get("id_usuario")) == "cliente"
+    return _obtener_rol_sesion() == "cliente"
+
 
 # --- Pantallas HTML ---
 @rent_bp.get("/")
@@ -78,13 +94,15 @@ def listado():
         rtn_filtro=rtn,
     )
 
+
 @rent_bp.get("/cliente/nueva")
 def nueva_cliente():
     respuesta_login = revisar_sesion()
     if respuesta_login is not None:
         return respuesta_login
 
-    cliente_sesion = service.obtener_cliente_por_usuario(session.get("id_usuario"))
+    uid = _obtener_id_usuario_sesion()
+    cliente_sesion = service.obtener_cliente_por_usuario(uid)
     if cliente_sesion is None:
         flash("Tu usuario no tiene un perfil de cliente vinculado.", "warning")
         return redirect(url_for("modulo4.nueva"))
@@ -98,13 +116,15 @@ def nueva_cliente():
         url_login=URL_LOGIN,
     )
 
+
 @rent_bp.get("/mis-contratos")
 def mis_contratos():
     respuesta_login = revisar_sesion()
     if respuesta_login is not None:
         return respuesta_login
 
-    cliente_sesion = service.obtener_cliente_por_usuario(session.get("id_usuario"))
+    uid = _obtener_id_usuario_sesion()
+    cliente_sesion = service.obtener_cliente_por_usuario(uid)
     if cliente_sesion is None:
         flash("No se encontró un cliente asociado a tu sesión.", "warning")
         return redirect(url_for("modulo4.listado"))
@@ -120,6 +140,7 @@ def mis_contratos():
         cliente_info=cliente_sesion,
         estado_filtro=estado,
     )
+
 
 @rent_bp.post("/<int:id_contrato>/eliminar")
 def eliminar_cotizacion(id_contrato):
@@ -142,6 +163,7 @@ def eliminar_cotizacion(id_contrato):
 
     return redirect(url_for("modulo4.listado"))
 
+
 @rent_bp.get("/nueva")
 def nueva():
     respuesta_login = revisar_sesion()
@@ -149,7 +171,9 @@ def nueva():
         return respuesta_login
 
     if _es_cliente_sesion():
-        flash("Redirigido a tu vista de cotización para clientes.", "info")
+        id_vehiculo = request.args.get("id_vehiculo")
+        if id_vehiculo:
+            return redirect(url_for("modulo4.nueva_cliente", id_vehiculo=id_vehiculo))
         return redirect(url_for("modulo4.nueva_cliente"))
 
     datos = service.datos_formulario()
@@ -160,6 +184,7 @@ def nueva():
         url_login=URL_LOGIN,
     )
 
+
 @rent_bp.post("/calcular")
 def calcular():
     respuesta_login = revisar_sesion()
@@ -168,7 +193,8 @@ def calcular():
 
     try:
         solicitud = leer_solicitud_formulario(request.form)
-        cliente_sesion = service.obtener_cliente_por_usuario(session.get("id_usuario"))
+        uid = _obtener_id_usuario_sesion()
+        cliente_sesion = service.obtener_cliente_por_usuario(uid)
         if cliente_sesion is not None and solicitud.id_cliente != cliente_sesion["id_Cliente"]:
             flash("Solo puedes cotizar con tu propio perfil de cliente.", "danger")
             return redirect(url_for("modulo4.nueva_cliente"))
@@ -185,6 +211,7 @@ def calcular():
         return redirect(url_for(destino))
     return render_template("cot_resumen.html", cot=cotizacion, datos=solicitud)
 
+
 @rent_bp.post("/contrato")
 def abrir_contrato():
     respuesta_login = revisar_sesion()
@@ -193,7 +220,8 @@ def abrir_contrato():
 
     try:
         solicitud = leer_solicitud_formulario(request.form)
-        id_contrato = service.abrir_contrato(solicitud, session["id_usuario"])
+        uid = _obtener_id_usuario_sesion()
+        id_contrato = service.abrir_contrato(solicitud, uid)
     except ErrorCotizacion as err:
         flash(str(err), "danger")
         destino = "modulo4.nueva_cliente" if _es_cliente_sesion() else "modulo4.nueva"
@@ -206,6 +234,7 @@ def abrir_contrato():
     flash(f"Contrato #{id_contrato} creado correctamente.", "success")
     return redirect(url_for("modulo4.ver_contrato", id_contrato=id_contrato))
 
+
 @rent_bp.get("/contrato/<int:id_contrato>")
 def ver_contrato(id_contrato):
     respuesta_login = revisar_sesion()
@@ -216,12 +245,14 @@ def ver_contrato(id_contrato):
     if contrato is None:
         abort(404)
 
-    cliente_sesion = service.obtener_cliente_por_usuario(session.get("id_usuario"))
+    uid = _obtener_id_usuario_sesion()
+    cliente_sesion = service.obtener_cliente_por_usuario(uid)
     if cliente_sesion is not None and contrato["id_Cliente"] != cliente_sesion["id_Cliente"]:
         flash("No puedes consultar contratos de otro cliente.", "danger")
         return redirect(url_for("modulo4.mis_contratos"))
 
     return render_template("cot_contrato.html", c=contrato, es_cliente=(cliente_sesion is not None))
+
 
 @rent_bp.route("/contrato/<int:id_contrato>/editar", methods=["GET", "POST"])
 def editar_contrato(id_contrato):
@@ -259,6 +290,7 @@ def editar_contrato(id_contrato):
         sucursales=datos["sucursales"],
     )
 
+
 # --- Endpoints JSON ---
 @rent_bp.get("/api/cliente")
 @spec.validate(
@@ -276,7 +308,8 @@ def api_cliente():
         return respuesta_login
 
     rtn = request.context.query.rtn.strip()
-    cliente_sesion = service.obtener_cliente_por_usuario(session.get("id_usuario"))
+    uid = _obtener_id_usuario_sesion()
+    cliente_sesion = service.obtener_cliente_por_usuario(uid)
     if cliente_sesion is not None and rtn != cliente_sesion["rtn"]:
         return jsonify(error="Solo puedes consultar tu propio RTN."), 403
 
@@ -284,6 +317,7 @@ def api_cliente():
     if cliente is None:
         return jsonify(error="No existe un cliente con ese RTN."), 404
     return jsonify(cliente)
+
 
 @rent_bp.get("/api/vehiculos")
 @spec.validate(

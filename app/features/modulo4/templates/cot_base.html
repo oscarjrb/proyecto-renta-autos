@@ -9,18 +9,19 @@
   {% block estilos %}{% endblock %}
 </head>
 <body>
+  {% set siguiente_url = request.full_path if request.query_string else request.path %}
   <nav class="navbar navbar-dark bg-dark mb-4">
     <div class="container d-flex justify-content-between align-items-center">
       <a class="navbar-brand" href="{{ url_for('modulo4.listado') }}">Aethelit | Renta de autos</a>
 
       <div class="d-flex align-items-center gap-2 text-light small">
-        {% if session.get('id_usuario') %}
+        {% if session.get('usuario_id') or session.get('id_usuario') %}
           <span class="badge bg-secondary">
             {{ session.get('nombre_usuario') or 'Usuario' }}
           </span>
-          <a class="btn btn-outline-light btn-sm" href="/logout">Cerrar sesión</a>
+          <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Cambiar cuenta</a>
         {% else %}
-          <a class="btn btn-outline-light btn-sm" href="/login">Iniciar sesión</a>
+          <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Iniciar sesión</a>
         {% endif %}
       </div>
     </div>

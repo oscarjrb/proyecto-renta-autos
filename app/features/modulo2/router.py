@@ -1,6 +1,6 @@
 """Endpoints de gestion de Flota"""
 
-from flask import Blueprint, request, render_template
+from flask import Blueprint, request, render_template, session
 from spectree import Response
 from app.core.docs import spec
 from app.features.modulo2.schemas import (
@@ -41,21 +41,37 @@ fleet_bp = Blueprint(
     static_url_path="/static"
 )
 
+
+def _es_admin() -> bool:
+    rol = (
+        session.get("rol")
+        or session.get("role")
+        or session.get("tipo_usuario")
+        or session.get("user_role")
+        or ""
+    )
+    return str(rol).strip().lower() in {"admin", "administrador"}
+
+
 @fleet_bp.get("/catalogo")
 def vista_catalogo():
     """Pagina de catalogo"""
+    if _es_admin():
+        return render_template("catalogo_admin.html")
     return render_template("catalogo.html")
 
+
 @fleet_bp.get("/")
-@spec.validate(query=FlotaQuery ,tags=["Flota"], resp=Response(HTTP_200=FlotaResponse))
+@spec.validate(query=FlotaQuery, tags=["Flota"], resp=Response(HTTP_200=FlotaResponse))
 def catalogo():
     """Trae todo el catalogo de vehiculos tomando en cuenta los parametros"""
     q = request.context.query
     resp = seleccionar_vehiculos(q.desde, q.hasta, q.categoria, q.transmision, q.limite, q.paso)
     return FlotaResponse(
-                vehiculos=[CardResponse(**v) for v in resp],
-                total=len(resp)
-            ).model_dump(mode="json")
+        vehiculos=[CardResponse(**v) for v in resp],
+        total=len(resp)
+    ).model_dump(mode="json")
+
 
 @fleet_bp.get("/<int:id_vehiculo>")
 @spec.validate(tags=["Flota"], resp=Response(
@@ -63,7 +79,7 @@ def catalogo():
     HTTP_400=VehiculosResponses,
     HTTP_409=VehiculosResponses,
     HTTP_500=VehiculosResponses
-    ))
+))
 def vehiculo(id_vehiculo):
     """Trae la info de un vehiculo para mostrarla en un modal"""
     resp = vehiculo_seleccionado(id_vehiculo)
@@ -78,7 +94,8 @@ def vehiculo(id_vehiculo):
 
     return CardResponse(**resp).model_dump(mode="json")
 
-#CRUD
+
+# CRUD
 
 @fleet_bp.get("/admin/resumen")
 @spec.validate(tags=["Flota"], resp=Response(HTTP_200=AdminResumen))
@@ -87,18 +104,20 @@ def datos_generales_admin():
     datos = datos_generales()
     return AdminResumen(**datos).model_dump(mode="json")
 
+
 @fleet_bp.post("/admin/vehiculos")
 @spec.validate(json=AgregarVehiculo, tags=["Flota"], resp=Response(
     HTTP_200=VehiculosResponses,
     HTTP_400=VehiculosResponses,
     HTTP_409=VehiculosResponses,
     HTTP_500=VehiculosResponses
-    ))
+))
 def agregar_vehiculo():
     """Agregar un vehiculo a la base de datos"""
     datos = request.context.json
     respuesta = insertar_vehiculo(datos)
     return VehiculosResponses(**respuesta).model_dump(mode="json")
+
 
 @fleet_bp.put("/admin/vehiculos/<int:id_vehiculo>")
 @spec.validate(json=ActualizarVehiculo, tags=["Flota"], resp=Response(
@@ -106,12 +125,13 @@ def agregar_vehiculo():
     HTTP_400=VehiculosResponses,
     HTTP_409=VehiculosResponses,
     HTTP_500=VehiculosResponses
-    ))
+))
 def actualizar_vehiculo(id_vehiculo):
     """Actualizar datos de un vehiculo"""
     datos = request.context.json
     respuesta = update_vehiculo(id_vehiculo, datos)
     return VehiculosResponses(**respuesta).model_dump(mode="json")
+
 
 @fleet_bp.delete("/admin/vehiculos/<int:id_vehiculo>")
 @spec.validate(tags=["Flota"], resp=Response(
@@ -119,11 +139,12 @@ def actualizar_vehiculo(id_vehiculo):
     HTTP_400=VehiculosResponses,
     HTTP_409=VehiculosResponses,
     HTTP_500=VehiculosResponses
-    ))
+))
 def eliminar_vehiculo(id_vehiculo):
     """Eliminar un vehiculo"""
     respuesta = delete_vehiculo(id_vehiculo)
     return VehiculosResponses(**respuesta).model_dump(mode="json")
+
 
 # CATALOGOS PARA SELECTS
 
@@ -169,12 +190,13 @@ def listar_estados_vehiculo():
     ).model_dump(mode="json")
 
 
-
 # PAGINA DE ADMINISTRACION
 
 @fleet_bp.get("/admin")
 def pagina_admin():
     """pagina web para admin flota"""
+    if not _es_admin():
+        return render_template("catalogo.html"), 403
     return render_template("catalogo_admin.html")
 
 
@@ -226,6 +248,7 @@ def listar_sucursales():
     return CatalogoSelectResponse(
         opciones=[OpcionSelect(**item) for item in datos]
     ).model_dump(mode="json")
+
 
 @fleet_bp.patch("/admin/vehiculos/<int:id_vehiculo>/mantenimiento")
 @spec.validate(tags=["Flota"], resp=Response(HTTP_200=VehiculosResponses))

@@ -18,20 +18,36 @@ bill_bp = Blueprint(
     template_folder="templates",
 )
 
-URL_LOGIN = "/login" # Cambiar por la ruta real cuando este el login
+URL_LOGIN = "/acceso/login"
+
+
+def _obtener_id_usuario_sesion():
+    return session.get("usuario_id") or session.get("id_usuario")
+
+
+def _obtener_rol_sesion():
+    rol_sesion = session.get("rol")
+    if rol_sesion:
+        return str(rol_sesion).strip().lower()
+    uid = _obtener_id_usuario_sesion()
+    if uid is None:
+        return None
+    rol_bd = cot_service.obtener_rol_usuario(uid)
+    return str(rol_bd).strip().lower() if rol_bd else None
+
 
 def _revisar_sesion():
-    #session["id_usuario"] = 1  # Solo para pruebas (Admin)
-    #session["id_usuario"] = 5  # Solo para pruebas (Cliente)
-    if not session.get("id_usuario"):
+    uid = _obtener_id_usuario_sesion()
+    if not uid:
         flash("Inicia sesión para continuar.", "warning")
-        return redirect(URL_LOGIN)
+        siguiente_url = request.full_path if request.query_string else request.path
+        return redirect(url_for("auth.vista_login", next=siguiente_url))
 
-    usuario_actual = session["id_usuario"]
-    if session.get("_nombre_para_usuario") != usuario_actual:
-        session["nombre_usuario"] = cot_service.obtener_nombre_usuario(usuario_actual) or "Usuario"
-        session["_nombre_para_usuario"] = usuario_actual
+    if session.get("_nombre_para_usuario") != uid:
+        session["nombre_usuario"] = cot_service.obtener_nombre_usuario(uid) or "Usuario"
+        session["_nombre_para_usuario"] = uid
     return None
+
 
 @bill_bp.get("/")
 @spec.validate(tags=["Facturacion"])
@@ -40,12 +56,13 @@ def index():
     if resp_login is not None:
         return resp_login
 
-    if cot_service.obtener_rol_usuario(session.get("id_usuario")) == "cliente":
+    if _obtener_rol_sesion() == "cliente":
         flash("No tienes acceso al listado general de facturación.", "warning")
         return redirect(url_for("modulo4.mis_contratos"))
 
     contratos = service.listar_contratos_facturacion()
     return render_template("fac_listado.html", contratos=contratos)
+
 
 @bill_bp.get("/contrato/<int:id_contrato>")
 def factura_contrato(id_contrato):
@@ -57,7 +74,8 @@ def factura_contrato(id_contrato):
     if datos is None:
         abort(404)
 
-    cliente_sesion = cot_service.obtener_cliente_por_usuario(session.get("id_usuario"))
+    uid = _obtener_id_usuario_sesion()
+    cliente_sesion = cot_service.obtener_cliente_por_usuario(uid)
     if cliente_sesion is not None and datos["contrato"]["id_Cliente"] != cliente_sesion["id_Cliente"]:
         flash("No puedes consultar facturas de otro cliente.", "danger")
         return redirect(url_for("modulo4.mis_contratos"))
@@ -65,6 +83,7 @@ def factura_contrato(id_contrato):
     datos["es_cliente"] = cliente_sesion is not None
     datos["catalogos"] = service.obtener_catalogos_tarjeta()
     return render_template("fac_contrato.html", **datos)
+
 
 @bill_bp.post("/contrato/<int:id_contrato>/emitir")
 def emitir_factura(id_contrato):
@@ -77,7 +96,8 @@ def emitir_factura(id_contrato):
         if datos_previos is None:
             abort(404)
 
-        cliente_sesion = cot_service.obtener_cliente_por_usuario(session.get("id_usuario"))
+        uid = _obtener_id_usuario_sesion()
+        cliente_sesion = cot_service.obtener_cliente_por_usuario(uid)
         es_cliente = cliente_sesion is not None
 
         if es_cliente and datos_previos["contrato"]["id_Cliente"] != cliente_sesion["id_Cliente"]:
@@ -96,7 +116,7 @@ def emitir_factura(id_contrato):
             form_data["marcar_pagado"] = "1"
 
         solicitud = leer_solicitud_factura(id_contrato, form_data, es_cliente=es_cliente)
-        resultado = service.emitir_factura_legal(solicitud, session["id_usuario"])
+        resultado = service.emitir_factura_legal(solicitud, uid)
         resultado["es_cliente"] = es_cliente
         resultado["catalogos"] = service.obtener_catalogos_tarjeta()
         flash(
