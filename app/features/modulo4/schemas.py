@@ -30,7 +30,7 @@ class VehiculosQuery(BaseModel):
     fin: str = Field(description="Fecha/hora devolucion YYYY-MM-DDTHH:MM")
     categoria: Optional[str] = Field(
         default=None,
-        description="Nombre de categoria de vehiculo (ej. SUV, Sedan, Pickup)",
+        description="Nombre de categoria de vehiculo (ej. SUV, Sedán, Pickup)",
     )
 
 class VehiculoDisponible(BaseModel):

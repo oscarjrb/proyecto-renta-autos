@@ -402,7 +402,7 @@ def listar_cotizaciones(estado=None, rtn=None):
         conexion.close()
 
 def eliminar_cotizacion_borrador(id_contrato):
-    # Cancela/elimina logicamente una cotizacion solo si esta en estado 'Borrador'
+    # Elimina una cotizacion solo si esta en estado "Borrador"
     conexion = get_connection()
     try:
         conexion.begin()

@@ -79,7 +79,7 @@ def eliminar_cotizacion(id_contrato):
         flash(str(err), "danger")
     except pymysql.MySQLError:
         log.exception("Error al eliminar la cotizacion #%s", id_contrato)
-        flash("No se pudo eliminar la cotizacion. Intenta de nuevo.", "danger")
+        flash("No se pudo eliminar la cotización. Intenta de nuevo.", "danger")
 
     return redirect(url_for("modulo4.listado"))
 

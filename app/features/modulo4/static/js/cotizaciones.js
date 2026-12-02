@@ -235,7 +235,7 @@
   }
 
   function manejarCambioCategoria() {
-    // Si ya había vehículos cargados y cambia el tipo, refresca la lista automáticamente
+    // Si ya habia vehículos cargados y cambia el tipo, refresca la lista automáticamente
     const lista = document.getElementById("listaVehiculos");
     if (lista.innerHTML.trim() !== "") {
       buscarVehiculos();
