@@ -4,20 +4,25 @@ from app.core.permisos import obtener_config_rol, obtener_rol_actual
 from app.features.modulo1.schemas import ClienteRegistroRequest, LoginRequest
 from app.features.modulo1.service import autenticar_usuario, registrar_cliente_y_usuario
 
-acceso_bp = Blueprint("acceso", __name__, url_prefix="/acceso", template_folder="templates")
+auth_bp = Blueprint(
+    "auth",
+    __name__,
+    url_prefix="/acceso",
+    template_folder="templates",
+)
 
 
-@acceso_bp.get("/login")
+@auth_bp.get("/login")
 def vista_login():
     return render_template("login.html")
 
 
-@acceso_bp.get("/registro")
+@auth_bp.get("/registro")
 def vista_registro():
     return render_template("registro.html")
 
 
-@acceso_bp.get("/sesion")
+@auth_bp.get("/sesion")
 def obtener_sesion():
     rol = obtener_rol_actual()
     config = obtener_config_rol(rol)
@@ -37,7 +42,7 @@ def obtener_sesion():
     )
 
 
-@acceso_bp.post("/login")
+@auth_bp.post("/login")
 def post_login():
     data = request.get_json(silent=True)
     if not data:
@@ -46,6 +51,7 @@ def post_login():
     try:
         creds = LoginRequest(**data)
         resultado = autenticar_usuario(creds.identificador, creds.password)
+        session.clear()
         session["usuario_id"] = resultado["id_Usuario"]
         session["rol"] = resultado["rol"]
         if resultado.get("cliente"):
@@ -59,7 +65,7 @@ def post_login():
         return jsonify({"error": str(exc)}), 500
 
 
-@acceso_bp.post("/registro")
+@auth_bp.post("/registro")
 def post_registro():
     data = request.get_json(silent=True)
     if not data:
@@ -68,6 +74,7 @@ def post_registro():
     try:
         datos_validados = ClienteRegistroRequest(**data)
         nuevo = registrar_cliente_y_usuario(datos_validados)
+        session.clear()
         session["usuario_id"] = nuevo["id_Usuario"]
         session["rol"] = nuevo["rol"]
         session["cliente_id"] = nuevo["id_Cliente"]
@@ -80,7 +87,7 @@ def post_registro():
         return jsonify({"error": str(exc)}), 500
 
 
-@acceso_bp.post("/logout")
+@auth_bp.post("/logout")
 def post_logout():
     session.clear()
-    return jsonify({"mensaje": "Sesión cerrada", "destino": "/"}), 200
+    return jsonify({"mensaje": "Sesión cerrada", "destino": "/acceso/login"}), 200
