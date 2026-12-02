@@ -1,0 +1,55 @@
+{% extends 'cot_base.html' %}
+{% block titulo %}Editar contrato #{{ c.id_Contrato }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h4 mb-0">Gestionar contrato #{{ c.id_Contrato }}</h1>
+    <div class="text-muted small">{{ c.cliente }} | RTN {{ c.rtn }} | {{ c.vehiculo }} ({{ c.placa }})</div>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('modulo4.listado') }}">Volver al listado</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="post" action="{{ url_for('modulo4.editar_contrato', id_contrato=c.id_Contrato) }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="id_estado_contrato">Estado del contrato</label>
+          <select class="form-select" id="id_estado_contrato" name="id_estado_contrato" required>
+            {% for est in estados %}
+            <option value="{{ est.id_Estado_Contrato }}"
+                    {% if est.id_Estado_Contrato == c.id_Estado_Contrato %}selected{% endif %}>
+              {{ est.nombre_Estado_Contrato }}
+            </option>
+            {% endfor %}
+          </select>
+          <div class="form-text">
+            Nota: Al emitir y cobrar la factura legal SAR en Facturación, el contrato pasa automáticamente a <strong>Finalizado</strong>.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="id_sucursal_devolucion">Sucursal de devolución prevista</label>
+          <select class="form-select" id="id_sucursal_devolucion" name="id_sucursal_devolucion" required>
+            {% for s in sucursales %}
+            <option value="{{ s.id_Sucursal }}"
+                    {% if s.id_Sucursal == c.id_Sucursal_Devolucion_Prevista %}selected{% endif %}>
+              {{ s.nombre_Sucursal }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        <a class="btn btn-outline-success" href="{{ url_for('billing.factura_contrato', id_contrato=c.id_Contrato) }}">
+          Ir a Facturación (SAR / Depósito)
+        </a>
+        <a class="btn btn-light" href="{{ url_for('modulo4.ver_contrato', id_contrato=c.id_Contrato) }}">Ver detalle</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

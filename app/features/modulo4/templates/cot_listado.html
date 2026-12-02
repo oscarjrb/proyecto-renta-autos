@@ -19,6 +19,7 @@
         <select class="form-select" id="estado" name="estado">
           <option value="" {% if not estado_filtro %}selected{% endif %}>Todos</option>
           <option value="Borrador" {% if estado_filtro == 'Borrador' %}selected{% endif %}>Borrador (Cotización)</option>
+          <option value="Reservado" {% if estado_filtro == 'Reservado' %}selected{% endif %}>Reservado</option>
           <option value="Activo" {% if estado_filtro == 'Activo' %}selected{% endif %}>Activo</option>
           <option value="Finalizado" {% if estado_filtro == 'Finalizado' %}selected{% endif %}>Finalizado</option>
           <option value="Cancelado" {% if estado_filtro == 'Cancelado' %}selected{% endif %}>Cancelado</option>
@@ -67,6 +68,8 @@
             <td>
               {% if item.estado == 'Borrador' %}
                 <span class="badge bg-warning text-dark">Borrador</span>
+              {% elif item.estado == 'Reservado' %}
+                <span class="badge bg-primary">Reservado</span>
               {% elif item.estado == 'Activo' %}
                 <span class="badge bg-success">Activo</span>
               {% elif item.estado == 'Cancelado' %}
@@ -78,6 +81,7 @@
             <td class="text-end">
               <div class="d-inline-flex gap-1">
                 <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('modulo4.ver_contrato', id_contrato=item.id_Contrato) }}">Ver</a>
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('modulo4.editar_contrato', id_contrato=item.id_Contrato) }}">Editar</a>
                 {% if item.estado == 'Borrador' %}
                 <form method="post" action="{{ url_for('modulo4.eliminar_cotizacion', id_contrato=item.id_Contrato) }}"
                       onsubmit="return confirm('¿Eliminar la cotización #{{ item.id_Contrato }}?');">

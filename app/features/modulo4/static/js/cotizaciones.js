@@ -1,9 +1,13 @@
 (function () {
   const form = document.getElementById("formCotizacion");
+  if (!form) return;
 
   const urlCliente = form.dataset.urlCliente;
   const urlVehiculos = form.dataset.urlVehiculos;
   const urlLogin = form.dataset.urlLogin;
+
+  const inputRtn = document.getElementById("rtn");
+  const rtnBloqueado = inputRtn && inputRtn.dataset.bloqueado === "true";
 
   let clienteActual = null;
   let clienteValido = false;
@@ -19,8 +23,7 @@
   }
 
   function formatearLempiras(numero) {
-    const valor = Number(numero);
-    return "L. " + valor.toLocaleString("es-HN", {
+    return "L. " + Number(numero).toLocaleString("es-HN", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
@@ -31,15 +34,11 @@
   }
 
   function obtenerMensajeError(datos) {
-    if (datos && datos.error) {
-      return datos.error;
-    }
-    return "Revisa los datos ingresados.";
+    return (datos && datos.error) ? datos.error : "Revisa los datos ingresados.";
   }
 
   function actualizarBotonCalcular() {
-    const boton = document.getElementById("btnCalcular");
-    boton.disabled = !(clienteValido && vehiculoSeleccionado);
+    document.getElementById("btnCalcular").disabled = !(clienteValido && vehiculoSeleccionado);
   }
 
   async function pedirDatosJSON(url) {
@@ -53,12 +52,9 @@
   }
 
   function mostrarCliente() {
-    if (!clienteActual) {
-      return;
-    }
+    if (!clienteActual) return;
 
-    const inputFin = document.getElementById("fin");
-    const fechaDevolucion = inputFin.value.slice(0, 10); // YYYY-MM-DD
+    const fechaDevolucion = document.getElementById("fin").value.slice(0, 10);
     const vence = clienteActual.licencia_vence;
 
     let problema = "";
@@ -77,19 +73,14 @@
 
     let resumen =
       clienteActual.nombre +
-      " · RTN " + clienteActual.rtn +
-      " · Licencia hasta " + (vence || "N/D") +
-      " · " + tarjetaTexto;
+      " | RTN " + clienteActual.rtn +
+      " | Licencia hasta " + (vence || "N/D") +
+      " | " + tarjetaTexto;
 
-    if (clienteActual.exonerado) {
-      resumen = resumen + " · Exonerado de ISV";
-    }
-    if (problema) {
-      resumen = resumen + " — " + problema;
-    }
+    if (clienteActual.exonerado) resumen += " | Exonerado de ISV";
+    if (problema) resumen += " — " + problema;
 
-    const tipoAlerta = clienteValido ? "success" : "danger";
-    document.getElementById("infoCliente").innerHTML = crearAlerta(tipoAlerta, resumen);
+    document.getElementById("infoCliente").innerHTML = crearAlerta(clienteValido ? "success" : "danger", resumen);
     actualizarBotonCalcular();
   }
 
@@ -99,20 +90,17 @@
     document.getElementById("idCliente").value = "";
     actualizarBotonCalcular();
 
-    const rtn = document.getElementById("rtn").value.trim();
+    const rtn = inputRtn.value.trim();
     const contenedor = document.getElementById("infoCliente");
 
     if (!rtn) {
-      contenedor.innerHTML = crearAlerta("warning", "Escribe el RTN del cliente.");
+      contenedor.innerHTML = crearAlerta("warning", "Ingresa el RTN del cliente.");
       return;
     }
 
     try {
-      const url = urlCliente + "?rtn=" + encodeURIComponent(rtn);
-      const resultado = await pedirDatosJSON(url);
-      if (!resultado) {
-        return;
-      }
+      const resultado = await pedirDatosJSON(urlCliente + "?rtn=" + encodeURIComponent(rtn));
+      if (!resultado) return;
 
       if (!resultado.ok) {
         contenedor.innerHTML = crearAlerta("danger", obtenerMensajeError(resultado.datos));
@@ -132,15 +120,11 @@
 
     radios.forEach(function (radio) {
       radio.addEventListener("change", function () {
-        const tarjetas = lista.querySelectorAll(".opcion-vehiculo");
-        tarjetas.forEach(function (tarjeta) {
+        lista.querySelectorAll(".opcion-vehiculo").forEach(function (tarjeta) {
           tarjeta.classList.remove("seleccionada");
         });
-
         const tarjetaElegida = radio.closest(".opcion-vehiculo");
-        if (tarjetaElegida) {
-          tarjetaElegida.classList.add("seleccionada");
-        }
+        if (tarjetaElegida) tarjetaElegida.classList.add("seleccionada");
 
         document.getElementById("idVehiculo").value = radio.value;
         vehiculoSeleccionado = true;
@@ -169,15 +153,10 @@
         urlVehiculos +
         "?inicio=" + encodeURIComponent(inicio) +
         "&fin=" + encodeURIComponent(fin);
-
-      if (categoria) {
-        url += "&categoria=" + encodeURIComponent(categoria);
-      }
+      if (categoria) url += "&categoria=" + encodeURIComponent(categoria);
 
       const resultado = await pedirDatosJSON(url);
-      if (!resultado) {
-        return;
-      }
+      if (!resultado) return;
 
       if (!resultado.ok) {
         lista.innerHTML = '<div class="col-12">' + crearAlerta("danger", obtenerMensajeError(resultado.datos)) + "</div>";
@@ -199,13 +178,13 @@
               '<div class="card-body">' +
                 '<div class="fw-semibold">' + escaparTexto(v.descripcion) + "</div>" +
                 '<div class="text-muted small">' +
-                  escaparTexto(v.categoria) + " · " +
-                  escaparTexto(v.placa) + " · " +
-                  escaparTexto(v.color) + " · " +
-                  escaparTexto(v.transmision) + " · " +
+                  escaparTexto(v.categoria) + " | " +
+                  escaparTexto(v.placa) + " | " +
+                  escaparTexto(v.color) + " | " +
+                  escaparTexto(v.transmision) + " | " +
                   escaparTexto(v.pasajeros) + " pasajeros" +
                 "</div>" +
-                '<div class="small">' + escaparTexto(v.gama) + " · " + escaparTexto(v.sucursal) + "</div>" +
+                '<div class="small">' + escaparTexto(v.gama) + " | " + escaparTexto(v.sucursal) + "</div>" +
                 '<div class="mt-2 fw-bold">' + formatearLempiras(v.tarifa_dia) + ' <span class="fw-normal text-muted">/ día</span></div>' +
                 '<div class="small text-muted">Depósito: ' + formatearLempiras(v.deposito) + "</div>" +
               "</div>" +
@@ -226,20 +205,15 @@
     document.getElementById("listaVehiculos").innerHTML = "";
 
     const inicioVal = document.getElementById("inicio").value;
-    if (inicioVal) {
-      document.getElementById("fin").min = inicioVal;
-    }
+    if (inicioVal) document.getElementById("fin").min = inicioVal;
 
     mostrarCliente();
     actualizarBotonCalcular();
   }
 
   function manejarCambioCategoria() {
-    // Si ya habia vehículos cargados y cambia el tipo, refresca la lista automáticamente
     const lista = document.getElementById("listaVehiculos");
-    if (lista.innerHTML.trim() !== "") {
-      buscarVehiculos();
-    }
+    if (lista.innerHTML.trim() !== "") buscarVehiculos();
   }
 
   const ahoraLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
@@ -250,13 +224,17 @@
   document.getElementById("inicio").addEventListener("change", manejarCambioFechas);
   document.getElementById("fin").addEventListener("change", manejarCambioFechas);
   document.getElementById("categoriaVehiculo").addEventListener("change", manejarCambioCategoria);
-  document.getElementById("btnBuscarCliente").addEventListener("click", buscarCliente);
   document.getElementById("btnVehiculos").addEventListener("click", buscarVehiculos);
 
-  document.getElementById("rtn").addEventListener("keydown", function (evento) {
-    if (evento.key === "Enter") {
-      evento.preventDefault();
-      buscarCliente();
-    }
-  });
+  if (!rtnBloqueado) {
+    document.getElementById("btnBuscarCliente").addEventListener("click", buscarCliente);
+    inputRtn.addEventListener("keydown", function (evento) {
+      if (evento.key === "Enter") {
+        evento.preventDefault();
+        buscarCliente();
+      }
+    });
+  } else if (inputRtn.value.trim()) {
+    buscarCliente();
+  }
 })();
