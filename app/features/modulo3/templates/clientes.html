@@ -11,9 +11,14 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
     input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; }
-    button { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+    button { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; }
     button:hover { background: #1d4ed8; }
     .btn-sec { background: #475569; }
+    .btn-sec:hover { background: #334155; }
+    .btn-edit { background: #d97706; margin-top: 0; padding: 6px 10px; font-size: 12px; }
+    .btn-edit:hover { background: #b45309; }
+    .btn-del { background: #dc2626; margin-top: 0; padding: 6px 10px; font-size: 12px; margin-left: 4px; }
+    .btn-del:hover { background: #b91c1c; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
     th { background: #f1f5f9; }
@@ -31,14 +36,11 @@
     <form id="formCliente">
       <div class="grid">
         <div>
-          <label>ID Usuario</label>
-          <input type="number" id="id_Usuario" value="1" required />
-        </div>
-        <div>
           <label>Tipo de Cliente</label>
           <select id="id_Tipo_Cliente">
-            <option value="1">1 - Natural</option>
-            <option value="2">2 - Jurídico</option>
+            <option value="1">Natural</option>
+            <option value="2">Jurídico</option>
+            <option value="3">Empleado</option>
           </select>
         </div>
         <div>
@@ -96,6 +98,76 @@
     <div id="mensajeForm" class="msg"></div>
   </div>
 
+  <!-- Editar Cliente -->
+  <div id="cardEditar" class="card" style="display:none;">
+    <h2>Editar Cliente #<span id="edit_id_label"></span></h2>
+    <form id="formEditar">
+      <input type="hidden" id="edit_id_Cliente" />
+      <div class="grid">
+        <div>
+          <label>Tipo de Cliente</label>
+          <select id="edit_id_Tipo_Cliente">
+            <option value="1">Natural</option>
+            <option value="2">Jurídico</option>
+            <option value="3">Empleado</option>
+          </select>
+        </div>
+        <div>
+          <label>Estado Cliente</label>
+          <select id="edit_id_Estado_Cliente">
+            <option value="1">1 - Activo</option>
+            <option value="2">2 - Inactivo</option>
+          </select>
+        </div>
+        <div>
+          <label>RTN</label>
+          <input type="text" id="edit_rtn" required />
+        </div>
+        <div>
+          <label>Primer Nombre</label>
+          <input type="text" id="edit_primer_Nombre" required />
+        </div>
+        <div>
+          <label>Segundo Nombre</label>
+          <input type="text" id="edit_segundo_Nombre" />
+        </div>
+        <div>
+          <label>Primer Apellido</label>
+          <input type="text" id="edit_primer_Apellido" required />
+        </div>
+        <div>
+          <label>Segundo Apellido</label>
+          <input type="text" id="edit_segundo_Apellido" />
+        </div>
+        <div>
+          <label>Género</label>
+          <select id="edit_genero">
+            <option value="M">Masculino (M)</option>
+            <option value="F">Femenino (F)</option>
+          </select>
+        </div>
+        <div>
+          <label>Teléfono</label>
+          <input type="text" id="edit_telefono" required />
+        </div>
+        <div>
+          <label>Correo</label>
+          <input type="email" id="edit_correo" required />
+        </div>
+        <div>
+          <label>¿Es Exonerado?</label>
+          <select id="edit_es_Exonerado">
+            <option value="false">No</option>
+            <option value="true">Sí</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit">Guardar Cambios</button>
+      <button type="button" class="btn-sec" onclick="cerrarEdicion()">Cancelar</button>
+    </form>
+    <div id="mensajeEditar" class="msg"></div>
+  </div>
+
   <!-- Buscar por ID -->
   <div class="card">
     <h2>Buscar Cliente por ID</h2>
@@ -120,6 +192,7 @@
           <th>Estado</th>
           <th>Teléfono</th>
           <th>Correo</th>
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody id="tablaClientes"></tbody>
@@ -128,6 +201,7 @@
 
   <script>
     const API_URL = "/costumers";
+    let clientesCache = [];
 
     function renderizarFila(c) {
       const nombre = [c.primer_Nombre, c.segundo_Nombre, c.primer_Apellido, c.segundo_Apellido]
@@ -141,6 +215,10 @@
           <td>${c.estado_cliente || c.id_Estado_Cliente}</td>
           <td>${c.telefono || "-"}</td>
           <td>${c.correo || "-"}</td>
+          <td>
+            <button type="button" class="btn-edit" onclick="editarCliente(${c.id_Cliente})">Editar</button>
+            <button type="button" class="btn-del" onclick="eliminarCliente(${c.id_Cliente})">Eliminar</button>
+          </td>
         </tr>
       `;
     }
@@ -150,8 +228,9 @@
       try {
         const res = await fetch(`${API_URL}/`);
         const data = await res.json();
+        clientesCache = Array.isArray(data) ? data : [];
         const tbody = document.getElementById("tablaClientes");
-        tbody.innerHTML = data.map(renderizarFila).join("");
+        tbody.innerHTML = clientesCache.map(renderizarFila).join("");
       } catch (err) {
         console.error(err);
       }
@@ -170,6 +249,7 @@
           box.textContent = data.error || "Cliente no encontrado";
           return;
         }
+        clientesCache = [data];
         box.className = "msg ok";
         box.textContent = `Cliente #${data.id_Cliente} encontrado.`;
         document.getElementById("tablaClientes").innerHTML = renderizarFila(data);
@@ -179,12 +259,109 @@
       }
     }
 
+    async function editarCliente(id) {
+      const msgEdit = document.getElementById("mensajeEditar");
+      msgEdit.textContent = "";
+      let cliente = clientesCache.find(item => item.id_Cliente === id);
+
+      if (!cliente) {
+        const res = await fetch(`${API_URL}/${id}`);
+        if (res.ok) cliente = await res.json();
+      }
+      if (!cliente) return;
+
+      document.getElementById("edit_id_Cliente").value = cliente.id_Cliente;
+      document.getElementById("edit_id_label").textContent = cliente.id_Cliente;
+      document.getElementById("edit_id_Tipo_Cliente").value = cliente.id_Tipo_Cliente || 1;
+      document.getElementById("edit_id_Estado_Cliente").value = cliente.id_Estado_Cliente || 1;
+      document.getElementById("edit_rtn").value = cliente.rtn || "";
+      document.getElementById("edit_primer_Nombre").value = cliente.primer_Nombre || "";
+      document.getElementById("edit_segundo_Nombre").value = cliente.segundo_Nombre || "";
+      document.getElementById("edit_primer_Apellido").value = cliente.primer_Apellido || "";
+      document.getElementById("edit_segundo_Apellido").value = cliente.segundo_Apellido || "";
+      document.getElementById("edit_genero").value = cliente.genero || "M";
+      document.getElementById("edit_telefono").value = cliente.telefono || "";
+      document.getElementById("edit_correo").value = cliente.correo || "";
+      document.getElementById("edit_es_Exonerado").value = String(Boolean(cliente.es_Exonerado));
+
+      const card = document.getElementById("cardEditar");
+      card.style.display = "block";
+      card.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cerrarEdicion() {
+      document.getElementById("cardEditar").style.display = "none";
+      document.getElementById("mensajeEditar").textContent = "";
+    }
+
+    document.getElementById("formEditar").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("edit_id_Cliente").value;
+      const msg = document.getElementById("mensajeEditar");
+
+      const payload = {
+        id_Usuario: null,
+        id_Tipo_Cliente: Number(document.getElementById("edit_id_Tipo_Cliente").value),
+        id_Estado_Cliente: Number(document.getElementById("edit_id_Estado_Cliente").value),
+        rtn: document.getElementById("edit_rtn").value,
+        primer_Nombre: document.getElementById("edit_primer_Nombre").value,
+        segundo_Nombre: document.getElementById("edit_segundo_Nombre").value || null,
+        primer_Apellido: document.getElementById("edit_primer_Apellido").value,
+        segundo_Apellido: document.getElementById("edit_segundo_Apellido").value || null,
+        genero: document.getElementById("edit_genero").value,
+        telefono: document.getElementById("edit_telefono").value,
+        correo: document.getElementById("edit_correo").value,
+        es_Exonerado: document.getElementById("edit_es_Exonerado").value === "true"
+      };
+
+      try {
+        const res = await fetch(`${API_URL}/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msg.className = "msg err";
+          msg.textContent = data.error || "Error al actualizar cliente";
+          return;
+        }
+        msg.className = "msg ok";
+        msg.textContent = "Cliente actualizado correctamente.";
+        cargarClientes();
+      } catch (err) {
+        msg.className = "msg err";
+        msg.textContent = "Error de conexión con el servidor.";
+      }
+    });
+
+    async function eliminarCliente(id) {
+      if (!confirm(`¿Seguro que deseas eliminar al cliente #${id}?`)) return;
+      const msg = document.getElementById("resultadoBusqueda");
+
+      try {
+        const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          msg.className = "msg err";
+          msg.textContent = data.error || "No se pudo eliminar el cliente.";
+          return;
+        }
+        msg.className = "msg ok";
+        msg.textContent = `Cliente #${id} eliminado.`;
+        cargarClientes();
+      } catch (err) {
+        msg.className = "msg err";
+        msg.textContent = "Error de conexión al eliminar.";
+      }
+    }
+
     document.getElementById("formCliente").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = document.getElementById("mensajeForm");
 
       const payload = {
-        id_Usuario: Number(document.getElementById("id_Usuario").value),
+        id_Usuario: null,
         id_Tipo_Cliente: Number(document.getElementById("id_Tipo_Cliente").value),
         id_Estado_Cliente: Number(document.getElementById("id_Estado_Cliente").value),
         rtn: document.getElementById("rtn").value,
