@@ -332,127 +332,20 @@ def obtener_sucursales():
         """
     )
 
-
-def obtener_mantenimientos():
-    """Obtener los mantenimientos registrados"""
-    return fetch_all(
-        """
-        SELECT
-            mt.id_Mantenimiento AS id_mantenimiento,
-            mt.id_Vehiculo AS id_vehiculo,
-            v.placa,
-            ma.nombre_Marca AS marca,
-            mo.nombre_Modelo AS modelo,
-            mt.tipo_Servicio AS tipo_servicio,
-            mt.fecha_Programada AS fecha_programada,
-            mt.kilometraje_Programado AS kilometraje_programado,
-            mt.notas,
-            mt.estado_Mantenimiento AS estado_mantenimiento
-
-        FROM Mantenimientos mt
-
-        INNER JOIN Vehiculos v
-            ON mt.id_Vehiculo = v.id_Vehiculo
-
-        INNER JOIN Versiones ve
-            ON v.id_Version = ve.id_Version
-
-        INNER JOIN Modelos mo
-            ON ve.id_Modelo = mo.id_Modelo
-
-        INNER JOIN Marcas ma
-            ON mo.id_Marca = ma.id_Marca
-
-        ORDER BY mt.fecha_Programada ASC;
-        """
-    )
-
-
-def insertar_mantenimiento(datos):
-    """Registrar mantenimiento y actualizar estado del vehículo"""
-    conn = get_connection()
-
+def poner_en_mantenimiento(id_vehiculo):
+    """Cambia el estado del vehículo a Mantenimiento"""
     try:
-        with conn.cursor() as cur:
-
-            cur.execute(
-                """
-                SELECT id_Estado
-                FROM Estados_Vehiculo
+        execute(
+            """
+            UPDATE Vehiculos
+            SET id_Estado = (
+                SELECT id_Estado FROM Estados_Vehiculo
                 WHERE nombre_Estado = 'Mantenimiento'
-                LIMIT 1;
-                """
             )
-
-            estado = cur.fetchone()
-
-            if estado is None:
-                return {
-                    "codigo": 400,
-                    "mensaje": "No existe el estado Mantenimiento"
-                }
-
-            cur.execute(
-                """
-                SELECT id_Vehiculo
-                FROM Vehiculos
-                WHERE id_Vehiculo = %s
-                FOR UPDATE;
-                """,
-                (datos.id_vehiculo,)
-            )
-
-            vehiculo = cur.fetchone()
-
-            if vehiculo is None:
-                return {
-                    "codigo": 404,
-                    "mensaje": "Vehículo no encontrado"
-                }
-
-            cur.execute(
-                """
-                INSERT INTO Mantenimientos (
-                    id_Vehiculo,
-                    tipo_Servicio,
-                    fecha_Programada,
-                    kilometraje_Programado,
-                    notas
-                )
-                VALUES (%s, %s, %s, %s, %s);
-                """,
-                (
-                    datos.id_vehiculo,
-                    datos.tipo_servicio,
-                    datos.fecha_programada,
-                    datos.kilometraje_programado,
-                    datos.notas
-                )
-            )
-
-            cur.execute(
-                """
-                UPDATE Vehiculos
-                SET id_Estado = %s
-                WHERE id_Vehiculo = %s;
-                """,
-                (estado["id_Estado"], datos.id_vehiculo)
-            )
-
-        conn.commit()
-
-        return {
-            "codigo": 201,
-            "mensaje": "Mantenimiento programado correctamente"
-        }
-
+            WHERE id_Vehiculo = %s
+            """,
+            (id_vehiculo,)
+        )
+        return {"codigo": 200, "mensaje": "Mantenimiento agendado correctamente"}
     except pymysql.MySQLError as e:
-        conn.rollback()
-
-        return {
-            "codigo": e.args[0],
-            "mensaje": e.args[1]
-        }
-
-    finally:
-        conn.close()
+        return {"codigo": e.args[0], "mensaje": e.args[1]}

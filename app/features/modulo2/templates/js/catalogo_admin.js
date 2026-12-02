@@ -2,7 +2,6 @@ const API = "/fleet";
 const $ = id => document.getElementById(id);
 
 let vehiculos = [];
-let mantenimientos = [];
 let editando = false;
 
 const peticion = async (url, method = "GET", datos = null) => {
@@ -24,10 +23,9 @@ const peticion = async (url, method = "GET", datos = null) => {
 
 async function cargarDatos() {
     try {
-        const [resumen, flota, servicios] = await Promise.all([
+        const [resumen, flota] = await Promise.all([
             peticion("/admin/resumen"),
             peticion("/admin/vehiculos"),
-            peticion("/admin/mantenimientos")
         ]);
 
         $("totalVehiculos").textContent = resumen.total_vehiculos;
@@ -36,11 +34,9 @@ async function cargarDatos() {
         $("taller").textContent = resumen.taller;
 
         vehiculos = flota.vehiculos;
-        mantenimientos = servicios.mantenimientos;
 
         llenarFiltros();
         renderVehiculos();
-        renderMantenimientos();
 
     } catch (error) {
         alert(error.message);
@@ -209,40 +205,6 @@ async function eliminarVehiculo(id) {
     }
 }
 
-$("formMantenimiento").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    try {
-        const datos = {
-            id_vehiculo: Number($("vehiculoMantenimiento").value),
-            tipo_servicio: $("tipoServicio").value.trim(),
-            fecha_programada: $("fechaServicio").value,
-            kilometraje_programado: $("kmServicio").value
-                ? Number($("kmServicio").value) : null,
-            notas: $("notasServicio").value.trim() || null
-        };
-
-        if (!datos.id_vehiculo || !datos.tipo_servicio || !datos.fecha_programada) {
-            throw new Error("Completa los campos obligatorios.");
-        }
-
-        if (datos.kilometraje_programado !== null && datos.kilometraje_programado < 0) {
-            throw new Error("El kilometraje no puede ser negativo.");
-        }
-
-        await peticion("/admin/mantenimientos", "POST", datos);
-
-        $("modalMantenimiento").close();
-        $("formMantenimiento").reset();
-
-        await cargarDatos();
-        alert("Mantenimiento programado correctamente.");
-
-    } catch (error) {
-        $("errorMantenimiento").textContent = error.message;
-    }
-});
-
 
 $("buscar").addEventListener("input", renderVehiculos);
 $("filtroEstado").addEventListener("change", renderVehiculos);
@@ -252,6 +214,26 @@ $("nuevoMantenimiento").addEventListener("click", () => {
     $("formMantenimiento").reset();
     $("errorMantenimiento").textContent = "";
     $("modalMantenimiento").showModal();
+});
+
+$("formMantenimiento").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    try {
+        // La fecha es solo simulada: no se envía
+        await peticion(
+            `/admin/vehiculos/${$("vehiculoMantenimiento").value}/mantenimiento`,
+            "PATCH"
+        );
+
+        $("modalMantenimiento").close();
+        $("formMantenimiento").reset();
+        await cargarDatos();
+        alert("Mantenimiento agendado correctamente.");
+
+    } catch (error) {
+        $("errorMantenimiento").textContent = error.message;
+    }
 });
 
 $("tablaVehiculos").addEventListener("click", e => {

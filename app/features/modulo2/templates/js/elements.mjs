@@ -52,8 +52,14 @@ function createCard(
     rentar.href = urlRentar;
     rentar.textContent = "Cotizar";
     rentar.className = "rounded-lg bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600";
-    rentar.href = estado == "Disponible" ? "../cotizaciones/nueva" : "#"
+    rentar.href = estado == "Disponible" ? "../cotizaciones/nueva" : "#";
     
+    rentar.addEventListener("click", (e) => {
+    if (estado !== "Disponible") {
+        e.preventDefault();
+        alert("Este elemento no está disponible para cotizar.");
+    }
+    });
 
     photo.appendChild(imgAuto)
     photo.appendChild(statusSpan);

@@ -88,10 +88,8 @@ class CatalogoSelectResponse(BaseModel):
     """Respuesta de los catalogos para los selects"""
     opciones: list[OpcionSelect]
 
-from datetime import date
-
-
 class AdminVehiculoResponse(BaseModel):
+    """retorna un vehiculo"""
     id_vehiculo: int
     id_version: int
     id_sucursal_actual: int
@@ -114,30 +112,6 @@ class AdminVehiculoResponse(BaseModel):
 
 
 class AdminVehiculosResponse(BaseModel):
+    """Lista de todos los vehiculos"""
     vehiculos: list[AdminVehiculoResponse]
     total: int
-
-
-class MantenimientoCreate(BaseModel):
-    id_vehiculo: int
-    tipo_servicio: str = Field(min_length=3, max_length=100)
-    fecha_programada: date
-    kilometraje_programado: Decimal | None = Field(default=None, ge=0)
-    notas: str | None = None
-
-
-class MantenimientoResponse(BaseModel):
-    id_mantenimiento: int
-    id_vehiculo: int
-    placa: str
-    marca: str
-    modelo: str
-    tipo_servicio: str
-    fecha_programada: date
-    kilometraje_programado: Decimal | None = None
-    notas: str | None = None
-    estado_mantenimiento: str
-
-
-class MantenimientosResponse(BaseModel):
-    mantenimientos: list[MantenimientoResponse]
