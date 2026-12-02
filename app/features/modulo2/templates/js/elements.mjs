@@ -24,6 +24,7 @@ function createCard(
     const statusSpan = document.createElement("span");
     statusSpan.textContent = estado;
     statusSpan.className = "absolute right-2 top-2 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700 z-10";
+    if (estado != "Disponible") statusSpan.classList.add("bg-orange-500", "text-white");
 
     const body = document.createElement("div");
     body.className = "p-4";
@@ -49,8 +50,16 @@ function createCard(
 
     const rentar = document.createElement("a");
     rentar.href = urlRentar;
-    rentar.textContent = "Reservar";
+    rentar.textContent = "Cotizar";
     rentar.className = "rounded-lg bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600";
+    rentar.href = estado == "Disponible" ? "../cotizaciones/nueva" : "#";
+    
+    rentar.addEventListener("click", (e) => {
+    if (estado !== "Disponible") {
+        e.preventDefault();
+        alert("Este elemento no está disponible para cotizar.");
+    }
+    });
 
     photo.appendChild(imgAuto)
     photo.appendChild(statusSpan);

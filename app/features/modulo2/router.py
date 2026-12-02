@@ -1,6 +1,6 @@
 """Endpoints de gestion de Flota"""
 
-from flask import Blueprint, jsonify, request, render_template
+from flask import Blueprint, request, render_template
 from spectree import Response
 from app.core.docs import spec
 from app.features.modulo2.schemas import (
@@ -15,14 +15,12 @@ from app.features.modulo2.schemas import (
     OpcionSelect,
     AdminVehiculosResponse,
     AdminVehiculoResponse,
-    MantenimientoCreate,
-    MantenimientosResponse,
-    MantenimientoResponse,
 )
 from app.features.modulo2.service import (
     datos_generales,
     delete_vehiculo,
     insertar_vehiculo,
+    poner_en_mantenimiento,
     seleccionar_vehiculos,
     update_vehiculo,
     vehiculo_seleccionado,
@@ -32,8 +30,6 @@ from app.features.modulo2.service import (
     obtener_vehiculos_admin,
     obtener_versiones,
     obtener_sucursales,
-    obtener_mantenimientos,
-    insertar_mantenimiento,
 )
 
 fleet_bp = Blueprint(
@@ -231,39 +227,9 @@ def listar_sucursales():
         opciones=[OpcionSelect(**item) for item in datos]
     ).model_dump(mode="json")
 
-
-# MANTENIMIENTOS
-
-@fleet_bp.get("/admin/mantenimientos")
-@spec.validate(
-    tags=["Flota"],
-    resp=Response(HTTP_200=MantenimientosResponse)
-)
-def listar_mantenimientos():
-    """Vehiculos en mantenimiento"""
-    datos = obtener_mantenimientos()
-
-    return MantenimientosResponse(
-        mantenimientos=[
-            MantenimientoResponse(**item)
-            for item in datos
-        ]
-    ).model_dump(mode="json")
-
-
-@fleet_bp.post("/admin/mantenimientos")
-@spec.validate(
-    json=MantenimientoCreate,
-    tags=["Flota"],
-    resp=Response(HTTP_200=VehiculosResponses)
-)
-def programar_mantenimiento():
-    """Programar mantenimiento de un vehiculo"""
-    datos = request.context.json
-    respuesta = insertar_mantenimiento(datos)
-
-    codigo = respuesta["codigo"]
-
-    return jsonify(respuesta), (
-        codigo if codigo in (201, 400, 404) else 500
-    )
+@fleet_bp.patch("/admin/vehiculos/<int:id_vehiculo>/mantenimiento")
+@spec.validate(tags=["Flota"], resp=Response(HTTP_200=VehiculosResponses))
+def agendar_mantenimiento(id_vehiculo):
+    """Poner un vehiculo en mantenimiento"""
+    respuesta = poner_en_mantenimiento(id_vehiculo)
+    return VehiculosResponses(**respuesta).model_dump(mode="json")
