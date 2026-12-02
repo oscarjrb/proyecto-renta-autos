@@ -209,14 +209,27 @@
     <p id="mensaje" role="alert"></p>
 
     <div class="enlaces">
-      <span>¿Ya tenés cuenta? <a href="/acceso/login">Iniciar sesión</a></span>
-      <a href="/">Volver al inicio</a>
+      <span>¿Ya tenés cuenta? <a id="enlaceLogin" href="/acceso/login">Iniciar sesión</a></span>
+      <a id="enlaceInicio" href="/fleet/catalogo">Volver al inicio</a>
     </div>
   </main>
 
   <script>
     const form = document.getElementById("registroForm");
     const mensaje = document.getElementById("mensaje");
+    const enlaceLogin = document.getElementById("enlaceLogin");
+    const enlaceInicio = document.getElementById("enlaceInicio");
+    const params = new URLSearchParams(window.location.search);
+    const nextParam = params.get("next");
+
+    function esRutaInternaSegura(ruta) {
+      return typeof ruta === "string" && ruta.startsWith("/") && !ruta.startsWith("//");
+    }
+
+    if (esRutaInternaSegura(nextParam)) {
+      enlaceLogin.href = `/acceso/login?next=${encodeURIComponent(nextParam)}`;
+      enlaceInicio.href = nextParam;
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -233,9 +246,16 @@
         correo: document.getElementById("correo").value.trim(),
         password: document.getElementById("password").value
       };
+      if (esRutaInternaSegura(nextParam)) {
+        payload.next = nextParam;
+      }
+
+      const endpoint = esRutaInternaSegura(nextParam)
+        ? `/acceso/registro?next=${encodeURIComponent(nextParam)}`
+        : "/acceso/registro";
 
       try {
-        const res = await fetch("/acceso/registro", {
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -247,7 +267,7 @@
           return;
         }
 
-        window.location.href = data.destino || "/";
+        window.location.href = data.destino || "/fleet/catalogo";
       } catch (err) {
         mensaje.textContent = "Error de conexión con el servidor";
       }

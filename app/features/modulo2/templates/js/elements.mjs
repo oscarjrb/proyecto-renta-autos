@@ -1,3 +1,4 @@
+
 function createCard(
     estado,
     marca,
@@ -18,7 +19,7 @@ function createCard(
     photo.className = "relative flex h-36 items-center justify-center bg-gray-100 text-5xl";
 
     const imgAuto = document.createElement("img");
-    imgAuto.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7iKVgg-LmgtMmzH1L1qQUGIaTFp_QYIlx-nIXCoBGoA&s=10";
+    imgAuto.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7iKVgg-LmgtMmzH1L1qQUGIaTFp_QYIlx-nIXCoBGoA&s=10"
 
     const statusSpan = document.createElement("span");
     statusSpan.textContent = estado;
@@ -48,18 +49,19 @@ function createCard(
     tarifa.className = "font-bold text-blue-600";
 
     const rentar = document.createElement("a");
+    rentar.href = urlRentar;
     rentar.textContent = "Cotizar";
     rentar.className = "rounded-lg bg-blue-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600";
-    rentar.href = estado === "Disponible" ? (urlRentar || "/cotizaciones/nueva") : "#";
-
+    rentar.href = estado == "Disponible" ? "../cotizaciones/nueva" : "#";
+    
     rentar.addEventListener("click", (e) => {
-        if (estado !== "Disponible") {
-            e.preventDefault();
-            alert("Este elemento no está disponible para cotizar.");
-        }
+    if (estado !== "Disponible") {
+        e.preventDefault();
+        alert("Este elemento no está disponible para cotizar.");
+    }
     });
 
-    photo.appendChild(imgAuto);
+    photo.appendChild(imgAuto)
     photo.appendChild(statusSpan);
 
     body.appendChild(titulo);
@@ -76,6 +78,7 @@ function createCard(
     return cardCar;
 }
 
+
 export {
     createCard
-};
+}

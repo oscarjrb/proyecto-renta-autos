@@ -21,10 +21,10 @@ ROLES_CONFIG = {
         ],
     },
     "inspector": {
-        "destino_login": "/inspections/",
+        "destino_login": "/inspecciones/vista",
         "modulos": {"modulo1", "modulo5"},
         "menu": [
-            {"label": "Inspecciones", "url": "/inspections/"},
+            {"label": "Inspecciones", "url": "/inspecciones/vista"},
         ],
     },
     "admin": {
@@ -34,19 +34,21 @@ ROLES_CONFIG = {
             {"label": "Flota", "url": "/fleet/admin"},
             {"label": "Clientes", "url": "/costumers/"},
             {"label": "Rentas", "url": "/rentals/"},
-            {"label": "Inspecciones", "url": "/inspections/"},
-            {"label": "Facturación", "url": "/billing/"},
-            {"label": "Reportes", "url": "/reports/"},
+            {"label": "Inspecciones", "url": "/inspecciones/vista"},
+            {"label": "Facturación", "url": "/facturacion/"},
+            {"label": "Reportes", "url": "/reportes/"},
         ],
     },
     "gerente": {
-        "destino_login": "/reports/",
+        "destino_login": "/fleet/admin",
         "modulos": {"modulo1", "modulo2", "modulo3", "modulo4", "modulo5", "modulo6", "modulo7"},
         "menu": [
-            {"label": "Reportes", "url": "/reports/"},
-            {"label": "Flota", "url": "/fleet/catalogo"},
+            {"label": "Flota", "url": "/fleet/admin"},
+            {"label": "Clientes", "url": "/costumers/"},
             {"label": "Rentas", "url": "/rentals/"},
-            {"label": "Facturación", "url": "/billing/"},
+            {"label": "Inspecciones", "url": "/inspecciones/vista"},
+            {"label": "Facturación", "url": "/facturacion/"},
+            {"label": "Reportes", "url": "/reportes/"},
         ],
     },
 }

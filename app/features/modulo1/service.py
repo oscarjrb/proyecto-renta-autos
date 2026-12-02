@@ -34,15 +34,62 @@ def _obtener_columnas_tabla(cursor, tabla: str) -> set[str]:
 
 
 def _normalizar_rol(rol_raw) -> str:
-    val = str(rol_raw or "cliente").strip().lower()
+    if rol_raw is None:
+        return "cliente"
+    val = str(rol_raw).strip().lower()
     if val in ("1", "admin", "administrador"):
         return "admin"
-    if val in ("2", "gerente", "manager"):
+    if val in ("2", "gerente", "manager", "gerencia") or "gerent" in val:
         return "gerente"
-    if val in ("3", "asesor", "mostrador", "agente"):
+    if val in ("3", "asesor", "mostrador", "agente") or "asesor" in val:
         return "asesor"
-    if val in ("4", "3_insp", "inspector", "patio"):
+    if val in ("4", "3_insp", "inspector", "patio") or "inspect" in val:
         return "inspector"
+    if "admin" in val:
+        return "admin"
+    return "cliente"
+
+
+def _resolver_rol_usuario(cursor, usuario: dict, cols_usuarios: set[str]) -> str:
+    # 1. Si hay columna de texto de rol en Usuarios, probarla primero
+    for col_texto in ("rol", "tipo_rol", "nombre_Rol", "nombre_rol"):
+        if col_texto in cols_usuarios and usuario.get(col_texto):
+            normalizado = _normalizar_rol(usuario.get(col_texto))
+            if normalizado != "cliente" or str(usuario.get(col_texto)).strip().lower() in ("5", "cliente"):
+                return normalizado
+
+    # 2. Buscar id_Rol / id_rol y consultar la tabla Roles si existe
+    id_rol = None
+    for col_id in ("id_Rol", "id_rol"):
+        if col_id in cols_usuarios and usuario.get(col_id) is not None:
+            id_rol = usuario.get(col_id)
+            break
+
+    if id_rol is not None:
+        try:
+            cols_roles = _obtener_columnas_tabla(cursor, "Roles")
+            col_pk_rol = "id_Rol" if "id_Rol" in cols_roles else ("id_rol" if "id_rol" in cols_roles else None)
+            col_nom_rol = None
+            for cand in ("nombre_Rol", "nombre_rol", "rol", "nombre", "descripcion"):
+                if cand in cols_roles:
+                    col_nom_rol = cand
+                    break
+
+            if col_pk_rol and col_nom_rol:
+                cursor.execute(
+                    f"SELECT {col_nom_rol} AS nombre_rol FROM Roles WHERE {col_pk_rol} = %s LIMIT 1",
+                    (id_rol,),
+                )
+                fila_rol = cursor.fetchone()
+                if fila_rol:
+                    nombre_rol = fila_rol.get("nombre_rol") if isinstance(fila_rol, dict) else fila_rol[0]
+                    if nombre_rol:
+                        return _normalizar_rol(nombre_rol)
+        except Exception:
+            pass
+
+        return _normalizar_rol(id_rol)
+
     return "cliente"
 
 
@@ -79,12 +126,6 @@ def autenticar_usuario(identificador: str, password: str) -> dict:
                 campo_pass = candidato
                 break
 
-        campo_rol = None
-        for candidato in ("rol", "tipo_rol", "id_Rol", "id_rol"):
-            if candidato in cols_usuarios:
-                campo_rol = candidato
-                break
-
         if not campo_login or not campo_pass:
             raise ValueError(
                 "No se encontraron columnas de usuario o contraseña en la tabla Usuarios"
@@ -111,9 +152,7 @@ def autenticar_usuario(identificador: str, password: str) -> dict:
             raise ValueError("Credenciales inválidas")
 
         id_usuario = usuario.get("id_Usuario") or usuario.get("id_usuario")
-        rol_etiqueta = _normalizar_rol(
-            usuario.get(campo_rol) if campo_rol else "cliente"
-        )
+        rol_etiqueta = _resolver_rol_usuario(cursor, usuario, cols_usuarios)
         config_rol = obtener_config_rol(rol_etiqueta)
 
         cursor.execute(

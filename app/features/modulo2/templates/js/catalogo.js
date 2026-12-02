@@ -1,3 +1,4 @@
+
 import { getData } from "./api.mjs";
 import { createCard } from "./elements.mjs";
 
@@ -10,8 +11,6 @@ const selectCategoria = document.querySelector("#categoria");
 const selectTransmision = document.querySelector("#transmision");
 const btnSiguientePagina = document.querySelector("#siguiente_pagina");
 const spanTotalEncontrados = document.querySelector("#total_encontrados");
-
-const RUTA_COTIZACIONES = "/cotizaciones/nueva";
 
 async function llenarSelect(select, url, clave) {
     const data = await getData(url);
@@ -31,6 +30,7 @@ await Promise.all([
     llenarSelect(selectCategoria, "/fleet/categorias"),
     llenarSelect(selectTransmision, "/fleet/transmisiones"),
 ]);
+
 
 let offset = 0;
 const limite = 12;
@@ -60,13 +60,6 @@ function construirParametros() {
     return params.toString();
 }
 
-function construirUrlCotizacion(item) {
-    const url = new URL(RUTA_COTIZACIONES, window.location.origin);
-    if (item.id_vehiculo !== undefined && item.id_vehiculo !== null) {
-        url.searchParams.set("id_vehiculo", item.id_vehiculo);
-    }
-    return `${url.pathname}${url.search}`;
-}
 
 async function buscarVehiculos() {
     cardContainer.innerHTML = "";
@@ -78,7 +71,6 @@ async function buscarVehiculos() {
     );
 
     data.vehiculos.forEach(item => {
-        const urlCotizacion = construirUrlCotizacion(item);
         const cardVehicle = createCard(
             item.disponibilidad,
             item.marca,
@@ -90,13 +82,13 @@ async function buscarVehiculos() {
             item.pasajeros,
             item.combustible,
             item.tarifa_diaria,
-            urlCotizacion
+            "#"
         );
 
         cardContainer.appendChild(cardVehicle);
     });
 
-    spanTotalEncontrados.textContent = `${data.total} vehiculos encontrados`;
+    spanTotalEncontrados.textContent = `${data.total} vehiculos encontrados`
 
     btnSiguientePagina.disabled = data.vehiculos.length < limite;
 }

@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="{{ url_for('fleet.static', filename='styles/catalogo.css') }}">
 </head>
 <body class="min-h-full h-full grid grid-cols-6">
+  {% set siguiente_url = request.full_path if request.query_string else request.path %}
+  {% set rol_activo = session.get('rol') %}
+  {% set sesion_activa = rol_activo and (rol_activo|lower != 'invitado') and (session.get('usuario_id') or session.get('id_usuario')) %}
 
   <aside class="sidebar bg-blue-400 col-span-1 h-full m-0 p-5">
     <h1 id="nombreEmpresa" class="text-4xl font-bold text-white">Aethelit</h1>
@@ -14,12 +17,24 @@
   </aside>
 
   <main class="content bg-gray-50 col-span-5 h-full p-5">
-    <div class="page-header mt-2 mb-5">
-      <h1 class="text-3xl font-bold">Catálogo de Flota y Disponibilidad</h1>
-      <br>
-      <p>Consulta los vehículos disponibles en nuestro catalogo</p>
+    <div class="page-header mt-2 mb-5 flex felx-column justify-between">
+      <div>
+        <h1 class="text-3xl font-bold">Catálogo de Flota y Disponibilidad</h1>
+        <br>
+        <p>Consulta los vehículos disponibles en nuestro catalogo</p>
+      </div>
+      <div class="align-center flex items-center gap-2">
+        {% if sesion_activa %}
+          <span class="text-sm text-gray-600">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
+        {% endif %}
+        <a href="{{ url_for('auth.vista_login', next=siguiente_url) }}" class=
+              "
+              text-white bg-green-500 rounded-2xl border-white pl-5 pr-5 cursor-pointer
+              transition duration-300 ease-in-out hover:bg-green-600 pb-2 pt-2 inline-block no-underline
+              "
+          >{% if sesion_activa %}Cambiar cuenta{% else %}Iniciar sesion{% endif %}</a>
+      </div>
     </div>
-
     <form class="mt-5 mb-5 bg-white border border-gray-200 rounded-2xl p-5 flex flex-row justify-around">
       <div class=
         "
@@ -81,23 +96,9 @@
             transition duration-300 ease-in-out hover:bg-blue-500 pb-2 pt-2
             ">Siguiente Pagina</button>
       </div>
-      <!-- <div class="filter flex flex-col text-center">
-        <label for="filtro">Ordenar por</label>
-        <select id="filtro" class=
-        "
-        field border border-gray-200 rounded-lg p-2 text-center
-        transition duration-300 ease-in-out hover:bg-gray-50
-        cursor-pointer
-        ">
-          <option>Precio: mayor a menor</option>
-          <option>Precio: menor a mayor</option>
-        </select>
-      </div> -->
     </div>
 
     <section id="card_container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mt-10"></section>
-
-    </section>
     <script type="module" src="{{ url_for('fleet.static', filename='js/catalogo.js') }}"></script>
   </main>
 

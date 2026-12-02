@@ -149,16 +149,27 @@
     <p id="mensaje" role="alert"></p>
 
     <div class="enlaces">
-      <span>¿No tenés cuenta? <a href="/acceso/registro">Registrarte como cliente</a></span>
-      <a href="/">Volver al inicio</a>
+      <span>¿No tenés cuenta? <a id="enlaceRegistro" href="/acceso/registro">Registrarte como cliente</a></span>
+      <a id="enlaceInicio" href="/fleet/catalogo">Volver al inicio</a>
     </div>
   </main>
 
   <script>
     const form = document.getElementById("loginForm");
     const mensaje = document.getElementById("mensaje");
+    const enlaceRegistro = document.getElementById("enlaceRegistro");
+    const enlaceInicio = document.getElementById("enlaceInicio");
     const params = new URLSearchParams(window.location.search);
     const nextParam = params.get("next");
+
+    function esRutaInternaSegura(ruta) {
+      return typeof ruta === "string" && ruta.startsWith("/") && !ruta.startsWith("//");
+    }
+
+    if (esRutaInternaSegura(nextParam)) {
+      enlaceRegistro.href = `/acceso/registro?next=${encodeURIComponent(nextParam)}`;
+      enlaceInicio.href = nextParam;
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -189,7 +200,7 @@
           return;
         }
 
-        window.location.href = data.destino || "/";
+        window.location.href = data.destino || "/fleet/catalogo";
       } catch (err) {
         mensaje.textContent = "Error de conexión con el servidor";
       }
