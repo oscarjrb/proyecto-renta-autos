@@ -1,3 +1,4 @@
+import pymysql
 from werkzeug.security import check_password_hash, generate_password_hash
 from app.core.database import get_connection
 from app.core.permisos import obtener_config_rol
@@ -7,38 +8,73 @@ DEFAULT_TIPO_CLIENTE_ID = 5
 DEFAULT_ESTADO_CLIENTE_ID = 1
 
 
+def _abrir_cursor(conn):
+    try:
+        return conn.cursor(pymysql.cursors.DictCursor)
+    except TypeError:
+        return conn.cursor()
+
+
+def _extraer_nombre_columna(fila) -> str | None:
+    if isinstance(fila, dict):
+        return fila.get("Field") or fila.get("field")
+    if isinstance(fila, (tuple, list)) and len(fila) > 0:
+        return fila[0]
+    return None
+
+
 def _obtener_columnas_tabla(cursor, tabla: str) -> set[str]:
     cursor.execute(f"SHOW COLUMNS FROM {tabla}")
-    return {row[0] for row in cursor.fetchall()}
+    cols = set()
+    for row in cursor.fetchall():
+        nombre = _extraer_nombre_columna(row)
+        if nombre:
+            cols.add(nombre)
+    return cols
 
 
 def _normalizar_rol(rol_raw) -> str:
     val = str(rol_raw or "cliente").strip().lower()
     if val in ("1", "admin", "administrador"):
         return "admin"
-    if val in ("gerente", "manager"):
+    if val in ("2", "gerente", "manager"):
         return "gerente"
-    if val in ("2", "asesor", "mostrador", "agente"):
+    if val in ("3", "asesor", "mostrador", "agente"):
         return "asesor"
-    if val in ("3", "inspector", "patio"):
+    if val in ("4", "3_insp", "inspector", "patio"):
         return "inspector"
     return "cliente"
 
 
 def autenticar_usuario(identificador: str, password: str) -> dict:
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = _abrir_cursor(conn)
     try:
         cols_usuarios = _obtener_columnas_tabla(cursor, "Usuarios")
 
         campo_login = None
-        for candidato in ("correo", "email", "usuario", "username", "nombre_usuario"):
+        for candidato in (
+            "correo_Acceso",
+            "correo_acceso",
+            "correo",
+            "email",
+            "usuario",
+            "username",
+            "nombre_usuario",
+        ):
             if candidato in cols_usuarios:
                 campo_login = candidato
                 break
 
         campo_pass = None
-        for candidato in ("password_hash", "contrasena_hash", "contrasena", "password", "clave"):
+        for candidato in (
+            "contrasena_Hash",
+            "contrasena_hash",
+            "password_hash",
+            "contrasena",
+            "password",
+            "clave",
+        ):
             if candidato in cols_usuarios:
                 campo_pass = candidato
                 break
@@ -50,9 +86,11 @@ def autenticar_usuario(identificador: str, password: str) -> dict:
                 break
 
         if not campo_login or not campo_pass:
-            raise ValueError("No se encontraron columnas de usuario o contraseña en la tabla Usuarios")
+            raise ValueError(
+                "No se encontraron columnas de usuario o contraseña en la tabla Usuarios"
+            )
 
-        sql = f"SELECT * FROM Usuarios WHERE {campo_login} = %s LIMIT 1"
+        sql = f"SELECT * FROM Usuarios WHERE LOWER({campo_login}) = LOWER(%s) LIMIT 1"
         cursor.execute(sql, (identificador.strip(),))
         usuario = cursor.fetchone()
 
@@ -73,7 +111,9 @@ def autenticar_usuario(identificador: str, password: str) -> dict:
             raise ValueError("Credenciales inválidas")
 
         id_usuario = usuario.get("id_Usuario") or usuario.get("id_usuario")
-        rol_etiqueta = _normalizar_rol(usuario.get(campo_rol) if campo_rol else "cliente")
+        rol_etiqueta = _normalizar_rol(
+            usuario.get(campo_rol) if campo_rol else "cliente"
+        )
         config_rol = obtener_config_rol(rol_etiqueta)
 
         cursor.execute(
@@ -82,9 +122,17 @@ def autenticar_usuario(identificador: str, password: str) -> dict:
         )
         cliente = cursor.fetchone()
 
+        correo_usuario = (
+            usuario.get("correo_Acceso")
+            or usuario.get("correo_acceso")
+            or usuario.get("correo")
+            or usuario.get("email")
+            or identificador.strip()
+        )
+
         return {
             "id_Usuario": id_usuario,
-            "correo": usuario.get("correo") or usuario.get("email") or identificador.strip(),
+            "correo": correo_usuario,
             "rol": rol_etiqueta,
             "destino": config_rol["destino_login"],
             "menu": config_rol["menu"],
@@ -97,9 +145,9 @@ def autenticar_usuario(identificador: str, password: str) -> dict:
 
 def registrar_cliente_y_usuario(datos) -> dict:
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
+    cursor = _abrir_cursor(conn)
     try:
-        conn.start_transaction()
+        conn.begin()
 
         correo_limpio = str(datos.correo).strip()
 
@@ -115,30 +163,47 @@ def registrar_cliente_y_usuario(datos) -> dict:
         id_usuario_creado = None
 
         if cols_usuarios:
-            for campo_u in ("correo", "email", "usuario", "username", "nombre_usuario"):
+            for campo_u in (
+                "correo_Acceso",
+                "correo_acceso",
+                "correo",
+                "email",
+                "usuario",
+                "username",
+                "nombre_usuario",
+            ):
                 if campo_u in cols_usuarios:
                     cursor.execute(
-                        f"SELECT 1 FROM Usuarios WHERE {campo_u} = %s LIMIT 1",
+                        f"SELECT 1 FROM Usuarios WHERE LOWER({campo_u}) = LOWER(%s) LIMIT 1",
                         (correo_limpio,),
                     )
                     if cursor.fetchone():
-                        raise ValueError("Ya existe un usuario registrado con ese correo o identificador")
+                        raise ValueError(
+                            "Ya existe un usuario registrado con ese correo o identificador"
+                        )
 
             campos_insert = []
             valores_insert = []
             password_hasheada = generate_password_hash(datos.password)
 
             for col_u, val_u in [
+                ("correo_Acceso", correo_limpio),
+                ("correo_acceso", correo_limpio),
                 ("correo", correo_limpio),
                 ("email", correo_limpio),
                 ("usuario", correo_limpio),
                 ("username", correo_limpio),
-                ("password_hash", password_hasheada),
+                ("contrasena_Hash", password_hasheada),
                 ("contrasena_hash", password_hasheada),
+                ("password_hash", password_hasheada),
                 ("contrasena", password_hasheada),
                 ("password", password_hasheada),
+                ("id_Rol", 5),
+                ("id_rol", 5),
                 ("rol", "cliente"),
                 ("tipo_rol", "cliente"),
+                ("id_Estado_Usuario", 1),
+                ("id_estado_usuario", 1),
             ]:
                 if col_u in cols_usuarios and col_u not in campos_insert:
                     campos_insert.append(col_u)
