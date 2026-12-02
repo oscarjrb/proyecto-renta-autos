@@ -5,7 +5,7 @@ from app.core.config import settings
 from app.core.database import fetch_one
 from app.core.docs import spec
 
-from app.features.modulo1.router import auth_bp
+from app.features.modulo1.router import acceso_bp
 from app.features.modulo2.router import fleet_bp
 from app.features.modulo3.router import cust_bp
 from app.features.modulo4.router import rent_bp
@@ -18,6 +18,7 @@ def create_app():
     """Endpoint base del sistema"""
     app = Flask(__name__)
     app.config["DEBUG"] = settings.DEBUG
+    app.config["SECRET_KEY"] = getattr(settings, "SECRET_KEY", "clave-temporal-desarrollo-renta-autos")
 
     @app.get("/")
     @spec.validate(tags=["Sistema"])
@@ -35,7 +36,7 @@ def create_app():
         row = fetch_one("SELECT 1 AS ok")
         return {"db": row}
 
-    app.register_blueprint(auth_bp)
+    app.register_blueprint(acceso_bp)
     app.register_blueprint(fleet_bp)
     app.register_blueprint(cust_bp)
     app.register_blueprint(rent_bp)
