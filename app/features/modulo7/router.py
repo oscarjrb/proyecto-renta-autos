@@ -8,8 +8,8 @@ rpt_bp = Blueprint(
     __name__,
     url_prefix="/reportes",
     template_folder="templates",
+    static_folder="static",
 )
-
 
 @rpt_bp.get("/")
 @rpt_bp.get("/dashboard")

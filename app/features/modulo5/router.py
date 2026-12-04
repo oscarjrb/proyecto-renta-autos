@@ -8,6 +8,7 @@ insp_bp = Blueprint(
     __name__,
     url_prefix="/inspecciones",
     template_folder="templates",
+    static_folder="static",
 )
 
 

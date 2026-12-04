@@ -71,6 +71,11 @@ async function buscarVehiculos() {
     );
 
     data.vehiculos.forEach(item => {
+        const idVehiculo = item.id_vehiculo ?? item.id;
+        const urlCotizar = idVehiculo
+            ? `../cotizaciones/nueva?id_vehiculo=${encodeURIComponent(idVehiculo)}`
+            : "../cotizaciones/nueva";
+
         const cardVehicle = createCard(
             item.disponibilidad,
             item.marca,
@@ -82,7 +87,7 @@ async function buscarVehiculos() {
             item.pasajeros,
             item.combustible,
             item.tarifa_diaria,
-            "#"
+            urlCotizar
         );
 
         cardContainer.appendChild(cardVehicle);
