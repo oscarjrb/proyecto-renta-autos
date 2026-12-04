@@ -4,7 +4,7 @@ from app.core.database import get_connection
 from app.core.permisos import obtener_config_rol
 
 
-DEFAULT_TIPO_CLIENTE_ID = 5
+DEFAULT_TIPO_CLIENTE_ID = 1
 DEFAULT_ESTADO_CLIENTE_ID = 1
 
 

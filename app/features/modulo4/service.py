@@ -165,15 +165,15 @@ def obtener_vehiculos_disponibles(cursor, inicio, fin, id_vehiculo=None, categor
         JOIN Sucursales s ON s.id_Sucursal = v.id_Sucursal_Actual
         JOIN Estados_Vehiculo ev ON ev.id_Estado = v.id_Estado
         WHERE ev.nombre_Estado IN ('Disponible', 'En Renta')
-          AND NOT EXISTS (
-              SELECT 1
+            AND NOT EXISTS (
+                SELECT 1
                 FROM Contratos c
                 JOIN Estados_Contrato ec ON ec.id_Estado_Contrato = c.id_Estado_Contrato
-               WHERE c.id_Vehiculo = v.id_Vehiculo
-                 AND ec.nombre_Estado_Contrato IN ('Reservado', 'Activo')
-                 AND c.fecha_Inicio < %s
-                 AND c.fecha_Fin_Estimada > %s
-          )
+                WHERE c.id_Vehiculo = v.id_Vehiculo
+                    AND ec.nombre_Estado_Contrato IN ('Borrador', 'Activo')
+                    AND c.fecha_Inicio < %s
+                    AND c.fecha_Fin_Estimada > %s
+            )
     """
     parametros = [fin, inicio]
     if id_vehiculo is not None:

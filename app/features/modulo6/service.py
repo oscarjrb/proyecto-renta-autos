@@ -1,10 +1,9 @@
-"""Modulo 6 - Calculos fiscales SAR (15% ISV), correlativo CAI, pagos y cierre de contrato."""
+"""Modulo 6 - Cobro de deposito (Borrador -> Activo), calculos SAR y cierre (Activo -> Finalizado)."""
 
 from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
-import pymysql
 from app.core.database import get_connection
-from .schemas import ErrorFacturacion, SolicitudEmisionFactura
+from .schemas import ErrorFacturacion, SolicitudCobroDeposito, SolicitudEmisionFactura
 
 TASA_ISV = Decimal("0.15")
 CENTAVO = Decimal("0.01")
@@ -12,17 +11,21 @@ CAI_POR_DEFECTO = "8F4A2C-91E0B3-44D719-7C2E8A-10B5F4-92"
 RANGO_POR_DEFECTO = "000-001-01-00000001 al 000-001-01-00005000"
 FECHA_LIMITE_POR_DEFECTO = "2027-12-31"
 
+
 def redondear_dinero(valor) -> Decimal:
     return Decimal(str(valor)).quantize(CENTAVO, rounding=ROUND_HALF_UP)
+
 
 def formatear_correlativo_sar(secuencia: int, establecim="000", pto_emision="001", tipo_doc="01") -> str:
     numero = max(1, int(secuencia))
     return f"{establecim}-{pto_emision}-{tipo_doc}-{numero:08d}"
 
+
 def _numero_a_letras_hnl(monto: Decimal) -> str:
     entero = int(monto.to_integral_value(rounding=ROUND_HALF_UP))
     centavos = int(((monto - Decimal(entero)) * 100).to_integral_value(rounding=ROUND_HALF_UP))
     return f"{entero} CON {centavos:02d}/100 LEMPIRAS"
+
 
 def obtener_catalogos_tarjeta():
     conexion = get_connection()
@@ -37,6 +40,7 @@ def obtener_catalogos_tarjeta():
             return {"bancos": bancos, "marcas": marcas, "tipos": tipos}
     finally:
         conexion.close()
+
 
 def obtener_datos_contrato_facturacion(cursor, id_contrato: int):
     cursor.execute(
@@ -69,6 +73,7 @@ def obtener_datos_contrato_facturacion(cursor, id_contrato: int):
     )
     return cursor.fetchone()
 
+
 def _obtener_factura_existente(cursor, id_contrato: int):
     cursor.execute(
         """
@@ -81,6 +86,22 @@ def _obtener_factura_existente(cursor, id_contrato: int):
         (id_contrato,),
     )
     return cursor.fetchone()
+
+
+def _deposito_ya_cobrado(cursor, id_contrato: int) -> bool:
+    cursor.execute(
+        """
+        SELECT COUNT(*) AS total
+          FROM Pagos p
+          JOIN Facturas f ON f.id_Factura = p.id_Factura
+         WHERE f.id_Contrato = %s
+           AND f.numero_Factura LIKE 'DEP-%%'
+        """,
+        (id_contrato,),
+    )
+    fila = cursor.fetchone()
+    return bool(fila and int(fila["total"]) > 0)
+
 
 def _siguiente_correlativo(cursor) -> str:
     cursor.execute(
@@ -102,6 +123,7 @@ def _siguiente_correlativo(cursor) -> str:
     fila_id = cursor.fetchone()
     sig = int(fila_id["sig"]) if fila_id and fila_id.get("sig") else 1
     return formatear_correlativo_sar(sig)
+
 
 def calcular_desglose_factura(
     alquiler_base,
@@ -156,6 +178,7 @@ def calcular_desglose_factura(
         "devolucion_deposito": devolucion,
     }
 
+
 def listar_contratos_facturacion():
     conexion = get_connection()
     try:
@@ -183,71 +206,6 @@ def listar_contratos_facturacion():
     finally:
         conexion.close()
 
-def obtener_vista_facturacion(id_contrato: int):
-    conexion = get_connection()
-    try:
-        with conexion.cursor() as cursor:
-            contrato = obtener_datos_contrato_facturacion(cursor, id_contrato)
-            if contrato is None:
-                return None
-
-            factura_bd = _obtener_factura_existente(cursor, id_contrato)
-            correlativo_sugerido = (
-                factura_bd.get("numero_Factura")
-                if factura_bd and factura_bd.get("numero_Factura")
-                else _siguiente_correlativo(cursor)
-            )
-            cai_valor = (
-                factura_bd.get("cai")
-                if factura_bd and factura_bd.get("cai")
-                else CAI_POR_DEFECTO
-            )
-
-            seguros_inicial = Decimal("0.00")
-            multas_inicial = Decimal("0.00")
-            if factura_bd:
-                cursor.execute(
-                    "SELECT item, subtotal FROM Detalles_Factura WHERE id_Factura = %s",
-                    (factura_bd["id_Factura"],),
-                )
-                for det in cursor.fetchall():
-                    if det["item"] == "Seguros":
-                        seguros_inicial = redondear_dinero(det["subtotal"])
-                    elif det["item"].startswith("Multas"):
-                        multas_inicial = redondear_dinero(det["subtotal"])
-
-            desglose = calcular_desglose_factura(
-                alquiler_base=contrato["monto_Subtotal"],
-                seguros=seguros_inicial,
-                multas=multas_inicial,
-                deposito_garantia=contrato["deposito_garantia"],
-                es_exonerado=bool(contrato["es_Exonerado"]),
-                accion_deposito="devolver",
-                monto_deducido_deposito=Decimal("0.00"),
-            )
-
-            esta_cancelado = contrato["estado_contrato"] == "Cancelado"
-            ya_pagado = (
-                factura_bd is not None
-                or contrato["estado_contrato"] == "Finalizado"
-            )
-
-            return {
-                "contrato": contrato,
-                "factura": factura_bd,
-                "esta_cancelado": esta_cancelado,
-                "ya_pagado": ya_pagado,
-                "cai": cai_valor,
-                "rango_autorizado": factura_bd.get("rango_Autorizado") if factura_bd else RANGO_POR_DEFECTO,
-                "fecha_limite_emision": str(factura_bd.get("fecha_Limite_Emision")) if factura_bd else FECHA_LIMITE_POR_DEFECTO,
-                "correlativo_sar": correlativo_sugerido,
-                "motivo_multas": "",
-                "observacion_deposito": "",
-                "desglose": desglose,
-                "fecha_emision": datetime.now(),
-            }
-    finally:
-        conexion.close()
 
 def _registrar_tarjeta_y_pago(cursor, id_cliente: int, id_factura: int, monto_pagado: Decimal, pago_cli):
     marca_tiempo = datetime.now().strftime("%Y%m%d%H%M%S")
@@ -304,6 +262,167 @@ def _registrar_tarjeta_y_pago(cursor, id_cliente: int, id_factura: int, monto_pa
             (id_factura, id_tarjeta, mp["id_Metodo_Pago"], monto_pagado, ref_tx),
         )
 
+
+def cobrar_deposito_garantia(solicitud: SolicitudCobroDeposito, id_usuario: int):
+    """Cobra únicamente el depósito de garantía cuando el contrato está en Borrador y lo pasa a Activo."""
+    conexion = get_connection()
+    try:
+        conexion.begin()
+        with conexion.cursor() as cursor:
+            contrato = obtener_datos_contrato_facturacion(cursor, solicitud.id_contrato)
+            if contrato is None:
+                raise ErrorFacturacion("El contrato indicado no existe.")
+
+            if contrato["estado_contrato"] != "Borrador":
+                raise ErrorFacturacion(
+                    f"Solo se puede cobrar el depósito de garantía en contratos en estado Borrador (actual: {contrato['estado_contrato']})."
+                )
+
+            deposito = redondear_dinero(contrato["deposito_garantia"])
+            cursor.execute(
+                "SELECT id_Empleado FROM Empleados WHERE id_Usuario = %s LIMIT 1",
+                (id_usuario,),
+            )
+            emp = cursor.fetchone()
+            id_empleado = emp["id_Empleado"] if emp else contrato["id_Empleado"]
+
+            marca_tiempo = datetime.now().strftime("%Y%m%d%H%M%S")
+            ref_dep = f"DEP-{solicitud.id_contrato}-{marca_tiempo}"
+
+            cursor.execute(
+                """
+                INSERT INTO Facturas (
+                    id_Empleado, id_Contrato, cai, numero_Factura,
+                    rango_Autorizado, fecha_Limite_Emision,
+                    subtotal_Gravado, subtotal_Exento, subtotal_Exonerado,
+                    porcentaje_Descuento_Aplicado, monto_Descuento,
+                    isv, total_Pagar, total_En_Letras, estado_Factura
+                ) VALUES (%s, %s, %s, %s, %s, %s, 0.00, %s, 0.00, 0.00, 0.00, 0.00, %s, %s, 1)
+                """,
+                (
+                    id_empleado,
+                    solicitud.id_contrato,
+                    CAI_POR_DEFECTO,
+                    ref_dep[:25],
+                    RANGO_POR_DEFECTO,
+                    FECHA_LIMITE_POR_DEFECTO,
+                    deposito,
+                    deposito,
+                    _numero_a_letras_hnl(deposito),
+                ),
+            )
+            id_factura_dep = cursor.lastrowid
+
+            cursor.execute(
+                """
+                INSERT INTO Detalles_Factura (id_Factura, item, cantidad, precio_Unitario, subtotal)
+                VALUES (%s, 'Depósito de garantía', 1, %s, %s)
+                """,
+                (id_factura_dep, deposito, deposito),
+            )
+
+            _registrar_tarjeta_y_pago(
+                cursor=cursor,
+                id_cliente=contrato["id_Cliente"],
+                id_factura=id_factura_dep,
+                monto_pagado=deposito,
+                pago_cli=solicitud.pago_cliente,
+            )
+
+            cursor.execute(
+                "SELECT id_Estado_Contrato FROM Estados_Contrato WHERE nombre_Estado_Contrato = %s",
+                ("Activo",),
+            )
+            est_activo = cursor.fetchone()
+            if est_activo is None:
+                raise ErrorFacturacion("No existe el estado de contrato 'Activo' en la BD.")
+
+            cursor.execute(
+                "UPDATE Contratos SET id_Estado_Contrato = %s WHERE id_Contrato = %s",
+                (est_activo["id_Estado_Contrato"], solicitud.id_contrato),
+            )
+            contrato["estado_contrato"] = "Activo"
+
+        conexion.commit()
+        return {"contrato": contrato, "deposito_cobrado": deposito}
+    except Exception:
+        conexion.rollback()
+        raise
+    finally:
+        conexion.close()
+
+
+def obtener_vista_facturacion(id_contrato: int):
+    conexion = get_connection()
+    try:
+        with conexion.cursor() as cursor:
+            contrato = obtener_datos_contrato_facturacion(cursor, id_contrato)
+            if contrato is None:
+                return None
+
+            estado = contrato["estado_contrato"]
+            es_borrador = estado == "Borrador"
+            esta_cancelado = estado == "Cancelado"
+            esta_vencido = estado == "Vencido"
+            ya_pagado = estado == "Finalizado"
+            deposito_cobrado = _deposito_ya_cobrado(cursor, id_contrato)
+
+            factura_bd = None if es_borrador else _obtener_factura_existente(cursor, id_contrato)
+            correlativo_sugerido = (
+                factura_bd.get("numero_Factura")
+                if factura_bd and factura_bd.get("numero_Factura")
+                else _siguiente_correlativo(cursor)
+            )
+            cai_valor = (
+                factura_bd.get("cai")
+                if factura_bd and factura_bd.get("cai")
+                else CAI_POR_DEFECTO
+            )
+
+            seguros_inicial = Decimal("0.00")
+            multas_inicial = Decimal("0.00")
+            if factura_bd:
+                cursor.execute(
+                    "SELECT item, subtotal FROM Detalles_Factura WHERE id_Factura = %s",
+                    (factura_bd["id_Factura"],),
+                )
+                for det in cursor.fetchall():
+                    if det["item"] == "Seguros":
+                        seguros_inicial = redondear_dinero(det["subtotal"])
+                    elif det["item"].startswith("Multas"):
+                        multas_inicial = redondear_dinero(det["subtotal"])
+
+            desglose = calcular_desglose_factura(
+                alquiler_base=contrato["monto_Subtotal"],
+                seguros=seguros_inicial,
+                multas=multas_inicial,
+                deposito_garantia=contrato["deposito_garantia"],
+                es_exonerado=bool(contrato["es_Exonerado"]),
+                accion_deposito="devolver",
+                monto_deducido_deposito=Decimal("0.00"),
+            )
+
+            return {
+                "contrato": contrato,
+                "factura": factura_bd,
+                "es_borrador": es_borrador,
+                "deposito_cobrado": deposito_cobrado,
+                "esta_cancelado": esta_cancelado,
+                "esta_vencido": esta_vencido,
+                "ya_pagado": ya_pagado,
+                "cai": cai_valor,
+                "rango_autorizado": factura_bd.get("rango_Autorizado") if factura_bd else RANGO_POR_DEFECTO,
+                "fecha_limite_emision": str(factura_bd.get("fecha_Limite_Emision")) if factura_bd else FECHA_LIMITE_POR_DEFECTO,
+                "correlativo_sar": correlativo_sugerido,
+                "motivo_multas": "",
+                "observacion_deposito": "",
+                "desglose": desglose,
+                "fecha_emision": datetime.now(),
+            }
+    finally:
+        conexion.close()
+
+
 def emitir_factura_legal(solicitud: SolicitudEmisionFactura, id_usuario: int):
     conexion = get_connection()
     try:
@@ -313,15 +432,20 @@ def emitir_factura_legal(solicitud: SolicitudEmisionFactura, id_usuario: int):
             if contrato is None:
                 raise ErrorFacturacion("El contrato indicado no existe.")
 
-            if contrato["estado_contrato"] == "Cancelado":
+            estado_actual = contrato["estado_contrato"]
+            if estado_actual in ("Cancelado", "Vencido"):
                 raise ErrorFacturacion(
-                    "No se puede facturar ni realizar cobros sobre un contrato en estado Cancelado."
+                    f"No se puede facturar ni realizar cobros sobre un contrato en estado {estado_actual}."
                 )
 
-            factura_previa = _obtener_factura_existente(cursor, solicitud.id_contrato)
-            if factura_previa is not None or contrato["estado_contrato"] == "Finalizado":
+            if estado_actual == "Borrador":
                 raise ErrorFacturacion(
-                    "Este contrato ya cuenta con factura emitida o ya fue marcado como Finalizado."
+                    "El contrato está en Borrador: primero debes cobrar el depósito de garantía para pasarlo a Activo."
+                )
+
+            if estado_actual == "Finalizado":
+                raise ErrorFacturacion(
+                    "Este contrato ya está Finalizado y facturado."
                 )
 
             desglose = calcular_desglose_factura(
@@ -410,7 +534,10 @@ def emitir_factura_legal(solicitud: SolicitudEmisionFactura, id_usuario: int):
         conexion.commit()
         return {
             "contrato": contrato,
+            "es_borrador": False,
+            "deposito_cobrado": True,
             "esta_cancelado": False,
+            "esta_vencido": False,
             "ya_pagado": bool(solicitud.marcar_pagado),
             "cai": solicitud.cai,
             "rango_autorizado": solicitud.rango_autorizado,

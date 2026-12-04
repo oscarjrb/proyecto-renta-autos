@@ -65,7 +65,8 @@ INSERT INTO Roles (nombre_Rol) VALUES
 ('Administrador'),
 ('Gerente'),
 ('Asesor'),
-('Inspector');
+('Inspector'),
+('Cliente');
 
 INSERT INTO Estados_Usuario (nombre_Estado) VALUES
 ('Activo'),
@@ -110,8 +111,9 @@ INSERT INTO Tipos_Tarjeta (nombre_Tipo_Tarjeta, descripcion) VALUES
 
 -- 5. Contratos, pagos, inspecciones y adquisiciones
 INSERT INTO Estados_Contrato (nombre_Estado_Contrato, descripcion) VALUES
-('Activo', 'Contrato vigente'),
-('Finalizado', 'Vehículo devuelto y cerrado'),
+('Borrador', 'Cotización / contrato pendiente de cobro de depósito de garantía'),
+('Activo', 'Contrato vigente con depósito cobrado'),
+('Finalizado', 'Vehículo devuelto y facturado'),
 ('Vencido', 'Pasó la fecha estimada de devolución'),
 ('Cancelado', 'Contrato anulado');
 

@@ -163,6 +163,7 @@ INSERT INTO Versiones (id_Modelo, id_Categoria_Presupuesto, id_Categoria_Vehicul
 (4, 1, 1, 'LX', 2023, 1, 1, 4, 5, 1050.00),
 (5, 4, 2, 'XLT 4x4', 2025, 2, 2, 4, 5, 2100.00);
 
+/*
 INSERT INTO Vehiculos (id_Version, id_Sucursal_Actual, id_Estado, vin, placa, numero_Motor, color, kilometraje_Actual, nivel_Combustible_Actual, tarifa_Personalizada) VALUES
 (1, 1, 1, '3TMCZ5AN1RM100001', 'HAA1021', 'MOT-YAR-2024-01', 'Blanco Perla', 14250.00, 100.00, NULL),
 (2, 1, 1, '8AJHA3CD5R1200002', 'HAB4490', 'MOT-HIL-2025-02', 'Gris Metálico', 8400.00, 100.00, 2350.00),
@@ -170,7 +171,7 @@ INSERT INTO Vehiculos (id_Version, id_Sucursal_Actual, id_Estado, vin, placa, nu
 (4, 2, 1, '3KPA24AD5PE400004', 'HBA3098', 'MOT-RIO-2023-04', 'Plata', 26500.00, 100.00, NULL),
 (5, 4, 3, '1FTER4FH8RL500005', 'HCA8821', 'MOT-RAN-2025-05', 'Azul Oscuro', 11200.00, 50.00, NULL);
 
--- 4. Usuarios y empleados
+-- 4. Usuarios y 
 INSERT INTO Usuarios (id_Rol, correo_Acceso, contrasena_Hash, id_Estado_Usuario) VALUES
 (1, 'superadmin@aethelit.hn', '$2b$12$9x8c7v6b5n4m3l2k1j0h9g8f7d6s5a4p3o2i1u0y9t8r7e6w5q4z', 1),
 (2, 'admin.morazan@aethelit.hn', '$2b$12$1a2s3d4f5g6h7j8k9l0z1x2c3v4b5n6m7q8w9e0r1t2y3u4i5o6p', 1),
@@ -198,7 +199,7 @@ INSERT INTO Detalles_Adquisicion (id_Adquisicion, id_Vehiculo, costo_Unitario) V
 (3, 3, 560000.00),
 (4, 4, 390000.00),
 (5, 5, 740000.00);
-
+*/
 -- 6. Clientes, licencias, categorías de licencia y tarjetas
 INSERT INTO Clientes (id_Usuario, id_Tipo_Cliente, id_Estado_Cliente, rtn, primer_Nombre, segundo_Nombre, primer_Apellido, segundo_Apellido, genero, telefono, correo, es_Exonerado, codigo_Constancia_Exonerado, codigo_Registro_SAG) VALUES
 (5, 1, 1, '08011992055110', 'Carlos', 'Eduardo', 'Mendoza', 'Aguilar', 'M', '+504 9955-1010', 'carlos.mendoza@correo.hn', 0, NULL, NULL),
@@ -206,7 +207,7 @@ INSERT INTO Clientes (id_Usuario, id_Tipo_Cliente, id_Estado_Cliente, rtn, prime
 (NULL, 3, 1, '08011989033221', 'Jorge', 'Antonio', 'Bueso', 'Turcios', 'M', '+504 9711-3030', 'jorge.bueso@correo.hn', 0, NULL, NULL),
 (NULL, 4, 1, '08019009119988', 'Andrea', 'Beatriz', 'Fúnez', 'Osorto', 'F', '+504 9622-4040', 'andrea.funez@institucion.hn', 1, 'CONST-EXON-2026-019', 'SAG-HN-4421'),
 (NULL, 1, 1, '03011995066778', 'Kevin', 'Alejandro', 'Núñez', 'Galeas', 'M', '+504 9588-5050', 'kevin.nunez@correo.hn', 0, NULL, NULL);
-
+/*
 INSERT INTO Licencias (id_Cliente, numero_Licencia, fecha_Vencimiento) VALUES
 (1, '0801-1992-05511', '2028-06-30'),
 (2, '0801-1991-07766', '2027-11-15'),
@@ -265,3 +266,4 @@ INSERT INTO Inspecciones (id_Contrato, id_Empleado, id_Tipo_Inspeccion, kilometr
 (3, 4, 2, 26500.00, 75.00, 'Devuelto con tres cuartos de tanque y sin daños', '2026-10-15 08:15:00');
 
 select * from Roles;
+*/

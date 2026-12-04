@@ -1,13 +1,87 @@
 (function () {
+  // 1. Lógica de modales en cot_listado.html y cot_mis_contratos.html
+  function inicializarModalesListado() {
+    const botonesDetalle = document.querySelectorAll(".btn-modal-detalle");
+    if (botonesDetalle.length > 0) {
+      botonesDetalle.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.getElementById("detId").textContent = btn.dataset.id;
+          document.getElementById("detEstado").textContent = btn.dataset.estado;
+          document.getElementById("detCliente").textContent = btn.dataset.cliente;
+          document.getElementById("detRtn").textContent = btn.dataset.rtn;
+          document.getElementById("detVehiculo").textContent = btn.dataset.vehiculo;
+          document.getElementById("detPlaca").textContent = btn.dataset.placa;
+          document.getElementById("detInicio").textContent = btn.dataset.inicio;
+          document.getElementById("detFin").textContent = btn.dataset.fin;
+          document.getElementById("detSubtotal").textContent = btn.dataset.subtotal;
+          document.getElementById("detDeposito").textContent = btn.dataset.deposito;
+
+          const btnFactura = document.getElementById("detLinkFactura");
+          if (!btnFactura) return;
+          if (btn.dataset.estado === "Cancelado") {
+            btnFactura.classList.add("d-none");
+          } else {
+            btnFactura.classList.remove("d-none");
+            btnFactura.href = btn.dataset.urlFactura;
+          }
+        });
+      });
+    }
+
+    const editBody = document.getElementById("editModalBody");
+    const botonesEditar = document.querySelectorAll(".btn-modal-editar");
+    if (editBody && botonesEditar.length > 0) {
+      botonesEditar.forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          const urlEditar = btn.dataset.urlEditar;
+          document.getElementById("editModalId").textContent = btn.dataset.id;
+          document.getElementById("editModalResumen").textContent = btn.dataset.resumen;
+          editBody.innerHTML = '<div class="text-center py-4 text-muted">Cargando formulario...</div>';
+
+          try {
+            const resp = await fetch(urlEditar, {
+              headers: { "X-Requested-With": "XMLHttpRequest" }
+            });
+            if (!resp.ok) {
+              editBody.innerHTML = '<div class="alert alert-danger mb-0">No se pudo cargar el formulario de edición.</div>';
+              return;
+            }
+            const html = await resp.text();
+            editBody.innerHTML = html;
+          } catch (err) {
+            editBody.innerHTML = '<div class="alert alert-danger mb-0">Error de conexión al cargar el formulario.</div>';
+          }
+        });
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", inicializarModalesListado);
+  } else {
+    inicializarModalesListado();
+  }
+
+  // 2. Lógica del formulario de cotización (cot_nueva.html / cot_cliente_nueva.html)
   const form = document.getElementById("formCotizacion");
   if (!form) return;
 
   const urlCliente = form.dataset.urlCliente;
   const urlVehiculos = form.dataset.urlVehiculos;
   const urlLogin = form.dataset.urlLogin;
+  let vehiculoPreseleccionadoId = (form.dataset.vehiculoPreseleccionado || "").trim();
 
   const inputRtn = document.getElementById("rtn");
   const rtnBloqueado = inputRtn && inputRtn.dataset.bloqueado === "true";
+
+  const btnLimpiarPreseleccion = document.getElementById("btnLimpiarPreseleccion");
+  if (btnLimpiarPreseleccion) {
+    btnLimpiarPreseleccion.addEventListener("click", function () {
+      vehiculoPreseleccionadoId = "";
+      const aviso = document.getElementById("avisoPreseleccion");
+      if (aviso) aviso.remove();
+    });
+  }
 
   let clienteActual = null;
   let clienteValido = false;
@@ -114,6 +188,24 @@
     }
   }
 
+  function seleccionarVehiculoPorId(idBuscado) {
+    const lista = document.getElementById("listaVehiculos");
+    const radio = lista.querySelector('input[name="vehiculo_radio"][value="' + CSS.escape(String(idBuscado)) + '"]');
+    if (!radio) return false;
+
+    radio.checked = true;
+    lista.querySelectorAll(".opcion-vehiculo").forEach(function (tarjeta) {
+      tarjeta.classList.remove("seleccionada");
+    });
+    const tarjetaElegida = radio.closest(".opcion-vehiculo");
+    if (tarjetaElegida) tarjetaElegida.classList.add("seleccionada");
+
+    document.getElementById("idVehiculo").value = radio.value;
+    vehiculoSeleccionado = true;
+    actualizarBotonCalcular();
+    return true;
+  }
+
   function prepararEventosTarjetasVehiculos() {
     const lista = document.getElementById("listaVehiculos");
     const radios = lista.querySelectorAll('input[name="vehiculo_radio"]');
@@ -131,6 +223,21 @@
         actualizarBotonCalcular();
       });
     });
+
+    if (vehiculoPreseleccionadoId) {
+      const encontrado = seleccionarVehiculoPorId(vehiculoPreseleccionadoId);
+      if (!encontrado) {
+        lista.insertAdjacentHTML(
+          "afterbegin",
+          '<div class="col-12">' +
+            crearAlerta(
+              "warning",
+              "El vehículo #" + vehiculoPreseleccionadoId + " del catálogo no está disponible para esas fechas o categoría; selecciona otro de la lista."
+            ) +
+          "</div>"
+        );
+      }
+    }
   }
 
   async function buscarVehiculos() {

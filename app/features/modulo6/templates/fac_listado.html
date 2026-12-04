@@ -35,14 +35,14 @@
                 <span class="badge bg-info text-dark">Finalizado</span>
               {% elif c.estado_contrato == 'Activo' %}
                 <span class="badge bg-success">Activo</span>
-              {% elif c.estado_contrato == 'Cancelado' %}
-                <span class="badge bg-secondary">Cancelado</span>
+              {% elif c.estado_contrato in ['Cancelado', 'Vencido'] %}
+                <span class="badge bg-secondary">{{ c.estado_contrato }}</span>
               {% else %}
                 <span class="badge bg-warning text-dark">{{ c.estado_contrato }}</span>
               {% endif %}
             </td>
             <td class="text-end">
-              {% if c.estado_contrato == 'Cancelado' %}
+              {% if c.estado_contrato in ['Cancelado', 'Vencido'] %}
                 <span class="text-muted small">No facturable</span>
               {% else %}
                 <a class="btn btn-sm btn-outline-primary" href="{{ url_for('billing.factura_contrato', id_contrato=c.id_Contrato) }}">

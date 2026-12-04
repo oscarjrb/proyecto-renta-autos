@@ -7,7 +7,7 @@ from app.core.docs import spec
 
 from app.features.modulo4 import service as cot_service
 from . import service
-from .schemas import ErrorFacturacion, leer_solicitud_factura
+from .schemas import ErrorFacturacion, leer_solicitud_deposito, leer_solicitud_factura
 
 log = logging.getLogger(__name__)
 
@@ -16,14 +16,13 @@ bill_bp = Blueprint(
     __name__,
     url_prefix="/facturacion",
     template_folder="templates",
+    static_folder="static",
 )
 
 URL_LOGIN = "/acceso/login"
 
-
 def _obtener_id_usuario_sesion():
     return session.get("usuario_id") or session.get("id_usuario")
-
 
 def _obtener_rol_sesion():
     rol_sesion = session.get("rol")
@@ -48,7 +47,6 @@ def _revisar_sesion():
         session["_nombre_para_usuario"] = uid
     return None
 
-
 @bill_bp.get("/")
 @spec.validate(tags=["Facturacion"])
 def index():
@@ -62,7 +60,6 @@ def index():
 
     contratos = service.listar_contratos_facturacion()
     return render_template("fac_listado.html", contratos=contratos)
-
 
 @bill_bp.get("/contrato/<int:id_contrato>")
 def factura_contrato(id_contrato):
@@ -84,6 +81,39 @@ def factura_contrato(id_contrato):
     datos["catalogos"] = service.obtener_catalogos_tarjeta()
     return render_template("fac_contrato.html", **datos)
 
+@bill_bp.post("/contrato/<int:id_contrato>/deposito")
+def cobrar_deposito(id_contrato):
+    resp_login = _revisar_sesion()
+    if resp_login is not None:
+        return resp_login
+
+    try:
+        datos_previos = service.obtener_vista_facturacion(id_contrato)
+        if datos_previos is None:
+            abort(404)
+
+        uid = _obtener_id_usuario_sesion()
+        cliente_sesion = cot_service.obtener_cliente_por_usuario(uid)
+        es_cliente = cliente_sesion is not None
+
+        if es_cliente and datos_previos["contrato"]["id_Cliente"] != cliente_sesion["id_Cliente"]:
+            flash("No puedes pagar el depósito de otro cliente.", "danger")
+            return redirect(url_for("modulo4.mis_contratos"))
+
+        solicitud_dep = leer_solicitud_deposito(id_contrato, request.form, es_cliente=es_cliente)
+        res_dep = service.cobrar_deposito_garantia(solicitud_dep, uid)
+        flash(
+            f"Depósito de garantía (L. {res_dep['deposito_cobrado']:.2f}) cobrado. El contrato #{id_contrato} ahora está Activo.",
+            "success",
+        )
+        return redirect(url_for("billing.factura_contrato", id_contrato=id_contrato))
+    except ErrorFacturacion as err:
+        flash(str(err), "danger")
+        return redirect(url_for("billing.factura_contrato", id_contrato=id_contrato))
+    except pymysql.MySQLError:
+        log.exception("Error al cobrar depósito de garantía para contrato #%s", id_contrato)
+        flash("No se pudo registrar el cobro del depósito de garantía.", "danger")
+        return redirect(url_for("billing.factura_contrato", id_contrato=id_contrato))
 
 @bill_bp.post("/contrato/<int:id_contrato>/emitir")
 def emitir_factura(id_contrato):
@@ -120,7 +150,7 @@ def emitir_factura(id_contrato):
         resultado["es_cliente"] = es_cliente
         resultado["catalogos"] = service.obtener_catalogos_tarjeta()
         flash(
-            f"Factura legal {resultado['correlativo_sar']} emitida para el contrato #{id_contrato}.",
+            f"Factura legal {resultado['correlativo_sar']} emitida para el contrato #{id_contrato}. Contrato Finalizado.",
             "success",
         )
         return render_template("fac_contrato.html", **resultado)

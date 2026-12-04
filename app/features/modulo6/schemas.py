@@ -17,6 +17,11 @@ class DatosPagoCliente:
     acepta_cargos: bool
 
 @dataclass
+class SolicitudCobroDeposito:
+    id_contrato: int
+    pago_cliente: DatosPagoCliente | None = None
+
+@dataclass
 class SolicitudEmisionFactura:
     id_contrato: int
     cai: str
@@ -67,7 +72,7 @@ def leer_pago_cliente(form) -> DatosPagoCliente:
     if len(numero_raw) < 12 and not (len(ultimos) == 4 and ultimos.isdigit()):
         raise ErrorFacturacion("Ingresa un número de tarjeta válido (mínimo 12 dígitos) o los últimos 4 dígitos.")
     if not acepta:
-        raise ErrorFacturacion("Debes confirmar los datos y autorizar el cobro de la factura.")
+        raise ErrorFacturacion("Debes confirmar los datos y autorizar el cobro.")
 
     return DatosPagoCliente(
         titular_tarjeta=titular,
@@ -77,6 +82,13 @@ def leer_pago_cliente(form) -> DatosPagoCliente:
         marca_tarjeta_id=_parsear_entero_opcional(form.get("id_marca_tarjeta")),
         tipo_tarjeta_id=_parsear_entero_opcional(form.get("id_tipo_tarjeta")),
         acepta_cargos=acepta,
+    )
+
+def leer_solicitud_deposito(id_contrato: int, form, es_cliente: bool = False) -> SolicitudCobroDeposito:
+    pago_cliente = leer_pago_cliente(form) if es_cliente else None
+    return SolicitudCobroDeposito(
+        id_contrato=id_contrato,
+        pago_cliente=pago_cliente,
     )
 
 def leer_solicitud_factura(id_contrato: int, form, es_cliente: bool = False) -> SolicitudEmisionFactura:

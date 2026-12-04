@@ -13,9 +13,20 @@
       data-url-cliente="{{ url_for('modulo4.api_cliente') }}"
       data-url-vehiculos="{{ url_for('modulo4.api_vehiculos') }}"
       data-url-login="{{ url_login }}"
+      data-vehiculo-preseleccionado="{{ id_vehiculo_preseleccionado or '' }}"
       class="mb-4">
   <input type="hidden" name="id_cliente" id="idCliente" value="">
   <input type="hidden" name="id_vehiculo" id="idVehiculo" value="">
+
+  {% if id_vehiculo_preseleccionado %}
+  <div class="alert alert-info d-flex justify-content-between align-items-center py-2 mb-3" id="avisoPreseleccion">
+    <span>
+      Vehículo preseleccionado desde el catálogo (ID <strong>#{{ id_vehiculo_preseleccionado }}</strong>).
+      Elige salida y devolución y haz clic en <strong>Ver vehículos disponibles</strong> para seleccionarlo automáticamente.
+    </span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnLimpiarPreseleccion">Quitar</button>
+  </div>
+  {% endif %}
 
   <div class="card mb-3">
     <div class="card-body">

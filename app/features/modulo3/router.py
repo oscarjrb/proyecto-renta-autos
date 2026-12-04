@@ -13,7 +13,13 @@ from app.features.modulo3.service import (
     obtener_cliente_por_id,
 )
 
-cust_bp = Blueprint("costumers", __name__, url_prefix="/costumers", template_folder="templates")
+cust_bp = Blueprint(
+    "costumers",
+    __name__,
+    url_prefix="/costumers",
+    template_folder="templates",
+    static_folder="static",
+)
 
 @cust_bp.get("/")
 @spec.validate(tags=["Clientes"])

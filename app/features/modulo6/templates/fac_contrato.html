@@ -1,33 +1,13 @@
 {% extends 'cot_base.html' %}
 {% block titulo %}Factura SAR | Contrato #{{ contrato.id_Contrato }}{% endblock %}
 
-{% block contenido %}
-<style>
-  @media print {
-    nav,
-    .no-imprimir,
-    .alert,
-    .btn {
-      display: none !important;
-    }
-    main.container {
-      padding: 0 !important;
-      max-width: 100% !important;
-    }
-    .col-comprobante {
-      width: 100% !important;
-      max-width: 100% !important;
-      flex: 0 0 100% !important;
-    }
-    .card {
-      border: 1px solid #ccc !important;
-      box-shadow: none !important;
-      break-inside: avoid;
-    }
-  }
-</style>
+{% block estilos %}
+<link href="{{ url_for('billing.static', filename='css/facturacion.css') }}" rel="stylesheet">
+{% endblock %}
 
-{% set bloqueado = esta_cancelado or ya_pagado %}
+{% block contenido %}
+{% set no_facturable = esta_cancelado or esta_vencido %}
+{% set bloqueado = no_facturable or ya_pagado or es_borrador %}
 
 <div class="d-flex justify-content-between align-items-center mb-3 no-imprimir">
   <div>
@@ -39,19 +19,25 @@
   <div class="d-flex gap-2">
     {% if not es_cliente %}
       <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('billing.index') }}">Listado facturación</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('modulo4.listado') }}">Volver a cotizaciones</a>
     {% else %}
       <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('modulo4.mis_contratos') }}">Mis contratos</a>
     {% endif %}
-    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('modulo4.ver_contrato', id_contrato=contrato.id_Contrato) }}">
-      Volver al contrato
-    </a>
     <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.print()">Imprimir</button>
   </div>
 </div>
 
 {% if esta_cancelado %}
 <div class="alert alert-danger py-2 no-imprimir">
-  Este contrato está <strong>Cancelado</strong>. No se puede emitir factura ni realizar cobros.
+  Este contrato está <strong>Cancelado</strong>. No se puede cobrar depósito ni emitir factura.
+</div>
+{% elif esta_vencido %}
+<div class="alert alert-warning py-2 no-imprimir">
+  Este contrato está <strong>Vencido</strong> y no es facturable en este estado.
+</div>
+{% elif es_borrador %}
+<div class="alert alert-warning py-2 no-imprimir">
+  Este contrato está en <strong>Borrador</strong>. Primero se debe cobrar el <strong>depósito de garantía</strong> para activar el contrato; la factura final (alquiler, seguros y multas) se emite al finalizar el alquiler.
 </div>
 {% elif ya_pagado %}
 <div class="alert alert-info py-2 no-imprimir">
@@ -60,12 +46,76 @@
 {% endif %}
 
 <div class="row g-3">
-  <!-- Columna izquierda: Configuración / pago (oculta al imprimir) -->
+  <!-- Columna izquierda: Cobro de depósito (Borrador) o Facturación SAR (Activo) -->
   <div class="col-lg-6 no-imprimir">
+    {% if es_borrador and not no_facturable %}
+      <form method="post" action="{{ url_for('billing.cobrar_deposito', id_contrato=contrato.id_Contrato) }}" class="card mb-3 border-primary">
+        <div class="card-body">
+          <h2 class="h6 mb-2">Cobro de depósito de garantía (Activar contrato)</h2>
+          <p class="small text-muted mb-3">
+            Monto del depósito: <strong>L. {{ '%.2f'|format(desglose.deposito_total) }}</strong>.
+            Al registrarlo, el contrato pasará de <strong>Borrador</strong> a <strong>Activo</strong>.
+          </p>
+
+          {% if es_cliente %}
+            <div class="mb-3">
+              <label class="form-label" for="dep_titular_tarjeta">Nombre del titular de la tarjeta</label>
+              <input type="text" class="form-control" id="dep_titular_tarjeta" name="titular_tarjeta"
+                     value="{{ contrato.cliente_nombre }}" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="dep_numero_tarjeta">Número de tarjeta</label>
+              <input type="text" class="form-control" id="dep_numero_tarjeta" name="numero_tarjeta"
+                     inputmode="numeric" maxlength="19" placeholder="Ej. 4532 0151 1283 0366" required>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <label class="form-label" for="dep_id_banco">Banco</label>
+                <select class="form-select" id="dep_id_banco" name="id_banco">
+                  {% for b in catalogos.bancos %}
+                    <option value="{{ b.id_Banco }}">{{ b.nombre_Banco }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="dep_id_marca_tarjeta">Marca</label>
+                <select class="form-select" id="dep_id_marca_tarjeta" name="id_marca_tarjeta">
+                  {% for m in catalogos.marcas %}
+                    <option value="{{ m.id_Marca_Tarjeta }}">{{ m.nombre_Marca_Tarjeta }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="dep_id_tipo_tarjeta">Tipo</label>
+                <select class="form-select" id="dep_id_tipo_tarjeta" name="id_tipo_tarjeta">
+                  {% for t in catalogos.tipos %}
+                    <option value="{{ t.id_Tipo_Tarjeta }}">{{ t.nombre_Tipo_Tarjeta }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" value="1" id="dep_acepta_cargos" name="acepta_cargos" required>
+              <label class="form-check-label" for="dep_acepta_cargos">
+                Autorizo el cobro del depósito de garantía de <strong>L. {{ '%.2f'|format(desglose.deposito_total) }}</strong>
+              </label>
+            </div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-success w-100">
+            Cobrar depósito y activar contrato
+          </button>
+        </div>
+      </form>
+    {% endif %}
+
     <form method="post" action="{{ url_for('billing.emitir_factura', id_contrato=contrato.id_Contrato) }}" class="card">
       <div class="card-body">
         <h2 class="h6 mb-3">
-          {% if es_cliente %}Datos de pago con tarjeta{% else %}Emisión fiscal y gestión del depósito{% endif %}
+          {% if es_cliente %}Datos de pago con tarjeta (Factura final){% else %}Emisión fiscal y cierre del contrato{% endif %}
         </h2>
 
         {% if not es_cliente %}
@@ -185,6 +235,10 @@
         <button type="submit" class="btn btn-primary w-100" {% if bloqueado %}disabled{% endif %}>
           {% if esta_cancelado %}
             Contrato cancelado (no facturable)
+          {% elif esta_vencido %}
+            Contrato vencido (no facturable)
+          {% elif es_borrador %}
+            Disponible cuando el contrato esté Activo
           {% elif ya_pagado %}
             Factura emitida y pagada
           {% elif es_cliente %}
@@ -251,6 +305,14 @@
         <h2 class="h6 mb-2">Constancia de depósito de garantía</h2>
         <p class="small mb-1">
           <strong>Depósito inicial:</strong> L. {{ '%.2f'|format(desglose.deposito_total) }}
+        </p>
+        <p class="small mb-1">
+          <strong>Estado del depósito:</strong>
+          {% if deposito_cobrado or not es_borrador %}
+            Cobrado
+          {% else %}
+            Pendiente de cobro
+          {% endif %}
         </p>
         <p class="small mb-1">
           <strong>Monto deducido:</strong> L. {{ '%.2f'|format(desglose.deduccion_deposito) }}
