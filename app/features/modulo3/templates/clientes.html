@@ -4,223 +4,209 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gestión de Clientes - Rent-a-Car</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 24px; background: #f4f6f9; color: #222; }
-    h1, h2 { color: #1e293b; }
-    .card { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
-    input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; }
-    button { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; }
-    button:hover { background: #1d4ed8; }
-    .btn-sec { background: #475569; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
-    th { background: #f1f5f9; }
-    .msg { margin-top: 10px; font-weight: bold; }
-    .ok { color: #15803d; }
-    .err { color: #b91c1c; }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('costumers.static', filename='css/clientes.css') }}" />
 </head>
 <body>
-  <h1>Módulo de Clientes</h1>
+  {% set siguiente_url = request.full_path if request.query_string else request.path %}
+  {% set sesion_activa = session.get('usuario_id') or session.get('id_usuario') %}
 
-  <!-- Crear Cliente -->
-  <div class="card">
-    <h2>Registrar Nuevo Cliente</h2>
-    <form id="formCliente">
-      <div class="grid">
-        <div>
-          <label>ID Usuario</label>
-          <input type="number" id="id_Usuario" value="1" required />
-        </div>
-        <div>
-          <label>Tipo de Cliente</label>
-          <select id="id_Tipo_Cliente">
-            <option value="1">1 - Natural</option>
-            <option value="2">2 - Jurídico</option>
-          </select>
-        </div>
-        <div>
-          <label>Estado Cliente</label>
-          <select id="id_Estado_Cliente">
-            <option value="1">1 - Activo</option>
-            <option value="2">2 - Inactivo</option>
-          </select>
-        </div>
-        <div>
-          <label>RTN</label>
-          <input type="text" id="rtn" required />
-        </div>
-        <div>
-          <label>Primer Nombre</label>
-          <input type="text" id="primer_Nombre" required />
-        </div>
-        <div>
-          <label>Segundo Nombre</label>
-          <input type="text" id="segundo_Nombre" />
-        </div>
-        <div>
-          <label>Primer Apellido</label>
-          <input type="text" id="primer_Apellido" required />
-        </div>
-        <div>
-          <label>Segundo Apellido</label>
-          <input type="text" id="segundo_Apellido" />
-        </div>
-        <div>
-          <label>Género</label>
-          <select id="genero">
-            <option value="M">Masculino (M)</option>
-            <option value="F">Femenino (F)</option>
-          </select>
-        </div>
-        <div>
-          <label>Teléfono</label>
-          <input type="text" id="telefono" required />
-        </div>
-        <div>
-          <label>Correo</label>
-          <input type="email" id="correo" required />
-        </div>
-        <div>
-          <label>¿Es Exonerado?</label>
-          <select id="es_Exonerado">
-            <option value="false">No</option>
-            <option value="true">Sí</option>
-          </select>
-        </div>
-      </div>
-      <button type="submit">Guardar Cliente</button>
-    </form>
-    <div id="mensajeForm" class="msg"></div>
-  </div>
-
-  <!-- Buscar por ID -->
-  <div class="card">
-    <h2>Buscar Cliente por ID</h2>
-    <div style="display:flex; gap:10px; max-width:400px;">
-      <input type="number" id="buscarId" placeholder="Ej. 7" />
-      <button type="button" onclick="buscarCliente()" style="margin-top:0;">Buscar</button>
-      <button type="button" class="btn-sec" onclick="cargarClientes()" style="margin-top:0;">Ver Todos</button>
+  <header class="topnav">
+    <div class="topnav-left">
+      <a class="topnav-brand" href="{{ url_for('fleet.pagina_admin') }}">Aethelit</a>
+      <nav class="topnav-links">
+        <a href="{{ url_for('fleet.vista_catalogo') }}">Catálogo</a>
+        <a href="{{ url_for('fleet.pagina_admin') }}">Administración</a>
+        <a href="{{ url_for('modulo4.listado') }}">Cotizaciones</a>
+        <a href="{{ url_for('modulo4.nueva') }}">Nueva Cotización</a>
+        <a href="{{ url_for('costumers.vista_clientes') }}" class="activo">Clientes</a>
+        <a href="{{ url_for('insp_bp.vista') }}">Inspecciones</a>
+        <a href="{{ url_for('billing.index') }}">Facturación</a>
+        <a href="{{ url_for('reportes.vista_reportes') }}">Reportes</a>
+      </nav>
     </div>
-    <div id="resultadoBusqueda" class="msg"></div>
+    <div class="topnav-user">
+      {% if sesion_activa %}
+        <span class="badge-usuario">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
+        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Cambiar cuenta</a>
+      {% else %}
+        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Iniciar sesión</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="contenedor-mod">
+    <h1>Módulo de Clientes</h1>
+
+    <!-- Crear Cliente -->
+    <div class="card">
+      <h2>Registrar Nuevo Cliente</h2>
+      <form id="formCliente">
+        <div class="grid">
+          <div>
+            <label>Tipo de Cliente</label>
+            <select id="id_Tipo_Cliente">
+              <option value="1">Natural</option>
+              <option value="2">Jurídico</option>
+              <option value="3">Empleado</option>
+            </select>
+          </div>
+          <div>
+            <label>Estado Cliente</label>
+            <select id="id_Estado_Cliente">
+              <option value="1">1 - Activo</option>
+              <option value="2">2 - Inactivo</option>
+            </select>
+          </div>
+          <div>
+            <label>RTN</label>
+            <input type="text" id="rtn" required />
+          </div>
+          <div>
+            <label>Primer Nombre</label>
+            <input type="text" id="primer_Nombre" required />
+          </div>
+          <div>
+            <label>Segundo Nombre</label>
+            <input type="text" id="segundo_Nombre" />
+          </div>
+          <div>
+            <label>Primer Apellido</label>
+            <input type="text" id="primer_Apellido" required />
+          </div>
+          <div>
+            <label>Segundo Apellido</label>
+            <input type="text" id="segundo_Apellido" />
+          </div>
+          <div>
+            <label>Género</label>
+            <select id="genero">
+              <option value="M">Masculino (M)</option>
+              <option value="F">Femenino (F)</option>
+            </select>
+          </div>
+          <div>
+            <label>Teléfono</label>
+            <input type="text" id="telefono" required />
+          </div>
+          <div>
+            <label>Correo</label>
+            <input type="email" id="correo" required />
+          </div>
+          <div>
+            <label>¿Es Exonerado?</label>
+            <select id="es_Exonerado">
+              <option value="false">No</option>
+              <option value="true">Sí</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">Guardar Cliente</button>
+      </form>
+      <div id="mensajeForm" class="msg"></div>
+    </div>
+
+    <!-- Editar Cliente -->
+    <div id="cardEditar" class="card" style="display:none;">
+      <h2>Editar Cliente #<span id="edit_id_label"></span></h2>
+      <form id="formEditar">
+        <input type="hidden" id="edit_id_Cliente" />
+        <div class="grid">
+          <div>
+            <label>Tipo de Cliente</label>
+            <select id="edit_id_Tipo_Cliente">
+              <option value="1">Natural</option>
+              <option value="2">Jurídico</option>
+              <option value="3">Empleado</option>
+            </select>
+          </div>
+          <div>
+            <label>Estado Cliente</label>
+            <select id="edit_id_Estado_Cliente">
+              <option value="1">1 - Activo</option>
+              <option value="2">2 - Inactivo</option>
+            </select>
+          </div>
+          <div>
+            <label>RTN</label>
+            <input type="text" id="edit_rtn" required />
+          </div>
+          <div>
+            <label>Primer Nombre</label>
+            <input type="text" id="edit_primer_Nombre" required />
+          </div>
+          <div>
+            <label>Segundo Nombre</label>
+            <input type="text" id="edit_segundo_Nombre" />
+          </div>
+          <div>
+            <label>Primer Apellido</label>
+            <input type="text" id="edit_primer_Apellido" required />
+          </div>
+          <div>
+            <label>Segundo Apellido</label>
+            <input type="text" id="edit_segundo_Apellido" />
+          </div>
+          <div>
+            <label>Género</label>
+            <select id="edit_genero">
+              <option value="M">Masculino (M)</option>
+              <option value="F">Femenino (F)</option>
+            </select>
+          </div>
+          <div>
+            <label>Teléfono</label>
+            <input type="text" id="edit_telefono" required />
+          </div>
+          <div>
+            <label>Correo</label>
+            <input type="email" id="edit_correo" required />
+          </div>
+          <div>
+            <label>¿Es Exonerado?</label>
+            <select id="edit_es_Exonerado">
+              <option value="false">No</option>
+              <option value="true">Sí</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">Guardar Cambios</button>
+        <button type="button" class="btn-sec" id="btnCerrarEdicion">Cancelar</button>
+      </form>
+      <div id="mensajeEditar" class="msg"></div>
+    </div>
+
+    <!-- Buscar por ID -->
+    <div class="card">
+      <h2>Buscar Cliente por ID</h2>
+      <div class="busqueda-box">
+        <input type="number" id="buscarId" placeholder="Ej. 7" />
+        <button type="button" id="btnBuscarClienteId">Buscar</button>
+        <button type="button" class="btn-sec" id="btnVerTodosClientes">Ver Todos</button>
+      </div>
+      <div id="resultadoBusqueda" class="msg"></div>
+    </div>
+
+    <!-- Tabla de Clientes -->
+    <div class="card">
+      <h2>Lista de Clientes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre Completo</th>
+            <th>RTN</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+            <th>Teléfono</th>
+            <th>Correo</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaClientes"></tbody>
+      </table>
+    </div>
   </div>
 
-  <!-- Tabla de Clientes -->
-  <div class="card">
-    <h2>Lista de Clientes</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nombre Completo</th>
-          <th>RTN</th>
-          <th>Tipo</th>
-          <th>Estado</th>
-          <th>Teléfono</th>
-          <th>Correo</th>
-        </tr>
-      </thead>
-      <tbody id="tablaClientes"></tbody>
-    </table>
-  </div>
-
-  <script>
-    const API_URL = "/costumers";
-
-    function renderizarFila(c) {
-      const nombre = [c.primer_Nombre, c.segundo_Nombre, c.primer_Apellido, c.segundo_Apellido]
-        .filter(Boolean).join(" ");
-      return `
-        <tr>
-          <td>${c.id_Cliente}</td>
-          <td>${nombre}</td>
-          <td>${c.rtn || "-"}</td>
-          <td>${c.tipo_cliente || c.id_Tipo_Cliente}</td>
-          <td>${c.estado_cliente || c.id_Estado_Cliente}</td>
-          <td>${c.telefono || "-"}</td>
-          <td>${c.correo || "-"}</td>
-        </tr>
-      `;
-    }
-
-    async function cargarClientes() {
-      document.getElementById("resultadoBusqueda").textContent = "";
-      try {
-        const res = await fetch(`${API_URL}/`);
-        const data = await res.json();
-        const tbody = document.getElementById("tablaClientes");
-        tbody.innerHTML = data.map(renderizarFila).join("");
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    async function buscarCliente() {
-      const id = document.getElementById("buscarId").value;
-      const box = document.getElementById("resultadoBusqueda");
-      if (!id) return;
-
-      try {
-        const res = await fetch(`${API_URL}/${id}`);
-        const data = await res.json();
-        if (!res.ok) {
-          box.className = "msg err";
-          box.textContent = data.error || "Cliente no encontrado";
-          return;
-        }
-        box.className = "msg ok";
-        box.textContent = `Cliente #${data.id_Cliente} encontrado.`;
-        document.getElementById("tablaClientes").innerHTML = renderizarFila(data);
-      } catch (err) {
-        box.className = "msg err";
-        box.textContent = "Error al consultar el cliente.";
-      }
-    }
-
-    document.getElementById("formCliente").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msg = document.getElementById("mensajeForm");
-
-      const payload = {
-        id_Usuario: Number(document.getElementById("id_Usuario").value),
-        id_Tipo_Cliente: Number(document.getElementById("id_Tipo_Cliente").value),
-        id_Estado_Cliente: Number(document.getElementById("id_Estado_Cliente").value),
-        rtn: document.getElementById("rtn").value,
-        primer_Nombre: document.getElementById("primer_Nombre").value,
-        segundo_Nombre: document.getElementById("segundo_Nombre").value || null,
-        primer_Apellido: document.getElementById("primer_Apellido").value,
-        segundo_Apellido: document.getElementById("segundo_Apellido").value || null,
-        genero: document.getElementById("genero").value,
-        telefono: document.getElementById("telefono").value,
-        correo: document.getElementById("correo").value,
-        es_Exonerado: document.getElementById("es_Exonerado").value === "true"
-      };
-
-      try {
-        const res = await fetch(`${API_URL}/`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          msg.className = "msg err";
-          msg.textContent = data.error || "Error al guardar cliente";
-          return;
-        }
-        msg.className = "msg ok";
-        msg.textContent = "Cliente registrado correctamente.";
-        e.target.reset();
-        cargarClientes();
-      } catch (err) {
-        msg.className = "msg err";
-        msg.textContent = "Error de conexión con el servidor.";
-      }
-    });
-
-    cargarClientes();
-  </script>
+  <script src="{{ url_for('costumers.static', filename='js/clientes.js') }}"></script>
 </body>
 </html>

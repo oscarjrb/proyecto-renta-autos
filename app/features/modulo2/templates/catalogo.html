@@ -1,114 +1,91 @@
 <!DOCTYPE html>
-<html lang="es" class="box-border h-screen font-sans">
+<html lang="es" class="box-border min-h-screen font-sans">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catálogo de Flota y Disponibilidad</title>
   <link rel="stylesheet" href="{{ url_for('fleet.static', filename='styles/catalogo.css') }}">
 </head>
-<body class="min-h-full h-full grid grid-cols-6">
+<body class="min-h-screen bg-gray-50">
+  {% set siguiente_url = request.full_path if request.query_string else request.path %}
+  {% set rol_activo = (session.get('rol') or '')|lower %}
+  {% set sesion_activa = (session.get('usuario_id') or session.get('id_usuario')) and (rol_activo != 'invitado') %}
+  {% set es_admin_o_staff = sesion_activa and (rol_activo != 'cliente') %}
 
-  <aside class="sidebar bg-blue-400 col-span-1 h-full m-0 p-5">
-    <h1 id="nombreEmpresa" class="text-4xl font-bold text-white">Aethelit</h1>
-    <h2 class="text-2xl font-bold font-sans mt-16 text-white text-left">El viaje distinguido</h2>
-  </aside>
+  <header style="background-color:#0d6efd; color:#fff; padding:12px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; box-shadow:0 2px 4px rgba(0,0,0,0.08); margin-bottom:24px;">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px;">
+      <a href="{{ url_for('fleet.pagina_admin') if es_admin_o_staff else url_for('fleet.vista_catalogo') }}" style="font-size:24px; font-weight:700; color:#fff; text-decoration:none;">Aethelit</a>
+      <nav style="display:flex; flex-wrap:wrap; align-items:center; gap:16px; font-size:15px;">
+        <a href="{{ url_for('fleet.vista_catalogo') }}" style="color:#fff; font-weight:600; text-decoration:none;">Catálogo</a>
+        {% if es_admin_o_staff %}
+          <a href="{{ url_for('fleet.pagina_admin') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Administración</a>
+          <a href="{{ url_for('modulo4.listado') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Cotizaciones</a>
+          <a href="{{ url_for('modulo4.nueva') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Nueva Cotización</a>
+          <a href="{{ url_for('costumers.vista_clientes') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Clientes</a>
+          <a href="{{ url_for('insp_bp.vista') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Inspecciones</a>
+          <a href="{{ url_for('billing.index') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Facturación</a>
+          <a href="{{ url_for('reportes.vista_reportes') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Reportes</a>
+        {% elif sesion_activa %}
+          <a href="{{ url_for('modulo4.mis_contratos') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Mis Contratos</a>
+          <a href="{{ url_for('modulo4.nueva_cliente') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Cotizar</a>
+        {% endif %}
+      </nav>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      {% if sesion_activa %}
+        <span style="background:#f8f9fa; color:#212529; font-size:12px; font-weight:700; padding:4px 10px; border-radius:6px;">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
+        <a href="{{ url_for('auth.vista_login', next=siguiente_url) }}" style="background:#198754; color:#fff; font-size:14px; padding:6px 16px; border-radius:999px; text-decoration:none;">Cambiar cuenta</a>
+      {% else %}
+        <a href="{{ url_for('auth.vista_login', next=siguiente_url) }}" style="background:#198754; color:#fff; font-size:14px; padding:6px 16px; border-radius:999px; text-decoration:none;">Iniciar sesión</a>
+      {% endif %}
+    </div>
+  </header>
 
-  <main class="content bg-gray-50 col-span-5 h-full p-5">
-    <div class="page-header mt-2 mb-5 flex felx-column justify-between">
-      <div>
-        <h1 class="text-3xl font-bold">Catálogo de Flota y Disponibilidad</h1>
-        <br>
-        <p>Consulta los vehículos disponibles en nuestro catalogo</p>
-      </div>
-      <div class="align-center">
-        <button type="submit" id="buscar_disponibilidad" class=
-              "
-              text-white bg-green-500 rounded-2xl border-white pl-5 pr-5 cursor-pointer
-              transition duration-300 ease-in-out hover:bg-green-600 pb-2 pt-2
-              "
-          >Iniciar sesion</button>
+  <main class="content max-w-7xl mx-auto p-5">
+    <div class="page-header mt-2 mb-5">
+      <h1 class="text-3xl font-bold">Catálogo de Flota y Disponibilidad</h1>
+      <p class="text-gray-600 mt-2">Consulta los vehículos disponibles en nuestro catálogo</p>
     </div>
-    </div>
-    <form class="mt-5 mb-5 bg-white border border-gray-200 rounded-2xl p-5 flex flex-row justify-around">
-      <div class=
-        "
-        field text-center
-        ">
+
+    <form class="mt-5 mb-5 bg-white border border-gray-200 rounded-2xl p-5 flex flex-row justify-around flex-wrap gap-3">
+      <div class="field text-center">
         <label for="desde" class="block text-xs">Año desde</label>
-        <input id="desde" type="number" min="2000" max="2026" step="1" placeholder="AAAA" class=
-        "
-        border border-gray-200 rounded-lg p-2 text-center
-        transition duration-300 ease-in-out hover:bg-gray-50
-        ">
+        <input id="desde" type="number" min="2000" max="2026" step="1" placeholder="AAAA" class="border border-gray-200 rounded-lg p-2 text-center transition duration-300 ease-in-out hover:bg-gray-50">
       </div>
       <div class="field text-center">
         <label for="hasta" class="block text-xs">Año hasta</label>
-        <input id="hasta" type="number" min="2000" max="2026" step="1" placeholder="AAAA" class=
-        "
-        border border-gray-200 rounded-lg p-2 text-center
-        transition duration-300 ease-in-out hover:bg-gray-50
-        ">
+        <input id="hasta" type="number" min="2000" max="2026" step="1" placeholder="AAAA" class="border border-gray-200 rounded-lg p-2 text-center transition duration-300 ease-in-out hover:bg-gray-50">
       </div>
       <div class="field text-center">
         <label for="categoria" class="block text-xs">Categoría</label>
-        <select id="categoria" class=
-        "
-        field border border-gray-200 rounded-lg p-2 text-center
-        transition duration-300 ease-in-out hover:bg-gray-50
-        cursor-pointer
-        ">
+        <select id="categoria" class="field border border-gray-200 rounded-lg p-2 text-center transition duration-300 ease-in-out hover:bg-gray-50 cursor-pointer">
           <option>Todas</option>
         </select>
       </div>
       <div class="field text-center">
         <label for="transmision" class="block text-xs">Transmisión</label>
-        <select id="transmision" class=
-        "
-        field border border-gray-200 rounded-lg p-2 text-center
-        transition duration-300 ease-in-out hover:bg-gray-50
-        cursor-pointer
-        ">
+        <select id="transmision" class="field border border-gray-200 rounded-lg p-2 text-center transition duration-300 ease-in-out hover:bg-gray-50 cursor-pointer">
           <option>Todas</option>
         </select>
       </div>
       <div class="pt-3">
-        <button type="submit" id="buscar_disponibilidad" class=
-            "
-            text-white bg-blue-400 rounded-2xl border-white pl-5 pr-5 cursor-pointer
-            transition duration-300 ease-in-out hover:bg-blue-500 pb-2 pt-2
-            "
-        >Buscar</button>
+        <button type="submit" id="buscar_disponibilidad" class="text-white bg-blue-400 rounded-2xl border-white pl-5 pr-5 cursor-pointer transition duration-300 ease-in-out hover:bg-blue-500 pb-2 pt-2">
+          Buscar
+        </button>
       </div>
     </form>
 
     <div class="results-bar flex flex-row justify-between">
       <span id="total_encontrados" class="mt-auto mb-auto">6 vehículos encontrados</span>
       <div class="m-auto">
-        <button id="siguiente_pagina" type="submit" class=
-            "
-        text-white bg-blue-400 rounded-2xl border-white pl-5 pr-5 cursor-pointer
-            transition duration-300 ease-in-out hover:bg-blue-500 pb-2 pt-2
-            ">Siguiente Pagina</button>
+        <button id="siguiente_pagina" type="submit" class="text-white bg-blue-400 rounded-2xl border-white pl-5 pr-5 cursor-pointer transition duration-300 ease-in-out hover:bg-blue-500 pb-2 pt-2">
+          Siguiente Página
+        </button>
       </div>
-      <!-- <div class="filter flex flex-col text-center">
-        <label for="filtro">Ordenar por</label>
-        <select id="filtro" class=
-        "
-        field border border-gray-200 rounded-lg p-2 text-center
-        transition duration-300 ease-in-out hover:bg-gray-50
-        cursor-pointer
-        ">
-          <option>Precio: mayor a menor</option>
-          <option>Precio: menor a mayor</option>
-        </select>
-      </div> -->
     </div>
 
     <section id="card_container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mt-10"></section>
-
-    </section>
     <script type="module" src="{{ url_for('fleet.static', filename='js/catalogo.js') }}"></script>
   </main>
-
 </body>
 </html>

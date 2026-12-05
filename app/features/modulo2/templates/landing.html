@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aethelit</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('fleet.static', filename='styles/catalogo.css') }}">          
+</head>
+
+<body class="min-h-screen bg-slate-950 text-white overflow-x-hidden">
+
+    <header class="max-w-7xl mx-auto px-8 py-6 flex justify-between items-center">
+        <a href="/" class="text-2xl font-bold tracking-wide">
+            AETHELIT<span class="text-blue-500">.</span>
+        </a>
+
+        <nav class="flex gap-6 items-center">
+            <a href="/fleet/catalogo"
+               class="text-slate-300 hover:text-white">
+                Catálogo
+            </a>
+
+            <a href="/acceso/login"
+               class="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-lg transition">
+                Iniciar sesión
+            </a>
+        </nav>
+    </header>
+    
+    <main class="relative isolate min-h-[75vh] overflow-hidden">
+
+        <video
+            autoplay
+            muted
+            loop
+            playsinline
+            aria-hidden="true"
+            class="absolute inset-0 w-full h-full object-cover -z-20"
+        >
+            <source
+                src="https://res.cloudinary.com/um3run2i/video/upload/v1796505418/17770564-uhd_3840_2160_24fps.mp4"
+                type="video/mp4"
+            >
+        </video>
+
+        <div class="absolute inset-0 bg-slate-950/65 -z-10"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-8 pt-20 pb-32">
+
+            <section class="max-w-2xl">
+
+                <span class="text-blue-400 uppercase tracking-widest text-sm font-semibold">
+                    Sistema de renta de vehículos
+                </span>
+
+                <h1 class="text-5xl md:text-7xl font-bold mt-5 leading-tight">
+                    Tu próximo viaje
+                    <span class="text-blue-500">comienza con nosotros.</span>
+                </h1>
+
+                <p class="text-slate-300 text-lg mt-6 leading-relaxed">
+                    Administra tu experiencia de alquiler de vehículos
+                    de manera sencilla, rápida y segura con Aethelit.
+                </p>
+
+                <div class="flex flex-wrap gap-4 mt-9">
+
+                    <a href="/fleet/catalogo"
+                    class="bg-blue-600 hover:bg-blue-700 px-7 py-3 rounded-lg font-semibold transition">
+                        Explorar vehículos
+                    </a>
+
+                    <a href="/acceso/login"
+                    class="border border-slate-400 hover:bg-slate-800/80 px-7 py-3 rounded-lg transition">
+                        Acceder al sistema
+                    </a>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <footer class="text-center text-slate-500 text-sm py-6">
+        © 2026 Aethelit. Sistema de renta de vehículos. Grupo 4
+    </footer>
+</body>
+</html>

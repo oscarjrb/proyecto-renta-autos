@@ -1,6 +1,7 @@
 """Archivo principal del app aqui se crea la instancia Flask que utilizaremos"""
 
 from flask import Flask
+from flask_cors import CORS
 from app.core.config import settings
 from app.core.database import fetch_one
 from app.core.docs import spec
@@ -20,7 +21,7 @@ def create_app():
     app = Flask(__name__)
     CORS(app)
     app.config["DEBUG"] = settings.DEBUG
-    app.secret_key = getattr(settings, "SECRET_KEY", "aethelit-dev-secret-key-2026")
+    app.secret_key = settings.SECRET_KEY
 
     @app.get("/")
     @spec.validate(tags=["Sistema"])

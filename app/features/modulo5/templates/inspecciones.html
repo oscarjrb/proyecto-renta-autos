@@ -4,162 +4,113 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inspecciones</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f6f8;
-      color: #222;
-      margin: 0;
-      padding: 24px;
-    }
-    .caja {
-      max-width: 1050px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 8px;
-      border: 1px solid #ddd;
-    }
-    .barra {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    h1, h2 {
-      margin: 0 0 8px 0;
-    }
-    .btn {
-      display: inline-block;
-      padding: 8px 14px;
-      background-color: #2563eb;
-      color: #fff;
-      text-decoration: none;
-      border: none;
-      border-radius: 5px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn:hover {
-      background-color: #1d4ed8;
-    }
-    .btn-editar {
-      background-color: #e5e7eb;
-      color: #111;
-      padding: 5px 10px;
-      font-size: 13px;
-    }
-    .btn-eliminar {
-      background-color: #dc2626;
-      color: #fff;
-      padding: 5px 10px;
-      font-size: 13px;
-    }
-    select {
-      padding: 7px 10px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      font-size: 14px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 14px;
-    }
-    th, td {
-      padding: 10px;
-      border-bottom: 1px solid #e5e7eb;
-      text-align: left;
-    }
-    th {
-      background-color: #f9fafb;
-    }
-    .alerta {
-      padding: 10px 12px;
-      background-color: #eff6ff;
-      border-left: 4px solid #2563eb;
-      margin-bottom: 14px;
-      border-radius: 4px;
-    }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('insp_bp.static', filename='css/inspecciones.css') }}">
 </head>
 <body>
-  <div class="caja">
-    <div class="barra">
-      <div>
-        <h1>Inspecciones</h1>
-        <span>Historial de salidas, llegadas y mantenimientos</span>
-      </div>
-      <a href="{{ url_for('insp_bp.registrar') }}" class="btn">Registrar nueva inspección</a>
+  {% set siguiente_url = request.full_path if request.query_string else request.path %}
+  {% set sesion_activa = session.get('usuario_id') or session.get('id_usuario') %}
+
+  <header class="topnav">
+    <div class="topnav-left">
+      <a class="topnav-brand" href="{{ url_for('fleet.pagina_admin') }}">Aethelit</a>
+      <nav class="topnav-links">
+        <a href="{{ url_for('fleet.vista_catalogo') }}">Catálogo</a>
+        <a href="{{ url_for('fleet.pagina_admin') }}">Administración</a>
+        <a href="{{ url_for('modulo4.listado') }}">Cotizaciones</a>
+        <a href="{{ url_for('modulo4.nueva') }}">Nueva Cotización</a>
+        <a href="{{ url_for('costumers.vista_clientes') }}">Clientes</a>
+        <a href="{{ url_for('insp_bp.vista') }}" class="activo">Inspecciones</a>
+        <a href="{{ url_for('billing.index') }}">Facturación</a>
+        <a href="{{ url_for('reportes.vista_reportes') }}">Reportes</a>
+      </nav>
     </div>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alerta">{{ message }}</div>
-        {% endfor %}
+    <div class="topnav-user">
+      {% if sesion_activa %}
+        <span class="badge-usuario">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
+        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Cambiar cuenta</a>
+      {% else %}
+        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Iniciar sesión</a>
       {% endif %}
-    {% endwith %}
+    </div>
+  </header>
 
-    <form method="GET" action="{{ url_for('insp_bp.vista') }}">
-      <label for="filtro_tipo">Filtrar por tipo:</label>
-      <select name="tipo" id="filtro_tipo" onchange="this.form.submit()">
-        <option value="TODOS" {% if tipo_filtro == 'TODOS' %}selected{% endif %}>Todos</option>
-        {% for t in tipos %}
-          <option value="{{ t.nombre_Tipo_Inspeccion }}" {% if tipo_filtro == t.nombre_Tipo_Inspeccion %}selected{% endif %}>
-            {{ t.nombre_Tipo_Inspeccion }}
-          </option>
-        {% endfor %}
-      </select>
-    </form>
+  <div class="contenedor-mod">
+    <div class="caja">
+      <div class="barra">
+        <div>
+          <h1>Inspecciones</h1>
+          <span>Historial de salidas, llegadas y mantenimientos</span>
+        </div>
+        <a href="{{ url_for('insp_bp.registrar') }}" class="btn">Registrar nueva inspección</a>
+      </div>
 
-    <h2>Historial de inspecciones</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Contrato</th>
-          <th>Tipo</th>
-          <th>Empleado</th>
-          <th>Kilometraje</th>
-          <th>Combustible (%)</th>
-          <th>Observaciones</th>
-          <th>Fecha y hora</th>
-          {% if es_admin %}
-            <th>Acciones</th>
-          {% endif %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for ins in inspecciones %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alerta">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="GET" action="{{ url_for('insp_bp.vista') }}" class="filtro-inline">
+        <label for="filtro_tipo">Filtrar por tipo:</label>
+        <select name="tipo" id="filtro_tipo">
+          <option value="TODOS" {% if tipo_filtro == 'TODOS' %}selected{% endif %}>Todos</option>
+          {% for t in tipos %}
+            <option value="{{ t.nombre_Tipo_Inspeccion }}" {% if tipo_filtro == t.nombre_Tipo_Inspeccion %}selected{% endif %}>
+              {{ t.nombre_Tipo_Inspeccion }}
+            </option>
+          {% endfor %}
+        </select>
+      </form>
+
+      <h2>Historial de inspecciones</h2>
+      <table>
+        <thead>
           <tr>
-            <td>{{ ins.id_Inspeccion }}</td>
-            <td>Contrato #{{ ins.id_Contrato }}</td>
-            <td>{{ ins.nombre_Tipo_Inspeccion }}</td>
-            <td>{{ ins.nombre_Empleado }}</td>
-            <td>{{ ins.kilometraje }}</td>
-            <td>{{ ins.nivel_Combustible }}%</td>
-            <td>{{ ins.observaciones or 'Sin observaciones' }}</td>
-            <td>{{ ins.fecha_Hora_Inspeccion }}</td>
+            <th>ID</th>
+            <th>Contrato</th>
+            <th>Tipo</th>
+            <th>Empleado</th>
+            <th>Kilometraje</th>
+            <th>Combustible (%)</th>
+            <th>Observaciones</th>
+            <th>Fecha y hora</th>
             {% if es_admin %}
-              <td>
-                <a href="{{ url_for('insp_bp.editar', id_inspeccion=ins.id_Inspeccion) }}" class="btn btn-editar">Editar</a>
-                <form method="POST" action="{{ url_for('insp_bp.eliminar', id_inspeccion=ins.id_Inspeccion) }}" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar esta inspección?');">
-                  <button type="submit" class="btn btn-eliminar">Eliminar</button>
-                </form>
-              </td>
+              <th>Acciones</th>
             {% endif %}
           </tr>
-        {% else %}
-          <tr>
-            <td colspan="{{ 9 if es_admin else 8 }}">No hay inspecciones registradas.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for ins in inspecciones %}
+            <tr>
+              <td>{{ ins.id_Inspeccion }}</td>
+              <td>Contrato #{{ ins.id_Contrato }}</td>
+              <td>{{ ins.nombre_Tipo_Inspeccion }}</td>
+              <td>{{ ins.nombre_Empleado }}</td>
+              <td>{{ ins.kilometraje }}</td>
+              <td>{{ ins.nivel_Combustible }}%</td>
+              <td>{{ ins.observaciones or 'Sin observaciones' }}</td>
+              <td>{{ ins.fecha_Hora_Inspeccion }}</td>
+              {% if es_admin %}
+                <td>
+                  <a href="{{ url_for('insp_bp.editar', id_inspeccion=ins.id_Inspeccion) }}" class="btn btn-editar">Editar</a>
+                  <form method="POST" action="{{ url_for('insp_bp.eliminar', id_inspeccion=ins.id_Inspeccion) }}" class="form-inline form-eliminar-inspeccion">
+                    <button type="submit" class="btn btn-eliminar">Eliminar</button>
+                  </form>
+                </td>
+              {% endif %}
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="{{ 9 if es_admin else 8 }}">No hay inspecciones registradas.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
+
+  <script src="{{ url_for('insp_bp.static', filename='js/inspecciones.js') }}"></script>
 </body>
 </html>

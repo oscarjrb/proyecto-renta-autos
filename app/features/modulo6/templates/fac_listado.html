@@ -1,0 +1,64 @@
+{% extends 'cot_base.html' %}
+{% block titulo %}Facturación SAR | Contratos{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Facturación legal (SAR / CAI)</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('modulo4.listado') }}">Ir a Cotizaciones / Contratos</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Contrato</th>
+            <th>Cliente</th>
+            <th>Placa</th>
+            <th>Subtotal</th>
+            <th>Depósito</th>
+            <th>Estado</th>
+            <th class="text-end">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in contratos %}
+          <tr>
+            <td>#{{ c.id_Contrato }}</td>
+            <td>{{ c.cliente_nombre }} <span class="text-muted small">({{ c.rtn }})</span></td>
+            <td>{{ c.placa }}</td>
+            <td>L. {{ '%.2f'|format(c.monto_Subtotal) }}</td>
+            <td>L. {{ '%.2f'|format(c.deposito_garantia) }}</td>
+            <td>
+              {% if c.estado_contrato == 'Finalizado' %}
+                <span class="badge bg-info text-dark">Finalizado</span>
+              {% elif c.estado_contrato == 'Activo' %}
+                <span class="badge bg-success">Activo</span>
+              {% elif c.estado_contrato in ['Cancelado', 'Vencido'] %}
+                <span class="badge bg-secondary">{{ c.estado_contrato }}</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">{{ c.estado_contrato }}</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if c.estado_contrato in ['Cancelado', 'Vencido'] %}
+                <span class="text-muted small">No facturable</span>
+              {% else %}
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('billing.factura_contrato', id_contrato=c.id_Contrato) }}">
+                  {% if c.estado_contrato == 'Finalizado' %}Ver factura{% else %}Facturar / Cobrar{% endif %}
+                </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">No hay contratos disponibles para facturación.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

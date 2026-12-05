@@ -24,6 +24,65 @@ def calcular_dias_renta(inicio, fin):
         return 1
     return dias
 
+def obtener_rol_usuario(id_usuario):
+    """Retorna 'empleado', 'cliente' o None según el perfil vinculado en BD."""
+    if not id_usuario:
+        return None
+    conexion = get_connection()
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute(
+                "SELECT id_Empleado FROM Empleados WHERE id_Usuario = %s LIMIT 1",
+                (id_usuario,),
+            )
+            if cursor.fetchone() is not None:
+                return "empleado"
+
+            cursor.execute(
+                "SELECT id_Cliente FROM Clientes WHERE id_Usuario = %s LIMIT 1",
+                (id_usuario,),
+            )
+            if cursor.fetchone() is not None:
+                return "cliente"
+            return None
+    finally:
+        conexion.close()
+
+def obtener_nombre_usuario(id_usuario):
+    if not id_usuario:
+        return None
+    conexion = get_connection()
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT CONCAT_WS(' ', primer_Nombre, primer_Apellido) AS nombre
+                  FROM Empleados
+                 WHERE id_Usuario = %s
+                 LIMIT 1
+                """,
+                (id_usuario,),
+            )
+            emp = cursor.fetchone()
+            if emp and emp.get("nombre"):
+                return emp["nombre"]
+
+            cursor.execute(
+                """
+                SELECT CONCAT_WS(' ', primer_Nombre, primer_Apellido) AS nombre
+                  FROM Clientes
+                 WHERE id_Usuario = %s
+                 LIMIT 1
+                """,
+                (id_usuario,),
+            )
+            cli = cursor.fetchone()
+            if cli and cli.get("nombre"):
+                return cli["nombre"]
+            return None
+    finally:
+        conexion.close()
+
 def obtener_cliente(cursor, rtn=None, id_cliente=None):
     sql = """
         SELECT
@@ -53,9 +112,31 @@ def obtener_cliente(cursor, rtn=None, id_cliente=None):
         cursor.execute(sql + " WHERE c.id_Cliente = %s", (id_cliente,))
     return cursor.fetchone()
 
+def obtener_cliente_por_usuario(id_usuario):
+    if not id_usuario:
+        return None
+    conexion = get_connection()
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    c.id_Cliente,
+                    c.rtn,
+                    c.es_Exonerado,
+                    CONCAT_WS(' ', c.primer_Nombre, c.segundo_Nombre,
+                              c.primer_Apellido, c.segundo_Apellido) AS nombre
+                FROM Clientes c
+                WHERE c.id_Usuario = %s
+                LIMIT 1
+                """,
+                (id_usuario,),
+            )
+            return cursor.fetchone()
+    finally:
+        conexion.close()
+
 def obtener_vehiculos_disponibles(cursor, inicio, fin, id_vehiculo=None, categoria=None):
-    # Un vehiculo esta libre si su estado lo permite y NO tiene un contrato
-    # Reservado o Activo cuyas fechas se crucen con [inicio, fin]
     sql = """
         SELECT
             v.id_Vehiculo,
@@ -84,15 +165,15 @@ def obtener_vehiculos_disponibles(cursor, inicio, fin, id_vehiculo=None, categor
         JOIN Sucursales s ON s.id_Sucursal = v.id_Sucursal_Actual
         JOIN Estados_Vehiculo ev ON ev.id_Estado = v.id_Estado
         WHERE ev.nombre_Estado IN ('Disponible', 'En Renta')
-          AND NOT EXISTS (
-              SELECT 1
+            AND NOT EXISTS (
+                SELECT 1
                 FROM Contratos c
                 JOIN Estados_Contrato ec ON ec.id_Estado_Contrato = c.id_Estado_Contrato
-               WHERE c.id_Vehiculo = v.id_Vehiculo
-                 AND ec.nombre_Estado_Contrato IN ('Reservado', 'Activo')
-                 AND c.fecha_Inicio < %s
-                 AND c.fecha_Fin_Estimada > %s
-          )
+                WHERE c.id_Vehiculo = v.id_Vehiculo
+                    AND ec.nombre_Estado_Contrato IN ('Borrador', 'Activo')
+                    AND c.fecha_Inicio < %s
+                    AND c.fecha_Fin_Estimada > %s
+            )
     """
     parametros = [fin, inicio]
     if id_vehiculo is not None:
@@ -173,7 +254,6 @@ def armar_cotizacion(cursor, solicitud):
         "totales": totales,
     }
 
-# --- Funciones que llama router.py ---
 def datos_formulario():
     conexion = get_connection()
     try:
@@ -271,15 +351,32 @@ def abrir_contrato(solicitud, id_usuario):
                 (id_usuario,),
             )
             empleado = cursor.fetchone()
+
+            id_cliente_final = solicitud.id_cliente
             if empleado is None:
-                raise ErrorCotizacion(
-                    "Tu usuario no esta registrado como empleado, asi que no puede abrir contratos."
+                cursor.execute(
+                    "SELECT id_Cliente FROM Clientes WHERE id_Usuario = %s LIMIT 1",
+                    (id_usuario,),
                 )
+                cliente_usr = cursor.fetchone()
+                if cliente_usr is None:
+                    raise ErrorCotizacion(
+                        "Tu usuario no tiene perfil de empleado ni de cliente registrado."
+                    )
+                id_cliente_final = cliente_usr["id_Cliente"]
+                cursor.execute("SELECT id_Empleado FROM Empleados ORDER BY id_Empleado ASC LIMIT 1")
+                emp_ref = cursor.fetchone()
+                id_empleado_final = emp_ref["id_Empleado"] if emp_ref else None
+            else:
+                id_empleado_final = empleado["id_Empleado"]
 
             cursor.execute(
                 "SELECT id_Vehiculo FROM Vehiculos WHERE id_Vehiculo = %s FOR UPDATE",
                 (solicitud.id_vehiculo,),
             )
+
+            if id_cliente_final != solicitud.id_cliente:
+                solicitud.id_cliente = id_cliente_final
 
             cot = armar_cotizacion(cursor, solicitud)
 
@@ -304,8 +401,8 @@ def abrir_contrato(solicitud, id_usuario):
                 ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
-                    empleado["id_Empleado"],
-                    solicitud.id_cliente,
+                    id_empleado_final,
+                    id_cliente_final,
                     cot["cliente"]["id_tarjeta"],
                     solicitud.id_vehiculo,
                     vehiculo["id_Sucursal_Actual"],
@@ -336,6 +433,7 @@ def obtener_contrato(id_contrato):
                 """
                 SELECT
                     ct.id_Contrato,
+                    ct.id_Cliente,
                     ct.fecha_Inicio,
                     ct.fecha_Fin_Estimada,
                     ct.monto_Subtotal,
@@ -357,6 +455,95 @@ def obtener_contrato(id_contrato):
                 (id_contrato,),
             )
             return cursor.fetchone()
+    finally:
+        conexion.close()
+
+def obtener_contrato_edicion(id_contrato):
+    conexion = get_connection()
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    ct.id_Contrato,
+                    ct.id_Estado_Contrato,
+                    ct.id_Sucursal_Devolucion_Prevista,
+                    ct.fecha_Inicio,
+                    ct.fecha_Fin_Estimada,
+                    ct.monto_Subtotal,
+                    ct.deposito_garantia,
+                    ec.nombre_Estado_Contrato AS estado,
+                    CONCAT_WS(' ', cl.primer_Nombre, cl.primer_Apellido) AS cliente,
+                    cl.rtn,
+                    v.placa,
+                    CONCAT_WS(' ', ma.nombre_Marca, mo.nombre_Modelo) AS vehiculo
+                FROM Contratos ct
+                JOIN Estados_Contrato ec ON ec.id_Estado_Contrato = ct.id_Estado_Contrato
+                JOIN Clientes cl ON cl.id_Cliente = ct.id_Cliente
+                JOIN Vehiculos v ON v.id_Vehiculo = ct.id_Vehiculo
+                JOIN Versiones ve ON ve.id_Version = v.id_Version
+                JOIN Modelos mo ON mo.id_Modelo = ve.id_Modelo
+                JOIN Marcas ma ON ma.id_Marca = mo.id_Marca
+                WHERE ct.id_Contrato = %s
+                """,
+                (id_contrato,),
+            )
+            contrato = cursor.fetchone()
+            if contrato is None:
+                return None
+
+            cursor.execute(
+                "SELECT id_Estado_Contrato, nombre_Estado_Contrato FROM Estados_Contrato ORDER BY id_Estado_Contrato"
+            )
+            estados = cursor.fetchall()
+
+            cursor.execute(
+                "SELECT id_Sucursal, nombre_Sucursal FROM Sucursales ORDER BY nombre_Sucursal"
+            )
+            sucursales = cursor.fetchall()
+
+            return {
+                "contrato": contrato,
+                "estados": estados,
+                "sucursales": sucursales,
+            }
+    finally:
+        conexion.close()
+
+def actualizar_contrato_admin(id_contrato, id_estado_contrato, id_sucursal_devolucion):
+    conexion = get_connection()
+    try:
+        conexion.begin()
+        with conexion.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    ct.id_Contrato,
+                    ec.nombre_Estado_Contrato AS estado_actual
+                FROM Contratos ct
+                JOIN Estados_Contrato ec ON ec.id_Estado_Contrato = ct.id_Estado_Contrato
+                WHERE ct.id_Contrato = %s
+                FOR UPDATE
+                """,
+                (id_contrato,),
+            )
+            contrato = cursor.fetchone()
+            if contrato is None:
+                raise ErrorCotizacion("El contrato indicado no existe.")
+
+            if contrato["estado_actual"] == "Finalizado":
+                raise ErrorCotizacion(
+                    "Este contrato ya está Finalizado (facturado/cerrado) y no puede modificarse."
+                )
+
+            cursor.execute(
+                "UPDATE Contratos SET id_Estado_Contrato = %s, id_Sucursal_Devolucion_Prevista = %s WHERE id_Contrato = %s",
+                (id_estado_contrato, id_sucursal_devolucion, id_contrato),
+            )
+        conexion.commit()
+    except Exception:
+        conexion.rollback()
+        raise
     finally:
         conexion.close()
 
@@ -401,8 +588,45 @@ def listar_cotizaciones(estado=None, rtn=None):
     finally:
         conexion.close()
 
+def listar_cotizaciones_cliente(id_cliente, estado=None):
+    conexion = get_connection()
+    try:
+        with conexion.cursor() as cursor:
+            sql = """
+                SELECT
+                    ct.id_Contrato,
+                    ct.fecha_Inicio,
+                    ct.fecha_Fin_Estimada,
+                    ct.fecha_Creacion_Contrato,
+                    ct.monto_Subtotal,
+                    ct.deposito_garantia,
+                    ec.nombre_Estado_Contrato AS estado,
+                    CONCAT_WS(' ', cl.primer_Nombre, cl.segundo_Nombre,
+                              cl.primer_Apellido, cl.segundo_Apellido) AS cliente,
+                    cl.rtn,
+                    v.placa,
+                    CONCAT_WS(' ', ma.nombre_Marca, mo.nombre_Modelo, ve.nombre_Version) AS vehiculo
+                FROM Contratos ct
+                JOIN Estados_Contrato ec ON ec.id_Estado_Contrato = ct.id_Estado_Contrato
+                JOIN Clientes cl ON cl.id_Cliente = ct.id_Cliente
+                JOIN Vehiculos v ON v.id_Vehiculo = ct.id_Vehiculo
+                JOIN Versiones ve ON ve.id_Version = v.id_Version
+                JOIN Modelos mo ON mo.id_Modelo = ve.id_Modelo
+                JOIN Marcas ma ON ma.id_Marca = mo.id_Marca
+                WHERE ct.id_Cliente = %s
+            """
+            parametros = [id_cliente]
+            if estado:
+                sql = sql + " AND ec.nombre_Estado_Contrato = %s"
+                parametros.append(estado.strip())
+
+            sql = sql + " ORDER BY ct.id_Contrato DESC"
+            cursor.execute(sql, parametros)
+            return cursor.fetchall()
+    finally:
+        conexion.close()
+
 def eliminar_cotizacion_borrador(id_contrato):
-    # Elimina una cotizacion solo si esta en estado "Borrador"
     conexion = get_connection()
     try:
         conexion.begin()
