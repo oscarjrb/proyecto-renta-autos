@@ -69,8 +69,3 @@ Cada módulo tiene `router.py` (rutas), `service.py` (consultas SQL), `schemas.p
 | Inspecciones | sí (editar/eliminar) | sí | sí | sí | no |
 | Facturación | sí | sí | sí | sí | ver las suyas y pagar el depósito |
 | Reportes | sí | sí | sí | sí | no |
-
-## Estilos del catálogo (Tailwind)
-
-`catalogo.css` ya está compilado, no hace falta Node para correr el proyecto.
-Solo si cambian clases de Tailwind en el módulo 2: `npm install` y luego `npm run build`.
