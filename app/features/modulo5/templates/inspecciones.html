@@ -1,116 +1,83 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inspecciones</title>
-  <link rel="stylesheet" href="{{ url_for('insp_bp.static', filename='css/inspecciones.css') }}">
-</head>
-<body>
-  {% set siguiente_url = request.full_path if request.query_string else request.path %}
-  {% set sesion_activa = session.get('usuario_id') or session.get('id_usuario') %}
+{% extends 'base_inspecciones.html' %}
+{% block titulo %}Inspecciones{% endblock %}
 
-  <header class="topnav">
-    <div class="topnav-left">
-      <a class="topnav-brand" href="{{ url_for('fleet.pagina_admin') }}">Aethelit</a>
-      <nav class="topnav-links">
-        <a href="{{ url_for('fleet.vista_catalogo') }}">Catálogo</a>
-        <a href="{{ url_for('fleet.pagina_admin') }}">Administración</a>
-        <a href="{{ url_for('modulo4.listado') }}">Cotizaciones</a>
-        <a href="{{ url_for('modulo4.nueva') }}">Nueva Cotización</a>
-        <a href="{{ url_for('costumers.vista_clientes') }}">Clientes</a>
-        <a href="{{ url_for('insp_bp.vista') }}" class="activo">Inspecciones</a>
-        <a href="{{ url_for('billing.index') }}">Facturación</a>
-        <a href="{{ url_for('reportes.vista_reportes') }}">Reportes</a>
-      </nav>
+{% block contenido %}
+<div class="caja">
+  <div class="barra">
+    <div>
+      <h1>Inspecciones</h1>
+      <span>Historial de salidas, llegadas y mantenimientos</span>
     </div>
-    <div class="topnav-user">
-      {% if sesion_activa %}
-        <span class="badge-usuario">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
-        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Cambiar cuenta</a>
-      {% else %}
-        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Iniciar sesión</a>
-      {% endif %}
-    </div>
-  </header>
-
-  <div class="contenedor-mod">
-    <div class="caja">
-      <div class="barra">
-        <div>
-          <h1>Inspecciones</h1>
-          <span>Historial de salidas, llegadas y mantenimientos</span>
-        </div>
-        <a href="{{ url_for('insp_bp.registrar') }}" class="btn">Registrar nueva inspección</a>
-      </div>
-
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          {% for category, message in messages %}
-            <div class="alerta">{{ message }}</div>
-          {% endfor %}
-        {% endif %}
-      {% endwith %}
-
-      <form method="GET" action="{{ url_for('insp_bp.vista') }}" class="filtro-inline">
-        <label for="filtro_tipo">Filtrar por tipo:</label>
-        <select name="tipo" id="filtro_tipo">
-          <option value="TODOS" {% if tipo_filtro == 'TODOS' %}selected{% endif %}>Todos</option>
-          {% for t in tipos %}
-            <option value="{{ t.nombre_Tipo_Inspeccion }}" {% if tipo_filtro == t.nombre_Tipo_Inspeccion %}selected{% endif %}>
-              {{ t.nombre_Tipo_Inspeccion }}
-            </option>
-          {% endfor %}
-        </select>
-      </form>
-
-      <h2>Historial de inspecciones</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Contrato</th>
-            <th>Tipo</th>
-            <th>Empleado</th>
-            <th>Kilometraje</th>
-            <th>Combustible (%)</th>
-            <th>Observaciones</th>
-            <th>Fecha y hora</th>
-            {% if es_admin %}
-              <th>Acciones</th>
-            {% endif %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for ins in inspecciones %}
-            <tr>
-              <td>{{ ins.id_Inspeccion }}</td>
-              <td>Contrato #{{ ins.id_Contrato }}</td>
-              <td>{{ ins.nombre_Tipo_Inspeccion }}</td>
-              <td>{{ ins.nombre_Empleado }}</td>
-              <td>{{ ins.kilometraje }}</td>
-              <td>{{ ins.nivel_Combustible }}%</td>
-              <td>{{ ins.observaciones or 'Sin observaciones' }}</td>
-              <td>{{ ins.fecha_Hora_Inspeccion }}</td>
-              {% if es_admin %}
-                <td>
-                  <a href="{{ url_for('insp_bp.editar', id_inspeccion=ins.id_Inspeccion) }}" class="btn btn-editar">Editar</a>
-                  <form method="POST" action="{{ url_for('insp_bp.eliminar', id_inspeccion=ins.id_Inspeccion) }}" class="form-inline form-eliminar-inspeccion">
-                    <button type="submit" class="btn btn-eliminar">Eliminar</button>
-                  </form>
-                </td>
-              {% endif %}
-            </tr>
-          {% else %}
-            <tr>
-              <td colspan="{{ 9 if es_admin else 8 }}">No hay inspecciones registradas.</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+    <a href="{{ url_for('insp_bp.registrar') }}" class="btn">Registrar nueva inspección</a>
   </div>
 
-  <script src="{{ url_for('insp_bp.static', filename='js/inspecciones.js') }}"></script>
-</body>
-</html>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alerta alerta-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="GET" action="{{ url_for('insp_bp.vista') }}" class="filtro-inline">
+    <label for="filtro_tipo">Filtrar por tipo:</label>
+    <select name="tipo" id="filtro_tipo">
+      <option value="TODOS" {% if tipo_filtro == 'TODOS' %}selected{% endif %}>Todos</option>
+      {% for t in tipos %}
+        <option value="{{ t.nombre_Tipo_Inspeccion }}" {% if tipo_filtro == t.nombre_Tipo_Inspeccion %}selected{% endif %}>
+          {{ t.nombre_Tipo_Inspeccion }}
+        </option>
+      {% endfor %}
+    </select>
+  </form>
+
+  <h2>Historial de inspecciones</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Contrato</th>
+        <th>Tipo</th>
+        <th>Empleado</th>
+        <th>Kilometraje</th>
+        <th>Combustible (%)</th>
+        <th>Observaciones</th>
+        <th>Fecha y hora</th>
+        {% if es_admin %}
+          <th>Acciones</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for ins in inspecciones %}
+        <tr>
+          <td>{{ ins.id_Inspeccion }}</td>
+          <td>Contrato #{{ ins.id_Contrato }}</td>
+          <td>{{ ins.nombre_Tipo_Inspeccion }}</td>
+          <td>{{ ins.nombre_Empleado }}</td>
+          <td>{{ ins.kilometraje }}</td>
+          <td>{{ ins.nivel_Combustible }}%</td>
+          <td>{{ ins.observaciones or 'Sin observaciones' }}</td>
+          <td>{{ ins.fecha_Hora_Inspeccion }}</td>
+          {% if es_admin %}
+            <td>
+              <a href="{{ url_for('insp_bp.editar', id_inspeccion=ins.id_Inspeccion) }}" class="btn btn-editar">Editar</a>
+              <form method="POST" action="{{ url_for('insp_bp.eliminar', id_inspeccion=ins.id_Inspeccion) }}" class="form-inline form-eliminar-inspeccion">
+                <button type="submit" class="btn btn-eliminar">Eliminar</button>
+              </form>
+            </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="{{ 9 if es_admin else 8 }}">No hay inspecciones registradas.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('insp_bp.static', filename='js/inspecciones.js') }}"></script>
+{% endblock %}

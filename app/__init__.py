@@ -5,7 +5,6 @@ from flask_cors import CORS
 from app.core.config import settings
 from app.core.database import fetch_one
 from app.core.docs import spec
-from flask_cors import CORS
 
 from app.features.modulo1.router import auth_bp
 from app.features.modulo2.router import fleet_bp
@@ -17,9 +16,7 @@ from app.features.modulo7.router import rpt_bp
 
 
 def create_app():
-    """Endpoint base del sistema"""
     app = Flask(__name__)
-    CORS(app)
     app.config["DEBUG"] = settings.DEBUG
     app.secret_key = settings.SECRET_KEY
 
@@ -47,6 +44,5 @@ def create_app():
     app.register_blueprint(bill_bp)
     app.register_blueprint(rpt_bp)
 
-    spec.register(app)
-
+    spec.register(app)  # documentación de la API en /apidoc/swagger
     return app

@@ -1,12 +1,8 @@
-"""Schemas de validación para el modulo de administracion de la flota de vehivulos"""
-
 from decimal import Decimal
 from pydantic import BaseModel, Field
 
-# READ VEHICULOS (ADMIN/USERS)
 
 class FlotaQuery(BaseModel):
-    """schema de validacion para la pagina de flota de vehiculos"""
     desde: str | None = None
     hasta: str | None = None
     categoria: str | None = None
@@ -14,8 +10,8 @@ class FlotaQuery(BaseModel):
     limite: int = Field(default=12, ge=1, le=24)
     paso: int = Field(default=0, ge=0)
 
+
 class CardResponse(BaseModel):
-    """Respuesta para la card de cada vehiculo"""
     id_vehiculo: int
     marca: str
     modelo: str
@@ -27,27 +23,21 @@ class CardResponse(BaseModel):
     combustible: str
     disponibilidad: str
     tarifa_diaria: Decimal
-    imagen_url: str | None = None
-    vin: str | None = None
-    color: str | None = None
+
 
 class FlotaResponse(BaseModel):
-    """Respuesta para la pagina de flota de vehiculos"""
     vehiculos: list[CardResponse]
     total: int
 
-#CRUD DE VEHICULOS (ADMIN)
 
 class AdminResumen(BaseModel):
-    """Resumen de datos para el admin"""
     total_vehiculos: int
-    disponibles: int #1
-    rentados: int #2
-    taller: int #3
+    disponibles: int
+    rentados: int
+    taller: int
 
-#que se desplegue un menu con opciones y que me mande el id de cada uno
+
 class AgregarVehiculo(BaseModel):
-    """validar datos para ingresar un vehiculo"""
     id_version: int
     id_sucursal_actual: int
     id_estado: int
@@ -59,8 +49,8 @@ class AgregarVehiculo(BaseModel):
     nivel_combustible_actual: Decimal = Field(default=Decimal("100.00"), ge=0, le=100)
     tarifa_personalizada: Decimal | None = Field(default=None, gt=0)
 
+
 class ActualizarVehiculo(BaseModel):
-    """Validacion para actualizaciones de vehiculo"""
     id_version: int | None = None
     id_sucursal_actual: int | None = None
     id_estado: int | None = None
@@ -72,24 +62,17 @@ class ActualizarVehiculo(BaseModel):
     nivel_combustible_actual: Decimal | None = Field(default=None, ge=0, le=100)
     tarifa_personalizada: Decimal | None = Field(default=None, gt=0)
 
-class VehiculosResponses(BaseModel):
-    """mensaje de retorno al agregar un vehiculo con exito"""
-    codigo: int
-    mensaje: str
-
 
 class OpcionSelect(BaseModel):
-    """Elemento para poblar un select"""
     id: int
     nombre: str
 
 
 class CatalogoSelectResponse(BaseModel):
-    """Respuesta de los catalogos para los selects"""
     opciones: list[OpcionSelect]
 
+
 class AdminVehiculoResponse(BaseModel):
-    """retorna un vehiculo"""
     id_vehiculo: int
     id_version: int
     id_sucursal_actual: int
@@ -112,6 +95,5 @@ class AdminVehiculoResponse(BaseModel):
 
 
 class AdminVehiculosResponse(BaseModel):
-    """Lista de todos los vehiculos"""
     vehiculos: list[AdminVehiculoResponse]
     total: int

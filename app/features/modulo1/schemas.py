@@ -21,7 +21,8 @@ class ClienteRegistroRequest(BaseModel):
     @field_validator("rtn")
     @classmethod
     def validar_rtn(cls, v: str) -> str:
-        limpio = re.sub(r"[^0-9A-Za-z]", "", v).strip()
+        # Quita guiones y espacios
+        limpio = re.sub(r"[^0-9A-Za-z]", "", v)
         if not limpio:
             raise ValueError("El RTN es obligatorio")
         return limpio
@@ -34,9 +35,15 @@ class ClienteRegistroRequest(BaseModel):
             raise ValueError("El género debe ser 'F' o 'M'")
         return val
 
+    @field_validator("primer_Nombre", "primer_Apellido", "telefono", mode="before")
+    @classmethod
+    def quitar_espacios(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
     @field_validator("segundo_Nombre", "segundo_Apellido", mode="before")
     @classmethod
     def vacio_a_none(cls, v):
-        if isinstance(v, str) and v.strip() == "":
-            return None
-        return v.strip() if isinstance(v, str) else v
+        # Un campo opcional vacio se guarda como NULL
+        if isinstance(v, str):
+            return v.strip() or None
+        return v
