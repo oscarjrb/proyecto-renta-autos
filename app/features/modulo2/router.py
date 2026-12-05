@@ -1,6 +1,7 @@
 """Endpoints de gestion de Flota"""
 
-from flask import Blueprint, request, render_template
+from functools import wraps
+from flask import Blueprint, request, render_template, redirect, session
 from spectree import Response
 from app.core.docs import spec
 from app.features.modulo2.schemas import (
@@ -40,6 +41,21 @@ fleet_bp = Blueprint(
     static_folder="templates",
     static_url_path="/static"
 )
+
+def requiere_admin(f):
+    """Se necesita login como admin para acceder a ciertas pantallas"""
+    @wraps(f)
+    def decorador(*args, **kwargs):
+
+        if not session.get("usuario_id"):
+            return redirect("/acceso/login")
+
+        if session.get("rol") not in ("admin", "gerente"):
+            return redirect("/fleet/catalogo")
+
+        return f(*args, **kwargs)
+
+    return decorador
 
 @fleet_bp.get("/catalogo")
 def vista_catalogo():
@@ -173,6 +189,7 @@ def listar_estados_vehiculo():
 # PAGINA DE ADMINISTRACION
 
 @fleet_bp.get("/admin")
+@requiere_admin
 def pagina_admin():
     """pagina web para admin flota"""
     return render_template("catalogo_admin.html")

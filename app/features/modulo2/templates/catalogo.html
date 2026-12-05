@@ -34,9 +34,15 @@
     <div style="display:flex; align-items:center; gap:10px;">
       {% if sesion_activa %}
         <span style="background:#f8f9fa; color:#212529; font-size:12px; font-weight:700; padding:4px 10px; border-radius:6px;">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
-        <a href="{{ url_for('auth.vista_login', next=siguiente_url) }}" style="background:#198754; color:#fff; font-size:14px; padding:6px 16px; border-radius:999px; text-decoration:none;">Cambiar cuenta</a>
+        <a  href="{{ url_for('auth.vista_login', next=siguiente_url) }}" 
+          class="inline-block bg-[#0d6efd] hover:bg-[#5398ff] text-white text-sm py-1.5 px-4 rounded-full no-underline transition-colors">
+          Cambiar cuenta
+        </a>
       {% else %}
-        <a href="{{ url_for('auth.vista_login', next=siguiente_url) }}" style="background:#198754; color:#fff; font-size:14px; padding:6px 16px; border-radius:999px; text-decoration:none;">Iniciar sesión</a>
+        <a  href="{{ url_for('auth.vista_login', next=siguiente_url) }}" 
+          class="inline-block bg-[#0d6efd] hover:bg-[#5398ff] text-white text-sm py-1.5 px-4 rounded-full no-underline transition-colors">
+          Iniciar Sesion
+        </a>
       {% endif %}
     </div>
   </header>

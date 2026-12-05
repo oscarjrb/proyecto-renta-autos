@@ -1,6 +1,6 @@
 """Archivo principal del app aqui se crea la instancia Flask que utilizaremos"""
 
-from flask import Flask
+from flask import Flask, render_template
 from flask_cors import CORS
 from app.core.config import settings
 from app.core.database import fetch_one
@@ -26,7 +26,7 @@ def create_app():
     @app.get("/")
     @spec.validate(tags=["Sistema"])
     def root():
-        return {"message": f"Bienvenido a {settings.APP_NAME}"}
+        return render_template("landing.html")
 
     @app.get("/health")
     @spec.validate(tags=["Sistema"])

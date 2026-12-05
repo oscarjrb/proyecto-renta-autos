@@ -213,6 +213,7 @@ $("nuevoVehiculo").addEventListener("click", () => abrirVehiculo());
 $("nuevoMantenimiento").addEventListener("click", () => {
     $("formMantenimiento").reset();
     $("errorMantenimiento").textContent = "";
+    $("fechaServicio").min = new Date().toISOString().split("T")[0];
     $("modalMantenimiento").showModal();
 });
 
@@ -220,7 +221,7 @@ $("formMantenimiento").addEventListener("submit", async e => {
     e.preventDefault();
 
     try {
-        // La fecha es solo simulada: no se envía
+
         await peticion(
             `/admin/vehiculos/${$("vehiculoMantenimiento").value}/mantenimiento`,
             "PATCH"
