@@ -47,7 +47,7 @@
             <td>
               Alquiler ({{ cot.dias }} día{{ 's' if cot.dias != 1 }} × L. {{ '%.2f'|format(cot.vehiculo.tarifa_dia) }})
             </td>
-            <td class="text-end">L. {{ '%.2f'|format(cot.totales.alquiler) }}</td>
+            <td class="text-end">L. {{ '%.2f'|format(cot.totales.subtotal) }}</td>
           </tr>
           <tr class="fw-semibold">
             <td>Subtotal</td>

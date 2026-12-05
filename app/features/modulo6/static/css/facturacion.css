@@ -1,0 +1,22 @@
+@media print {
+  nav,
+  .no-imprimir,
+  .alert,
+  .btn {
+    display: none !important;
+  }
+  main.container {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .col-comprobante {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+  .card {
+    border: 1px solid #ccc !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

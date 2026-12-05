@@ -1,19 +1,21 @@
-"""Leer .env y crear un objeto con esa info, que pueda usarse en toda el app"""
-
+# Lee el archivo .env y deja la configuración en el objeto settings
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
+
 class Settings(BaseSettings):
-    """Leyendo el .env"""
-    APP_NAME: str = "Mi Proyecto"
+    APP_NAME: str = "Aethelit Rent a Car"
     DEBUG: bool = False
-    SECRET_KEY: str = "clave-desarrollo-aethelit"
+    SECRET_KEY: str  # obligatoria, va en el .env
 
-    DB_HOST: str = "localhost"
+    DB_HOST: str
     DB_PORT: int = 3306
-    DB_NAME: str = "aethelit_db"
-    DB_USER: str = "root"
-    DB_PASSWORD: str = "12345"
+    DB_NAME: str
+    DB_USER: str
+    DB_PASSWORD: str
 
-    model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(env_file=ENV_PATH, env_file_encoding="utf-8", extra="ignore")
+
 
 settings = Settings()

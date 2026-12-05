@@ -4,135 +4,128 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reportes Gerenciales y Rentabilidad</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #f4f6f9; color: #1e293b; padding: 24px; }
-    .container { max-width: 1120px; margin: 0 auto; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-    .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
-    .field { display: flex; flex-direction: column; gap: 4px; }
-    .field label { font-size: 0.8rem; color: #64748b; }
-    .field input, .field select { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
-    .btn { padding: 8px 16px; background: #1e293b; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi-label { font-size: 0.8rem; color: #64748b; }
-    .kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    h2 { font-size: 1rem; margin-bottom: 10px; }
-    .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f1f5f9; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #f1f5f9; }
-    th { color: #64748b; font-size: 0.8rem; }
-    .empty { text-align: center; color: #94a3b8; padding: 14px 0; }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('reportes.static', filename='css/reportes.css') }}" />
 </head>
 <body>
-  <div class="container">
-    <h1 style="margin-bottom: 16px;">Reportes Gerenciales y Rentabilidad</h1>
+  {% include '_navbar.html' %}
 
-    <form class="card filters" method="get" action="{{ url_for('reportes.vista_reportes') }}">
-      <div class="field">
-        <label for="desde">Desde</label>
-        <input type="date" id="desde" name="desde" value="{{ reporte.fecha_inicio.isoformat() }}" required />
-      </div>
-      <div class="field">
-        <label for="hasta">Hasta</label>
-        <input type="date" id="hasta" name="hasta" value="{{ reporte.fecha_fin.isoformat() }}" required />
-      </div>
-      <div class="field">
-        <label for="categoria">Categoria</label>
-        <select id="categoria" name="categoria">
-          <option value="Todas" {% if reporte.categoria_seleccionada == 'Todas' %}selected{% endif %}>Todas</option>
-          {% for cat in reporte.categorias_disponibles %}
-            <option value="{{ cat }}" {% if reporte.categoria_seleccionada == cat %}selected{% endif %}>{{ cat }}</option>
+  <div class="contenedor-mod">
+    <div class="container">
+      <h1 class="titulo-reportes">Reportes Gerenciales y Rentabilidad</h1>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alerta alerta-{{ category }}">{{ message }}</div>
           {% endfor %}
-        </select>
-      </div>
-      <button type="submit" class="btn">Filtrar</button>
-    </form>
+        {% endif %}
+      {% endwith %}
 
-    <div class="kpis">
-      <div class="card">
-        <div class="kpi-label">Tasa de utilizacion</div>
-        <div class="kpi-value">{{ reporte.tasa_utilizacion }}%</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Dias alquilados</div>
-        <div class="kpi-value">{{ reporte.dias_alquilados }}</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Ingresos totales</div>
-        <div class="kpi-value">{{ "%.2f"|format(reporte.ingresos_totales) }}</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Retornos vencidos</div>
-        <div class="kpi-value">{{ reporte.retornos_vencidos }}</div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h2>Desglose de ingresos</h2>
-        <div class="row"><span>Renta base</span><strong>{{ "%.2f"|format(reporte.desglose_ingresos.renta_base) }}</strong></div>
-        <div class="row"><span>Penalizaciones</span><strong>{{ "%.2f"|format(reporte.desglose_ingresos.penalizaciones) }}</strong></div>
-      </div>
-
-      <div class="card">
-        <h2>Ingresos por categoria</h2>
-        <table>
-          <thead><tr><th>Categoria</th><th>Dias</th><th>Ingresos</th></tr></thead>
-          <tbody>
-            {% for item in reporte.ingresos_por_categoria %}
-              <tr>
-                <td>{{ item.categoria }}</td>
-                <td>{{ item.dias }}</td>
-                <td>{{ "%.2f"|format(item.ingresos) }}</td>
-              </tr>
-            {% else %}
-              <tr><td colspan="3" class="empty">Sin datos para mostrar</td></tr>
+      <form class="card filters" method="get" action="{{ url_for('reportes.vista_reportes') }}">
+        <div class="field">
+          <label for="desde">Desde</label>
+          <input type="date" id="desde" name="desde" value="{{ reporte.fecha_inicio.isoformat() }}" required />
+        </div>
+        <div class="field">
+          <label for="hasta">Hasta</label>
+          <input type="date" id="hasta" name="hasta" value="{{ reporte.fecha_fin.isoformat() }}" required />
+        </div>
+        <div class="field">
+          <label for="categoria">Categoría</label>
+          <select id="categoria" name="categoria">
+            <option value="Todas" {% if reporte.categoria_seleccionada == 'Todas' %}selected{% endif %}>Todas</option>
+            {% for cat in reporte.categorias_disponibles %}
+              <option value="{{ cat }}" {% if reporte.categoria_seleccionada == cat %}selected{% endif %}>{{ cat }}</option>
             {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
+          </select>
+        </div>
+        <button type="submit" class="btn">Filtrar</button>
+      </form>
 
-    <div class="grid-2">
-      <div class="card">
-        <h2>Utilizacion por vehiculo</h2>
-        <table>
-          <thead><tr><th>Vehiculo</th><th>Dias</th><th>Ocupacion</th><th>Ingresos</th></tr></thead>
-          <tbody>
-            {% for item in reporte.utilizacion_por_vehiculo %}
-              <tr>
-                <td>{{ item.vehiculo }}</td>
-                <td>{{ item.dias }}</td>
-                <td>{{ item.ocupacion }}%</td>
-                <td>{{ "%.2f"|format(item.ingresos) }}</td>
-              </tr>
-            {% else %}
-              <tr><td colspan="4" class="empty">Sin datos para mostrar</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
+      <div class="kpis">
+        <div class="card">
+          <div class="kpi-label">Tasa de utilización</div>
+          <div class="kpi-value">{{ reporte.tasa_utilizacion }}%</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Días alquilados</div>
+          <div class="kpi-value">{{ reporte.dias_alquilados }}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Ingresos totales</div>
+          <div class="kpi-value">L. {{ "%.2f"|format(reporte.ingresos_totales) }}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Retornos vencidos</div>
+          <div class="kpi-value">{{ reporte.retornos_vencidos }}</div>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>Retornos vencidos pendientes</h2>
-        <table>
-          <thead><tr><th>Contrato</th><th>Vehiculo</th><th>Cliente</th><th>Retraso</th></tr></thead>
-          <tbody>
-            {% for item in reporte.retornos_vencidos_detalle %}
-              <tr>
-                <td>#{{ item.contrato }}</td>
-                <td>{{ item.vehiculo }}</td>
-                <td>{{ item.cliente }}</td>
-                <td>{{ item.retraso }}</td>
-              </tr>
-            {% else %}
-              <tr><td colspan="4" class="empty">Sin datos para mostrar</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Desglose de ingresos</h2>
+          <div class="row"><span>Renta base</span><strong>L. {{ "%.2f"|format(reporte.desglose_ingresos.renta_base) }}</strong></div>
+          <div class="row"><span>Penalizaciones</span><strong>L. {{ "%.2f"|format(reporte.desglose_ingresos.penalizaciones) }}</strong></div>
+        </div>
+
+        <div class="card">
+          <h2>Ingresos por categoría</h2>
+          <table>
+            <thead><tr><th>Categoría</th><th>Días</th><th>Ingresos</th></tr></thead>
+            <tbody>
+              {% for item in reporte.ingresos_por_categoria %}
+                <tr>
+                  <td>{{ item.categoria }}</td>
+                  <td>{{ item.dias }}</td>
+                  <td>L. {{ "%.2f"|format(item.ingresos) }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="3" class="empty">Sin datos para mostrar</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Utilización por vehículo</h2>
+          <table>
+            <thead><tr><th>Vehículo</th><th>Días</th><th>Ocupación</th><th>Ingresos</th></tr></thead>
+            <tbody>
+              {% for item in reporte.utilizacion_por_vehiculo %}
+                <tr>
+                  <td>{{ item.vehiculo }}</td>
+                  <td>{{ item.dias }}</td>
+                  <td>{{ item.ocupacion }}%</td>
+                  <td>L. {{ "%.2f"|format(item.ingresos) }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="empty">Sin datos para mostrar</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Retornos vencidos pendientes</h2>
+          <table>
+            <thead><tr><th>Contrato</th><th>Vehículo</th><th>Cliente</th><th>Retraso</th></tr></thead>
+            <tbody>
+              {% for item in reporte.retornos_vencidos_detalle %}
+                <tr>
+                  <td>#{{ item.contrato }}</td>
+                  <td>{{ item.vehiculo }}</td>
+                  <td>{{ item.cliente }}</td>
+                  <td>{{ item.retraso }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="empty">Sin datos para mostrar</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

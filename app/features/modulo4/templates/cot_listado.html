@@ -21,6 +21,7 @@
           <option value="Borrador" {% if estado_filtro == 'Borrador' %}selected{% endif %}>Borrador (Cotización)</option>
           <option value="Activo" {% if estado_filtro == 'Activo' %}selected{% endif %}>Activo</option>
           <option value="Finalizado" {% if estado_filtro == 'Finalizado' %}selected{% endif %}>Finalizado</option>
+          <option value="Vencido" {% if estado_filtro == 'Vencido' %}selected{% endif %}>Vencido</option>
           <option value="Cancelado" {% if estado_filtro == 'Cancelado' %}selected{% endif %}>Cancelado</option>
         </select>
       </div>
@@ -77,7 +78,36 @@
             </td>
             <td class="text-end">
               <div class="d-inline-flex gap-1">
-                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('modulo4.ver_contrato', id_contrato=item.id_Contrato) }}">Ver</a>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary btn-modal-detalle"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalDetalleContrato"
+                        data-url-factura="{{ url_for('billing.factura_contrato', id_contrato=item.id_Contrato) }}"
+                        data-id="{{ item.id_Contrato }}"
+                        data-cliente="{{ item.cliente }}"
+                        data-rtn="{{ item.rtn }}"
+                        data-vehiculo="{{ item.vehiculo }}"
+                        data-placa="{{ item.placa }}"
+                        data-inicio="{{ item.fecha_Inicio.strftime('%d/%m/%Y %H:%M') }}"
+                        data-fin="{{ item.fecha_Fin_Estimada.strftime('%d/%m/%Y %H:%M') }}"
+                        data-subtotal="{{ '%.2f'|format(item.monto_Subtotal) }}"
+                        data-deposito="{{ '%.2f'|format(item.deposito_garantia or 0) }}"
+                        data-estado="{{ item.estado }}">
+                  Ver
+                </button>
+
+                {% if item.estado not in ['Finalizado', 'Vencido', 'Cancelado'] %}
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary btn-modal-editar"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalEditarContrato"
+                        data-url-editar="{{ url_for('modulo4.editar_contrato', id_contrato=item.id_Contrato) }}"
+                        data-id="{{ item.id_Contrato }}"
+                        data-resumen="{{ item.cliente }} | RTN {{ item.rtn }} | {{ item.vehiculo }} ({{ item.placa }})">
+                  Editar
+                </button>
+                {% endif %}
+
                 {% if item.estado == 'Borrador' %}
                 <form method="post" action="{{ url_for('modulo4.eliminar_cotizacion', id_contrato=item.id_Contrato) }}"
                       onsubmit="return confirm('¿Eliminar la cotización #{{ item.id_Contrato }}?');">
@@ -97,4 +127,49 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="modalDetalleContrato" tabindex="-1" aria-labelledby="modalDetalleTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modalDetalleTitulo">Contrato #<span id="detId"></span></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <span class="badge bg-info text-dark" id="detEstado"></span>
+        </div>
+        <p class="mb-1"><strong>Cliente:</strong> <span id="detCliente"></span> | RTN <span id="detRtn"></span></p>
+        <p class="mb-1"><strong>Vehículo:</strong> <span id="detVehiculo"></span> | Placa <span id="detPlaca"></span></p>
+        <p class="mb-1"><strong>Periodo:</strong> Del <span id="detInicio"></span> al <span id="detFin"></span></p>
+        <p class="mb-0"><strong>Montos:</strong> Subtotal L. <span id="detSubtotal"></span> · Depósito L. <span id="detDeposito"></span></p>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <a id="detLinkFactura" class="btn btn-outline-success btn-sm" href="#">Factura legal (CAI / SAR)</a>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalEditarContrato" tabindex="-1" aria-labelledby="modalEditarTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title h5 mb-0" id="modalEditarTitulo">Gestionar contrato #<span id="editModalId"></span></h2>
+          <div class="text-muted small" id="editModalResumen"></div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" id="editModalBody">
+        <div class="text-center py-4 text-muted">Cargando opciones del contrato...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('modulo4.static', filename='js/cotizaciones_listado.js') }}"></script>
 {% endblock %}

@@ -1,29 +1,31 @@
 from datetime import date
-from flask import Blueprint, render_template, request
-from .schemas import ReporteFiltros
+from flask import Blueprint, flash, render_template, request
+from app.core.sesion import STAFF, requiere_rol
 from .service import generar_reporte
 
-rpt_bp = Blueprint(
-    "reportes",
-    __name__,
-    url_prefix="/reportes",
-    template_folder="templates",
-)
+rpt_bp = Blueprint("reportes", __name__, url_prefix="/reportes", template_folder="templates", static_folder="static")
+
+
+@rpt_bp.before_request
+def revisar_permisos():
+    return requiere_rol(STAFF)
 
 
 @rpt_bp.get("/")
-@rpt_bp.get("/dashboard")
-@rpt_bp.get("/vista")
 def vista_reportes():
+    # Por defecto se muestra el mes actual
     hoy = date.today()
-    desde = request.args.get("desde") or hoy.replace(day=1).isoformat()
-    hasta = request.args.get("hasta") or hoy.isoformat()
-    categoria = request.args.get("categoria") or "Todas"
+    desde, hasta = hoy.replace(day=1), hoy
+    categoria = (request.args.get("categoria") or "Todas").strip()
+    try:
+        if request.args.get("desde"):
+            desde = date.fromisoformat(request.args["desde"])
+        if request.args.get("hasta"):
+            hasta = date.fromisoformat(request.args["hasta"])
+        if hasta < desde:
+            raise ValueError("la fecha 'Hasta' no puede ser anterior a 'Desde'")
+    except ValueError as exc:
+        flash(f"Filtros inválidos ({exc}). Se muestran los datos del mes actual.", "warning")
+        desde, hasta = hoy.replace(day=1), hoy
 
-    filtros = ReporteFiltros(
-        fecha_inicio=date.fromisoformat(desde),
-        fecha_fin=date.fromisoformat(hasta),
-        categoria=categoria,
-    )
-    reporte = generar_reporte(filtros.fecha_inicio, filtros.fecha_fin, filtros.categoria)
-    return render_template("reportes.html", reporte=reporte)
+    return render_template("reportes.html", reporte=generar_reporte(desde, hasta, categoria))

@@ -1,129 +1,66 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registrar Inspección</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f6f8;
-      color: #222;
-      margin: 0;
-      padding: 24px;
-    }
-    .caja {
-      max-width: 650px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 22px;
-      border-radius: 8px;
-      border: 1px solid #ddd;
-    }
-    .fila {
-      margin-bottom: 14px;
-    }
-    label {
-      display: block;
-      margin-bottom: 5px;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    select, input, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      font-size: 14px;
-      box-sizing: border-box;
-      font-family: inherit;
-    }
-    .btn {
-      display: inline-block;
-      padding: 9px 15px;
-      background-color: #2563eb;
-      color: #fff;
-      text-decoration: none;
-      border: none;
-      border-radius: 5px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn-secundario {
-      background-color: #e5e7eb;
-      color: #111;
-      margin-left: 8px;
-    }
-    .alerta {
-      padding: 10px 12px;
-      background-color: #fef3c7;
-      border-left: 4px solid #d97706;
-      margin-bottom: 14px;
-      border-radius: 4px;
-    }
-  </style>
-</head>
-<body>
-  <div class="caja">
-    <h1>Registrar nueva inspección</h1>
+{% extends 'base_inspecciones.html' %}
+{% block titulo %}Registrar Inspección{% endblock %}
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alerta">{{ message }}</div>
+{% block contenido %}
+<div class="caja-form">
+  <h1>Registrar nueva inspección</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alerta alerta-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('insp_bp.registrar') }}">
+    <div class="fila">
+      <label for="id_Contrato">Contrato:</label>
+      <select name="id_Contrato" id="id_Contrato" required>
+        <option value="" disabled selected>Seleccione el contrato correspondiente a la inspección</option>
+        {% for c in contratos %}
+          <option value="{{ c.id_Contrato }}">Contrato #{{ c.id_Contrato }}</option>
         {% endfor %}
-      {% endif %}
-    {% endwith %}
+      </select>
+    </div>
 
-    <form method="POST" action="{{ url_for('insp_bp.registrar') }}">
-      <div class="fila">
-        <label for="id_Contrato">Contrato:</label>
-        <select name="id_Contrato" id="id_Contrato" required>
-          <option value="" disabled selected>Seleccione el contrato correspondiente a la inspección</option>
-          {% for c in contratos %}
-            <option value="{{ c.id_Contrato }}">Contrato #{{ c.id_Contrato }}</option>
-          {% endfor %}
-        </select>
-      </div>
+    <div class="fila">
+      <label for="id_Tipo_Inspeccion">Tipo de Inspección:</label>
+      <select name="id_Tipo_Inspeccion" id="id_Tipo_Inspeccion" required>
+        <option value="" disabled selected>Seleccione el tipo de inspección</option>
+        {% for t in tipos %}
+          <option value="{{ t.id_Tipo_Inspeccion }}">{{ t.nombre_Tipo_Inspeccion }}</option>
+        {% endfor %}
+      </select>
+    </div>
 
-      <div class="fila">
-        <label for="id_Tipo_Inspeccion">Tipo de Inspección:</label>
-        <select name="id_Tipo_Inspeccion" id="id_Tipo_Inspeccion" required>
-          <option value="" disabled selected>Seleccione el tipo de inspección</option>
-          {% for t in tipos %}
-            <option value="{{ t.id_Tipo_Inspeccion }}">{{ t.nombre_Tipo_Inspeccion }}</option>
-          {% endfor %}
-        </select>
-      </div>
+    <div class="fila">
+      <label for="id_Empleado">Empleado:</label>
+      <select name="id_Empleado" id="id_Empleado" required>
+        <option value="" disabled selected>Seleccione el empleado</option>
+        {% for e in empleados %}
+          <option value="{{ e.id_Empleado }}">{{ e.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
 
-      <div class="fila">
-        <label for="id_Empleado">Empleado:</label>
-        <select name="id_Empleado" id="id_Empleado" required>
-          <option value="" disabled selected>Seleccione el empleado</option>
-          {% for e in empleados %}
-            <option value="{{ e.id_Empleado }}">{{ e.nombre }}</option>
-          {% endfor %}
-        </select>
-      </div>
+    <div class="fila">
+      <label for="kilometraje">Kilometraje:</label>
+      <input id="kilometraje" name="kilometraje" type="number" min="0" step="0.01" required>
+    </div>
 
-      <div class="fila">
-        <label for="kilometraje">Kilometraje:</label>
-        <input id="kilometraje" name="kilometraje" type="number" min="0" step="0.01" required>
-      </div>
+    <div class="fila">
+      <label for="nivel_Combustible">Nivel de combustible (%):</label>
+      <input id="nivel_Combustible" name="nivel_Combustible" type="number" min="0" max="100" step="0.01" required>
+    </div>
 
-      <div class="fila">
-        <label for="nivel_Combustible">Nivel de combustible (%):</label>
-        <input id="nivel_Combustible" name="nivel_Combustible" type="number" min="0" max="100" step="0.01" required>
-      </div>
+    <div class="fila">
+      <label for="observaciones">Observaciones:</label>
+      <textarea id="observaciones" name="observaciones" rows="3" placeholder="Escriba las observaciones..."></textarea>
+    </div>
 
-      <div class="fila">
-        <label for="observaciones">Observaciones:</label>
-        <textarea id="observaciones" name="observaciones" rows="3" placeholder="Escriba las observaciones..."></textarea>
-      </div>
-
-      <button type="submit" class="btn">Registrar</button>
-      <a href="{{ url_for('insp_bp.vista') }}" class="btn btn-secundario">Volver al historial</a>
-    </form>
-  </div>
-</body>
-</html>
+    <button type="submit" class="btn">Registrar</button>
+    <a href="{{ url_for('insp_bp.vista') }}" class="btn btn-secundario">Volver al historial</a>
+  </form>
+</div>
+{% endblock %}

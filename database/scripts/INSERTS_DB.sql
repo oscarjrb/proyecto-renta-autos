@@ -1,267 +1,149 @@
 USE aethelit_db;
 
--- 1. Catálogos base sin dependencias
-INSERT INTO Departamentos (nombre_Departamento) VALUES
-('Francisco Morazán'),
-('Cortés'),
-('Atlántida'),
-('Comayagua'),
-('Choluteca');
-
-INSERT INTO Marcas (nombre_Marca) VALUES
-('Toyota'),
-('Hyundai'),
-('Kia'),
-('Nissan'),
-('Ford');
-
-INSERT INTO Categorias_Presupuesto (nombre_Gama, descripcion, monto_garantia) VALUES
-('Económica', 'Vehículos compactos de bajo consumo para uso diario', 3000.00),
-('Intermedia', 'Sedanes y SUV ligeros con mayor confort y espacio', 5000.00),
-('Ejecutiva', 'Vehículos de gama alta y mayor equipamiento', 8000.00),
-('Todoterreno', 'Unidades 4x4 preparadas para rutas exigentes', 7000.00),
-('Comercial', 'Vehículos utilitarios para carga o transporte grupal', 6000.00);
-
-INSERT INTO Categorias_Vehiculo (nombre_Categoria_Vehiculo, descripcion) VALUES
-('Sedán', 'Automóvil de turismo con cabina cerrada'),
-('Pickup', 'Vehículo con cabina y área de carga descubierta'),
-('SUV', 'Vehículo utilitario deportivo de mayor altura'),
-('Hatchback', 'Vehículo compacto con portón trasero'),
-('Furgoneta', 'Vehículo de carga o transporte de pasajeros');
-
-INSERT INTO Tipos_Transmision (nombre_Transmision) VALUES
-('Manual'),
-('Automática'),
-('CVT');
-
-INSERT INTO Tipos_Combustible (nombre_Combustible) VALUES
-('Gasolina'),
-('Diésel'),
-('Híbrido'),
-('Eléctrico');
-
-INSERT INTO Estados_Vehiculo (nombre_Estado) VALUES
-('Disponible'),
-('En Renta'),
-('Mantenimiento'),
-('Reservado'),
-('Inactivo');
-
-INSERT INTO Roles (nombre_Rol) VALUES
-('Super Admin'),
-('Admin'),
-('Empleado'),
-('Cliente');
-
-INSERT INTO Estados_Usuario (nombre_Estado) VALUES
-('Activo'),
-('Inactivo'),
-('Bloqueado'),
-('Pendiente');
-
-INSERT INTO Tipos_Empleado (nombre_Tipo_Empleado, descripcion) VALUES
-('Administrador', 'Gestión general de operaciones y personal'),
-('Agente de Renta', 'Atención al cliente, contratos y entrega de unidades'),
-('Inspector', 'Revisión física y registro de condiciones del vehículo'),
-('Contador', 'Control de facturación, pagos y registros fiscales');
-
-INSERT INTO Estados_Empleado (nombre_Estado_Empleado, descripcion) VALUES
-('Activo', 'Empleado laborando con normalidad'),
-('Vacaciones', 'Ausente por período vacacional'),
-('Suspendido', 'Temporalmente inhabilitado de funciones'),
-('Inactivo', 'Baja laboral o contrato finalizado');
-
-INSERT INTO Tipos_Adquisicion (nombre_Tipo_Adquisicion, descripcion) VALUES
-('Compra Directa', 'Adquisición de contado o crédito a concesionario o proveedor'),
-('Arrendamiento Financiero', 'Incorporación de flota mediante leasing'),
-('Subasta', 'Compra de unidades en subasta autorizada');
-
-INSERT INTO Proveedores (nombre_Proveedor, rtn_Proveedor, telefono, correo, direccion) VALUES
-('Corporación Flores Automotriz', '08019001123456', '+504 2235-1020', 'ventas@floresauto.hn', 'Bulevar Suyapa, Tegucigalpa'),
-('Grupo Q Honduras', '05019002654321', '+504 2550-4410', 'flotas@grupoqhonduras.hn', 'Bulevar del Norte, San Pedro Sula'),
-('Importadora del Valle', '08019003987654', '+504 2232-7788', 'contacto@importadoravalle.hn', 'Colonia Palmira, Tegucigalpa'),
-('Auto Repuestos y Flotas del Norte', '05019004112233', '+504 2552-8899', 'administracion@flotasnorte.hn', 'Barrio Los Andes, San Pedro Sula'),
-('Centro Automotriz Atlántida', '01019005556677', '+504 2443-2211', 'ventas@autoceiba.hn', 'Avenida San Isidro, La Ceiba');
-
-INSERT INTO Tipos_Cliente (nombre_Tipo, descripcion, porcentaje_Descuento) VALUES
-('Particular', 'Cliente individual sin convenio corporativo', 0.00),
-('Corporativo', 'Empresa con convenio o volumen recurrente de renta', 10.00),
-('Frecuente', 'Cliente habitual con historial de alquileres', 5.00),
-('Diplomático / Exonerado', 'Entidad o persona con exoneración fiscal vigente', 0.00);
-
-INSERT INTO Estados_Cliente (nombre_Estado, descripcion) VALUES
-('Activo', 'Habilitado para realizar contratos de renta'),
-('Suspendido', 'Restringido temporalmente por incidencia o revisión'),
-('Lista Negra', 'Inhabilitado por incumplimiento grave o daños'),
-('Inactivo', 'Sin actividad reciente');
-
-INSERT INTO Categorias_Licencia (nombre_Categoria, descripcion) VALUES
-('Liviana Particular', 'Autoriza conducción de automóviles y camionetas livianas'),
-('Liviana Comercial', 'Autoriza vehículos livianos para transporte o carga ligera'),
-('Pesada', 'Autoriza vehículos de mayor tonelaje o capacidad');
-
-INSERT INTO Bancos_Emisores (nombre_Banco) VALUES
-('Banco Atlántida'),
-('BAC Credomatic'),
-('Ficohsa'),
-('Banco de Occidente'),
-('Banpaís');
-
-INSERT INTO Marcas_Tarjeta (nombre_Marca_Tarjeta) VALUES
-('Visa'),
-('Mastercard'),
-('American Express');
-
-INSERT INTO Tipos_Tarjeta (nombre_Tipo_Tarjeta, descripcion) VALUES
-('Crédito', 'Tarjeta con línea de crédito rotativa'),
-('Débito', 'Tarjeta vinculada directamente a cuenta de ahorros o cheques');
-
-INSERT INTO Estados_Contrato (nombre_Estado_Contrato, descripcion) VALUES
-('Borrador', 'Contrato en preparación antes de la entrega'),
-('Activo', 'Vehículo entregado y contrato en curso'),
-('Finalizado', 'Vehículo devuelto y contrato cerrado'),
-('Cancelado', 'Contrato anulado antes de iniciar'),
-('Vencido', 'Plazo estimado superado sin devolución registrada');
-
-INSERT INTO Metodos_Pago (nombre_Metodo_Pago, descripcion) VALUES
-('Efectivo', 'Pago en moneda local en caja'),
-('Tarjeta de Crédito', 'Cargo procesado mediante pasarela o POS con tarjeta de crédito'),
-('Tarjeta de Débito', 'Cargo procesado mediante pasarela o POS con tarjeta de débito'),
-('Transferencia Bancaria', 'Transferencia interbancaria o ACH verificada');
-
-INSERT INTO Tipos_Inspeccion (nombre_Tipo_Inspeccion, descripcion) VALUES
-('Entrega', 'Inspección inicial al entregar el vehículo al cliente'),
-('Devolución', 'Inspección final al recibir el vehículo al concluir la renta');
-
--- 2. Ubicaciones y sucursales
-INSERT INTO Ciudades (id_Departamento, nombre_Ciudad) VALUES
-(1, 'Tegucigalpa'),
-(2, 'San Pedro Sula'),
-(2, 'Choloma'),
-(3, 'La Ceiba'),
-(4, 'Comayagua');
-
-INSERT INTO Sucursales (id_Ciudad, nombre_Sucursal, direccion, telefono, capacidad_Maxima_Autos, autos_actuales) VALUES
-(1, 'Sucursal Morazán', 'Bulevar Morazán, Frente a Centro Comercial, Tegucigalpa', '+504 2221-3344', 35, 3),
-(2, 'Sucursal Aeropuerto SPS', 'Carretera al Aeropuerto Ramón Villeda Morales, San Pedro Sula', '+504 2557-9010', 40, 1),
-(3, 'Sucursal Choloma', 'Bulevar del Norte Km 18, Choloma', '+504 2669-1122', 20, 0),
-(4, 'Sucursal La Ceiba', 'Bulevar 15 de Septiembre, La Ceiba', '+504 2440-5566', 25, 1),
-(5, 'Sucursal Comayagua', 'Salida hacia Tegucigalpa, Barrio Torondón, Comayagua', '+504 2772-4433', 20, 0);
-
--- 3. Modelos, versiones y vehículos
-INSERT INTO Modelos (id_Marca, nombre_Modelo, tipo_Carroceria) VALUES
-(1, 'Yaris', 'Sedán'),
-(1, 'Hilux', 'Pickup'),
-(2, 'Tucson', 'SUV'),
-(3, 'Rio', 'Sedán'),
-(5, 'Ranger', 'Pickup');
-
-INSERT INTO Versiones (id_Modelo, id_Categoria_Presupuesto, id_Categoria_Vehiculo, nombre_Version, anio, id_Transmision, id_Combustible, numero_Puertas, capacidad_Pasajeros, tarifa_Diaria) VALUES
-(1, 1, 1, 'XLE', 2024, 2, 1, 4, 5, 1150.00),
-(2, 4, 2, 'SR 4x4', 2025, 1, 2, 4, 5, 2200.00),
-(3, 2, 3, 'GLS', 2024, 2, 1, 5, 5, 1650.00),
-(4, 1, 1, 'LX', 2023, 1, 1, 4, 5, 1050.00),
-(5, 4, 2, 'XLT 4x4', 2025, 2, 2, 4, 5, 2100.00);
-
-INSERT INTO Vehiculos (id_Version, id_Sucursal_Actual, id_Estado, vin, placa, numero_Motor, color, kilometraje_Actual, nivel_Combustible_Actual, tarifa_Personalizada) VALUES
-(1, 1, 1, '3TMCZ5AN1RM100001', 'HAA1021', 'MOT-YAR-2024-01', 'Blanco Perla', 14250.00, 100.00, NULL),
-(2, 1, 1, '8AJHA3CD5R1200002', 'HAB4490', 'MOT-HIL-2025-02', 'Gris Metálico', 8400.00, 100.00, 2350.00),
-(3, 1, 2, 'KM8J33A46RU300003', 'HAC7712', 'MOT-TUC-2024-03', 'Negro', 19800.00, 75.00, NULL),
-(4, 2, 1, '3KPA24AD5PE400004', 'HBA3098', 'MOT-RIO-2023-04', 'Plata', 26500.00, 100.00, NULL),
-(5, 4, 3, '1FTER4FH8RL500005', 'HCA8821', 'MOT-RAN-2025-05', 'Azul Oscuro', 11200.00, 50.00, NULL);
-
--- 4. Usuarios y empleados
+-- 1. Usuarios de Empleados (IDs 1 al 8)
+-- Las contraseñas se guardan con hash (werkzeug, pbkdf2:sha256).
+-- Contraseña de todos los usuarios de prueba: Demo1234
 INSERT INTO Usuarios (id_Rol, correo_Acceso, contrasena_Hash, id_Estado_Usuario) VALUES
-(1, 'superadmin@aethelit.hn', '$2b$12$9x8c7v6b5n4m3l2k1j0h9g8f7d6s5a4p3o2i1u0y9t8r7e6w5q4z', 1),
-(2, 'admin.morazan@aethelit.hn', '$2b$12$1a2s3d4f5g6h7j8k9l0z1x2c3v4b5n6m7q8w9e0r1t2y3u4i5o6p', 1),
-(3, 'agente.renta1@aethelit.hn', '$2b$12$7p6o5i4u3y2t1r0e9w8q7z6x5c4v3b2n1m0l9k8j7h6g5f4d3s2a1', 1),
-(3, 'inspector1@aethelit.hn', '$2b$12$2w3e4r5t6y7u8i9o0p1l2k3j4h5g6f7d8s9a0z1x2c3v4b5n6m7q8', 1),
-(4, 'carlos.mendoza@correo.hn', '$2b$12$5t6y7u8i9o0p9o8i7u6y5t4r3e2w1q2w3e4r5t6y7u8i9o0p1a2s3', 1);
+(1, 'admin@rentacar.hn', 'pbkdf2:sha256:1000000$HEW9DmPUjskcGDh0$2e4a14ea7328535d4454d010d74fe009868f4dff156aab0d8ec5dbab83c6ff6b', 1),
+(2, 'gerencia@rentacar.hn', 'pbkdf2:sha256:1000000$q21B3NLAUFGok2w3$efc032968715ca57700167511ed66a0b5c7001995f899a02284b5b250935bcff', 1),
+(3, 'asesor1@rentacar.hn', 'pbkdf2:sha256:1000000$XogBY41oSKz36t07$1f853f1159613f2fcc99df3e5823d0427d06b9c19a9e83dc03d45e6106141525', 1),
+(4, 'inspector1@rentacar.hn', 'pbkdf2:sha256:1000000$baRiuuHsZddpwKPu$86b480de5fba21f20be7b54df139ba35bdc7a95e2f68ac581b49a4540eacdfa4', 1),
+(4, 'inspector2@rentacar.hn', 'pbkdf2:sha256:1000000$qdfEPvUOx9zzjofv$55a7ef7ca80242a0b768c6f48491fe62c51b46b04ec3d45f57c33bf68aaeb619', 1),
+(4, 'inspector3@rentacar.hn', 'pbkdf2:sha256:1000000$crILZYHzpRSWYCnK$1057998478b5d92cf46b4964354dcc689a6b7e6a643e9c098078d7c77260fc95', 1),
+(3, 'asesor2@rentacar.hn', 'pbkdf2:sha256:1000000$ASGfXiAo06MBveNt$64d383a41dcba4d1a2265805954b3a91a48ec26f734ca073360903d2e61c1fe3', 1),
+(1, 'admin2@rentacar.hn', 'pbkdf2:sha256:1000000$Rr40jcUm8fxDUkd6$17a0e2223155f96edc8763f226e967645ac0b7235a0584657f09214d5208e139', 2);
 
-INSERT INTO Empleados (id_Usuario, id_Sucursal, id_Tipo_Empleado, id_Estado_Empleado, rtn, primer_Nombre, segundo_Nombre, primer_Apellido, segundo_Apellido, genero, telefono, correo) VALUES
-(1, NULL, 1, 1, '08011990001122', 'Luis', 'Alberto', 'Pineda', 'Castro', 'M', '+504 9910-1101', 'luis.pineda@aethelit.hn'),
-(2, 1, 1, 1, '08011994002233', 'María', 'Fernanda', 'Zelaya', 'Mejía', 'F', '+504 9820-2202', 'maria.zelaya@aethelit.hn'),
-(3, 1, 2, 1, '08011998003344', 'Diego', 'Josué', 'Lagos', 'Valladares', 'M', '+504 9730-3303', 'diego.lagos@aethelit.hn'),
-(4, 2, 3, 1, '05011996004455', 'Sofía', 'Elena', 'Reyes', 'Dubón', 'F', '+504 9640-4404', 'sofia.reyes@aethelit.hn');
+-- 1b. Usuarios de Clientes (id_Rol = 5) vinculados a los correos de prueba
+INSERT INTO Usuarios (id_Rol, correo_Acceso, contrasena_Hash, id_Estado_Usuario) VALUES
+(5, 'jose.martinez@correo.hn', 'pbkdf2:sha256:1000000$IKEIPjzXfDBMPwhD$10aca7b8568909c6e6aab9d5298430a30bc0992e17bbd44a5559665e0f5e9e22', 1),
+(5, 'andrea.herrera@empresa.hn', 'pbkdf2:sha256:1000000$PwVgD8OBJwSOn9WC$eb9774fbce14c3e738a1d36931c7e121c78c362b6179176b24bb536e67869aeb', 1),
+(5, 'kevin.alvarado@correo.hn', 'pbkdf2:sha256:1000000$Hf1g5RCnPmR5sAYK$b6d27549ae29d0c67c6489a226cdea878e5832f2e00b074039e6fce9e31b0a1f', 1),
+(5, 'marcela.gomez@correo.hn', 'pbkdf2:sha256:1000000$B4eOqt931dPHDtCP$b4d4cae85bf7460f61bf56114e00d112027d5bab3465d5cea0330ad353e34b7e', 1),
+(5, 'roberto.aguilar@empresa.hn', 'pbkdf2:sha256:1000000$l8y4xBp2vOwAVhOQ$c0866325ef47282d1f9e0afd0b62a5fadb6f1fb31cb14bd1e254ba114f3e7824', 1),
+(5, 'gabriela.canales@correo.hn', 'pbkdf2:sha256:1000000$zLyQOE26gxcN23hK$8af1dc1cbd7d3be0a6961e1f1ad5fb22b477b538903125d1d484d99091c81dbf', 2);
 
--- 5. Adquisiciones y detalles de adquisición
-INSERT INTO Adquisiciones (id_Tipo_Adquisicion, id_Proveedor, id_Empleado, fecha_Adquisicion, numero_Factura, cai_Proveedor, subtotal, isv, total_Adquisicion) VALUES
-(1, 1, 1, '2026-01-15', '001-001-01-00001021', 'CAI-FLORES-2026-001A', 420000.00, 63000.00, 483000.00),
-(1, 2, 1, '2026-02-10', '001-002-01-00004510', 'CAI-GRUPOQ-2026-009B', 780000.00, 117000.00, 897000.00),
-(1, 3, 2, '2026-03-05', '001-001-01-00008890', 'CAI-IMPVL-2026-004C', 560000.00, 84000.00, 644000.00),
-(2, 4, 1, '2026-04-18', '001-003-01-00001205', 'CAI-FLOTN-2026-007D', 390000.00, 58500.00, 448500.00),
-(1, 5, 2, '2026-05-22', '001-001-01-00003319', 'CAI-AUTOZ-2026-002E', 740000.00, 111000.00, 851000.00);
+-- 2. Empleados (vinculados a su id_Usuario por correo_Acceso)
+INSERT INTO Empleados (
+	id_Usuario, id_Sucursal, id_Tipo_Empleado, id_Estado_Empleado,
+	rtn, primer_Nombre, segundo_Nombre, primer_Apellido, segundo_Apellido,
+	genero, telefono, correo
+) VALUES
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'admin@rentacar.hn' LIMIT 1), 1, 1, 1, '08011990001011', 'Carlos', 'Alberto', 'Mejía', 'Flores', 'M', '9911-2233', 'admin@rentacar.hn'),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'gerencia@rentacar.hn' LIMIT 1), 1, 1, 1, '08011992002022', 'Sofía', 'Elena', 'Pineda', 'Castro', 'F', '9922-3344', 'gerencia@rentacar.hn'),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'asesor1@rentacar.hn' LIMIT 1), 1, 2, 1, '08011998003033', 'Daniel', NULL, 'Ramos', 'Lagos', 'M', '9933-4455', 'asesor1@rentacar.hn'),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'inspector1@rentacar.hn' LIMIT 1), 2, 3, 1, '05011995004044', 'Valeria', 'María', 'Díaz', 'Cruz', 'F', '9944-5566', 'inspector1@rentacar.hn'),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'inspector2@rentacar.hn' LIMIT 1), 1, 3, 1, '08011996005088', 'Mateo', 'José', 'Castillo', 'Paz', 'M', '9955-6677', 'inspector2@rentacar.hn'),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'inspector3@rentacar.hn' LIMIT 1), 2, 3, 1, '05011997006099', 'Lucía', 'Isabel', 'Mendoza', 'Reyes', 'F', '9966-7788', 'inspector3@rentacar.hn'),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'asesor2@rentacar.hn' LIMIT 1), 2, 2, 1, '08011993007111', 'Diego', 'Andrés', 'Turcios', 'Valladares', 'M', '9977-8899', 'asesor2@rentacar.hn'),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'admin2@rentacar.hn' LIMIT 1), 1, 1, 2, '08011989008222', 'Fernanda', 'Sofía', 'Licona', 'Ortega', 'F', '9988-9900', 'admin2@rentacar.hn');
 
-INSERT INTO Detalles_Adquisicion (id_Adquisicion, id_Vehiculo, costo_Unitario) VALUES
-(1, 1, 420000.00),
-(2, 2, 780000.00),
-(3, 3, 560000.00),
-(4, 4, 390000.00),
-(5, 5, 740000.00);
+-- 3. Vehículos
+INSERT INTO Vehiculos (
+	id_Version, id_Sucursal_Actual, id_Estado,
+	vin, placa, numero_Motor, color,
+	kilometraje_Actual, nivel_Combustible_Actual, tarifa_Personalizada
+) VALUES
+(1, 1, 1, 'VINCOROLLA20230001', 'HAA1021', 'MOT-COR-1001', 'Blanco Perla', 24500.00, 100.00, NULL),
+(2, 1, 1, 'VINHILUX20240002', 'HBB4092', 'MOT-HIL-2002', 'Gris Plata', 15200.00, 75.00, 1950.00),
+(3, 2, 1, 'VINTUCSON20230003', 'HCC7783', 'MOT-TUC-3003', 'Negro', 18900.00, 100.00, NULL),
+(4, 1, 3, 'VINSENTRA20220004', 'HDD3154', 'MOT-SEN-4004', 'Azul Marino', 31000.00, 50.00, NULL),
+(1, 2, 1, 'VINCOROLLA20230005', 'HEE5510', 'MOT-COR-1005', 'Rojo Metálico', 12300.00, 100.00, 1150.00),
+(2, 2, 1, 'VINHILUX20240006', 'HFF6620', 'MOT-HIL-2006', 'Blanco', 8400.00, 100.00, NULL),
+(3, 1, 4, 'VINTUCSON20230007', 'HGG7730', 'MOT-TUC-3007', 'Plateado', 42100.00, 25.00, NULL),
+(4, 2, 2, 'VINSENTRA20220008', 'HHH8840', 'MOT-SEN-4008', 'Gris Oscuro', 27600.00, 80.00, NULL);
 
--- 6. Clientes, licencias, categorías de licencia y tarjetas
-INSERT INTO Clientes (id_Usuario, id_Tipo_Cliente, id_Estado_Cliente, rtn, primer_Nombre, segundo_Nombre, primer_Apellido, segundo_Apellido, genero, telefono, correo, es_Exonerado, codigo_Constancia_Exonerado, codigo_Registro_SAG) VALUES
-(5, 1, 1, '08011992055110', 'Carlos', 'Eduardo', 'Mendoza', 'Aguilar', 'M', '+504 9955-1010', 'carlos.mendoza@correo.hn', 0, NULL, NULL),
-(NULL, 2, 1, '08019008776655', 'Valeria', 'Nicole', 'Herrera', 'Cálix', 'F', '+504 9844-2020', 'valeria.herrera@empresa.hn', 0, NULL, NULL),
-(NULL, 3, 1, '08011989033221', 'Jorge', 'Antonio', 'Bueso', 'Turcios', 'M', '+504 9711-3030', 'jorge.bueso@correo.hn', 0, NULL, NULL),
-(NULL, 4, 1, '08019009119988', 'Andrea', 'Beatriz', 'Fúnez', 'Osorto', 'F', '+504 9622-4040', 'andrea.funez@institucion.hn', 1, 'CONST-EXON-2026-019', 'SAG-HN-4421'),
-(NULL, 1, 1, '03011995066778', 'Kevin', 'Alejandro', 'Núñez', 'Galeas', 'M', '+504 9588-5050', 'kevin.nunez@correo.hn', 0, NULL, NULL);
+-- 4. Clientes vinculados a su id_Usuario correspondiente (usando subconsulta por correo_Acceso)
+INSERT INTO Clientes (
+	id_Usuario, id_Tipo_Cliente, id_Estado_Cliente,
+	rtn, primer_Nombre, segundo_Nombre, primer_Apellido, segundo_Apellido,
+	genero, telefono, correo, es_Exonerado, codigo_Constancia_Exonerado, codigo_Registro_SAG
+) VALUES
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'jose.martinez@correo.hn' LIMIT 1), 1, 1, '08011999005055', 'José', 'Luis', 'Martínez', 'Zelaya', 'M', '9810-1122', 'jose.martinez@correo.hn', 0, NULL, NULL),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'andrea.herrera@empresa.hn' LIMIT 1), 2, 1, '08011988006066', 'Andrea', 'Paola', 'Herrera', 'Núñez', 'F', '9820-2233', 'andrea.herrera@empresa.hn', 0, NULL, NULL),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'kevin.alvarado@correo.hn' LIMIT 1), 3, 1, '05011994007077', 'Kevin', NULL, 'Alvarado', 'Bonilla', 'M', '9830-3344', 'kevin.alvarado@correo.hn', 0, NULL, NULL),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'marcela.gomez@correo.hn' LIMIT 1), 1, 1, '08011991008088', 'Marcela', 'Beatriz', 'Gómez', 'Suazo', 'F', '9840-4455', 'marcela.gomez@correo.hn', 0, NULL, NULL),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'roberto.aguilar@empresa.hn' LIMIT 1), 2, 1, '05011987009099', 'Roberto', 'Carlos', 'Aguilar', 'Midence', 'M', '9850-5566', 'roberto.aguilar@empresa.hn', 0, NULL, NULL),
+((SELECT id_Usuario FROM Usuarios WHERE correo_Acceso = 'gabriela.canales@correo.hn' LIMIT 1), 3, 2, '08011996010100', 'Gabriela', 'Nicole', 'Canales', 'Funes', 'F', '9860-6677', 'gabriela.canales@correo.hn', 0, NULL, NULL);
 
+-- 5. Licencias y Tarjetas
 INSERT INTO Licencias (id_Cliente, numero_Licencia, fecha_Vencimiento) VALUES
-(1, '0801-1992-05511', '2028-06-30'),
-(2, '0801-1991-07766', '2027-11-15'),
-(3, '0801-1989-03322', '2029-03-20'),
-(4, '0801-1988-09988', '2028-09-10'),
-(5, '0301-1995-06677', '2027-08-25');
+(1, 'LIC-0801-2028-001', '2028-10-15'),
+(2, 'LIC-0801-2029-002', '2029-05-20'),
+(3, 'LIC-0501-2027-003', '2027-08-30'),
+(4, 'LIC-0801-2028-004', '2028-12-01'),
+(5, 'LIC-0501-2030-005', '2030-03-18'),
+(6, 'LIC-0801-2027-006', '2027-07-12');
 
 INSERT INTO Detalles_Licencia (id_Licencia, id_Categoria_Licencia) VALUES
 (1, 1),
 (2, 1),
+(2, 2),
 (3, 1),
-(3, 2),
-(4, 1);
+(4, 1),
+(5, 1),
+(5, 2),
+(6, 1);
 
-INSERT INTO Tarjetas_Cliente (id_Cliente, id_Banco, id_Marca_Tarjeta, id_Tipo_Tarjeta, token_Pasarela, ultimos_Digitos, es_Principal) VALUES
-(1, 1, 1, 1, 'tok_live_aethelit_001', '4821', 1),
-(2, 2, 2, 1, 'tok_live_aethelit_002', '9034', 1),
-(3, 3, 1, 2, 'tok_live_aethelit_003', '1176', 1),
-(4, 4, 2, 1, 'tok_live_aethelit_004', '6543', 1),
-(5, 5, 1, 2, 'tok_live_aethelit_005', '3390', 1);
+INSERT INTO Tarjetas_Cliente (
+	id_Cliente, id_Banco, id_Marca_Tarjeta, id_Tipo_Tarjeta,
+	token_Pasarela, ultimos_Digitos, es_Principal
+) VALUES
+(1, 1, 1, 1, 'tok_demo_visa_001', '4521', 1),
+(2, 2, 2, 1, 'tok_demo_mc_002', '8890', 1),
+(3, 3, 1, 2, 'tok_demo_deb_003', '1204', 1),
+(4, 1, 2, 1, 'tok_demo_mc_004', '7319', 1),
+(5, 2, 1, 1, 'tok_demo_visa_005', '6042', 1),
+(6, 3, 2, 2, 'tok_demo_deb_006', '9915', 1);
 
--- 7. Contratos, facturas, detalles de factura, pagos e inspecciones
-INSERT INTO Contratos (id_Empleado, id_Cliente, id_Tarjeta, id_Vehiculo, id_Sucursal_Salida, id_Sucursal_Devolucion_Prevista, id_Sucursal_Devolucion_Real, fecha_Inicio, fecha_Fin_Estimada, fecha_Devolucion_Real, kilometraje_Salida, kilometraje_Llegada, monto_Subtotal, deposito_garantia, id_Estado_Contrato) VALUES
-(3, 1, 1, 1, 1, 1, 1, '2026-10-01 09:00:00', '2026-10-04 09:00:00', '2026-10-04 08:45:00', 13800.00, 14250.00, 3450.00, 3000.00, 3),
-(3, 2, 2, 3, 1, 1, NULL, '2026-11-16 10:30:00', '2026-11-20 10:30:00', NULL, 19450.00, NULL, 6600.00, 5000.00, 2),
-(3, 3, 3, 4, 2, 2, 2, '2026-10-12 08:00:00', '2026-10-15 08:00:00', '2026-10-15 08:15:00', 25900.00, 26500.00, 3150.00, 3000.00, 3),
-(2, 4, 4, 2, 1, 1, 1, '2026-10-20 14:00:00', '2026-10-22 14:00:00', '2026-10-22 13:30:00', 8050.00, 8400.00, 4400.00, 7000.00, 3),
-(3, 5, 5, 1, 1, 1, NULL, '2026-11-18 11:00:00', '2026-11-21 11:00:00', NULL, 14250.00, NULL, 3450.00, 3000.00, 1);
+-- 6. Contratos
+INSERT INTO Contratos (
+	id_Empleado, id_Cliente, id_Tarjeta, id_Vehiculo,
+	id_Sucursal_Salida, id_Sucursal_Devolucion_Prevista, id_Sucursal_Devolucion_Real,
+	fecha_Inicio, fecha_Fin_Estimada, fecha_Devolucion_Real,
+	kilometraje_Salida, kilometraje_Llegada,
+	monto_Subtotal, deposito_garantia, id_Estado_Contrato
+) VALUES
+(3, 1, 1, 1, 1, 1, 1, '2026-11-05 08:00:00', '2026-11-08 17:00:00', '2026-11-08 16:30:00', 24000.00, 24500.00, 3300.00, 3000.00, 3),
+(3, 2, 2, 2, 1, 1, NULL, '2026-11-22 09:00:00', '2026-11-28 17:00:00', NULL, 14900.00, NULL, 11700.00, 7000.00, 1),
+(3, 3, 3, 4, 1, 1, NULL, '2026-11-10 08:30:00', '2026-11-14 17:00:00', NULL, 30500.00, NULL, 3800.00, 3000.00, 4),
+(7, 4, 4, 5, 2, 2, 2, '2026-11-01 09:00:00', '2026-11-04 17:00:00', '2026-11-04 16:15:00', 11900.00, 12300.00, 3450.00, 3000.00, 3),
+(7, 5, 5, 8, 2, 2, NULL, '2026-11-25 10:00:00', '2026-12-01 17:00:00', NULL, 27400.00, NULL, 5700.00, 3000.00, 2),
+(3, 6, 6, 3, 1, 2, NULL, '2026-11-12 08:00:00', '2026-11-15 17:00:00', NULL, 18900.00, NULL, 4500.00, 5000.00, 5);
 
-INSERT INTO Facturas (id_Empleado, id_Contrato, cai, numero_Factura, fecha_Emision, rango_Autorizado, fecha_Limite_Emision, subtotal_Gravado, subtotal_Exento, subtotal_Exonerado, porcentaje_Descuento_Aplicado, monto_Descuento, isv, total_Pagar, total_En_Letras, estado_Factura) VALUES
-(3, 1, '1A2B3C-4D5E6F-7G8H9I-J0K1L2-M3N4O5-P6', '000-001-01-00000001', '2026-10-04 09:00:00', '000-001-01-00000001 al 000-001-01-00001000', '2026-12-31', 3990.00, 0.00, 0.00, 0.00, 0.00, 598.50, 4588.50, 'CUATRO MIL QUINIENTOS OCHENTA Y OCHO LEMPIRAS CON 50/100', 1),
-(3, 2, '1A2B3C-4D5E6F-7G8H9I-J0K1L2-M3N4O5-P6', '000-001-01-00000002', '2026-11-16 10:40:00', '000-001-01-00000001 al 000-001-01-00001000', '2026-12-31', 9200.00, 0.00, 0.00, 10.00, 920.00, 1242.00, 9522.00, 'NUEVE MIL QUINIENTOS VEINTIDOS LEMPIRAS CON 00/100', 1),
-(3, 3, '1A2B3C-4D5E6F-7G8H9I-J0K1L2-M3N4O5-P6', '000-001-01-00000003', '2026-10-15 08:25:00', '000-001-01-00000001 al 000-001-01-00001000', '2026-12-31', 3510.00, 0.00, 0.00, 5.00, 175.50, 500.18, 3834.68, 'TRES MIL OCHOCIENTOS TREINTA Y CUATRO LEMPIRAS CON 68/100', 1),
-(2, 4, '1A2B3C-4D5E6F-7G8H9I-J0K1L2-M3N4O5-P6', '000-001-01-00000004', '2026-10-22 13:45:00', '000-001-01-00000001 al 000-001-01-00001000', '2026-12-31', 0.00, 0.00, 4760.00, 0.00, 0.00, 0.00, 4760.00, 'CUATRO MIL SETECIENTOS SESENTA LEMPIRAS CON 00/100', 1),
-(3, 5, '1A2B3C-4D5E6F-7G8H9I-J0K1L2-M3N4O5-P6', '000-001-01-00000005', '2026-11-18 11:10:00', '000-001-01-00000001 al 000-001-01-00001000', '2026-12-31', 3450.00, 0.00, 0.00, 0.00, 0.00, 517.50, 3967.50, 'TRES MIL NOVECIENTOS SESENTA Y SIETE LEMPIRAS CON 50/100', 1);
+-- 7. Facturas, Detalles y Pagos (solo contratos finalizados #1 y #4 tienen factura SAR)
+INSERT INTO Facturas (
+	id_Empleado, id_Contrato, cai, numero_Factura,
+	rango_Autorizado, fecha_Limite_Emision,
+	subtotal_Gravado, subtotal_Exento, subtotal_Exonerado,
+	porcentaje_Descuento_Aplicado, monto_Descuento, isv, total_Pagar,
+	total_En_Letras, estado_Factura
+) VALUES
+(3, 1, 'CAI-DEMO-0001-2026', '000-001-01-00000001',
+ '000-001-01-00000001 al 000-001-01-00000500', '2026-12-31',
+ 3300.00, 500.00, 0.00, 0.00, 0.00, 495.00, 4295.00,
+ 'CUATRO MIL DOSCIENTOS NOVENTA Y CINCO LEMPIRAS CON 00/100', 1),
+(7, 4, 'CAI-DEMO-0001-2026', '000-001-01-00000002',
+ '000-001-01-00000001 al 000-001-01-00000500', '2026-12-31',
+ 3450.00, 0.00, 0.00, 0.00, 0.00, 517.50, 3967.50,
+ 'TRES MIL NOVECIENTOS SESENTA Y SIETE LEMPIRAS CON 50/100', 1);
 
 INSERT INTO Detalles_Factura (id_Factura, item, cantidad, precio_Unitario, subtotal) VALUES
-(1, 'Renta Toyota Yaris XLE 2024 (3 días)', 3, 1150.00, 3450.00),
-(1, 'GPS Rastreo (3 días)', 3, 180.00, 540.00),
-(2, 'Renta Hyundai Tucson GLS 2024 (4 días)', 4, 1650.00, 6600.00),
-(2, 'Seguro Cobertura Total (4 días)', 4, 450.00, 1800.00),
-(2, 'Conductor Adicional (4 días)', 4, 200.00, 800.00);
+(1, 'Alquiler diario Toyota Corolla LE (3 días)', 3, 1100.00, 3300.00),
+(1, 'Multas (Devolución con daños menores)', 1, 500.00, 500.00),
+(2, 'Alquiler diario Toyota Corolla LE (3 días)', 3, 1150.00, 3450.00);
 
-INSERT INTO Pagos (id_Factura, id_Tarjeta, id_Metodo_Pago, monto_Pagado, referencia_Transaccion, fecha_Pago) VALUES
-(1, 1, 2, 4588.50, 'TXN-POS-884101', '2026-10-04 09:05:00'),
-(2, 2, 2, 9522.00, 'TXN-POS-884102', '2026-11-16 10:45:00'),
-(3, 3, 3, 3834.68, 'TXN-DEB-884103', '2026-10-15 08:30:00'),
-(4, NULL, 4, 4760.00, 'TRF-ACH-992014', '2026-10-22 14:00:00'),
-(5, NULL, 1, 3967.50, NULL, '2026-11-18 11:15:00');
+INSERT INTO Pagos (id_Factura, id_Tarjeta, id_Metodo_Pago, monto_Pagado, referencia_Transaccion) VALUES
+(1, 1, 2, 4295.00, 'TXN-DEMO-9001'),
+(2, 4, 3, 3967.50, 'TRF-DEMO-9004');
 
-INSERT INTO Inspecciones (id_Contrato, id_Empleado, id_Tipo_Inspeccion, kilometraje, nivel_Combustible, observaciones, fecha_Hora_Inspeccion) VALUES
-(1, 4, 1, 13800.00, 100.00, 'Sin rayones ni abolladuras, llantas en buen estado', '2026-10-01 08:50:00'),
-(1, 4, 2, 14250.00, 100.00, 'Devuelto en las mismas condiciones de entrega', '2026-10-04 08:45:00'),
-(2, 4, 1, 19450.00, 100.00, 'Pequeño desgaste leve en alfombra trasera', '2026-11-16 10:20:00'),
-(3, 4, 1, 25900.00, 100.00, 'Revisión completa aprobada al salir', '2026-10-12 07:50:00'),
-(3, 4, 2, 26500.00, 75.00, 'Devuelto con tres cuartos de tanque y sin daños', '2026-10-15 08:15:00');
-
-select * from Roles;
+-- 8. Inspecciones
+INSERT INTO Inspecciones (
+	id_Contrato, id_Empleado, id_Tipo_Inspeccion,
+	kilometraje, nivel_Combustible, observaciones
+) VALUES
+(1, 4, 1, 24000.00, 100.00, 'Entrega sin rayones ni testigos encendidos'),
+(1, 4, 2, 24500.00, 100.00, 'Devuelto en buen estado general'),
+(2, 5, 1, 14900.00, 100.00, 'Salida verificada con llanta de repuesto y herramientas'),
+(4, 6, 1, 11900.00, 100.00, 'Revisión previa en sucursal aeropuerto sin novedades'),
+(4, 6, 2, 12300.00, 95.00, 'Retorno con leve variación de combustible'),
+(5, 5, 1, 27400.00, 100.00, 'Salida registrada por inspector en turno');
