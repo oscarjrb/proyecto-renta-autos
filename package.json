@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "npx @tailwindcss/cli -i ./app/features/modulo2/templates/styles/input_catalogo.css -o ./app/features/modulo2/templates/styles/catalogo.css --watch",
-    "build": "npx @tailwindcss/cli -i ./app/features/modulo2/templates/styles/input_catalogo.css -o ./app/features/modulo2/templates/styles/catalogo.css --minify"
+    "dev": "npx @tailwindcss/cli -i ./app/features/modulo2/static/styles/input_catalogo.css -o ./app/features/modulo2/static/styles/catalogo.css --watch",
+    "build": "npx @tailwindcss/cli -i ./app/features/modulo2/static/styles/input_catalogo.css -o ./app/features/modulo2/static/styles/catalogo.css --minify"
   },
   "repository": {
     "type": "git",

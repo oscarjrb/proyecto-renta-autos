@@ -4,150 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Registro de Cliente</title>
-  <style>
-    :root {
-      --bg: #f3f5f8;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #dbe2ea;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --error: #dc2626;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px 16px;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .card {
-      width: 100%;
-      max-width: 540px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px 24px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-    }
-
-    .subtitulo {
-      margin: 0 0 22px;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .grid-campos {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .campo {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .campo-completo {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      margin-bottom: 6px;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-
-    input,
-    select {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 0.94rem;
-      color: var(--text);
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    input:focus,
-    select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
-    button {
-      width: 100%;
-      margin-top: 18px;
-      padding: 11px 14px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #fff;
-      background: var(--primary);
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    button:hover {
-      background: var(--primary-hover);
-    }
-
-    #mensaje {
-      min-height: 20px;
-      margin: 12px 0 4px;
-      font-size: 0.88rem;
-      color: var(--error);
-    }
-
-    .enlaces {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.88rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-
-    @media (max-width: 520px) {
-      .grid-campos {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('auth.static', filename='css/acceso.css') }}" />
 </head>
 <body>
-  <main class="card">
+  <main class="card card-registro">
     <h1>Crear Cuenta de Cliente</h1>
     <p class="subtitulo">Completá tus datos para registrar tu perfil y comenzar.</p>
 
@@ -208,70 +68,12 @@
 
     <p id="mensaje" role="alert"></p>
 
-    <div class="enlaces">
+    <div class="enlaces enlaces-fila">
       <span>¿Ya tenés cuenta? <a id="enlaceLogin" href="/acceso/login">Iniciar sesión</a></span>
       <a id="enlaceInicio" href="/fleet/catalogo">Volver al inicio</a>
     </div>
   </main>
 
-  <script>
-    const form = document.getElementById("registroForm");
-    const mensaje = document.getElementById("mensaje");
-    const enlaceLogin = document.getElementById("enlaceLogin");
-    const enlaceInicio = document.getElementById("enlaceInicio");
-    const params = new URLSearchParams(window.location.search);
-    const nextParam = params.get("next");
-
-    function esRutaInternaSegura(ruta) {
-      return typeof ruta === "string" && ruta.startsWith("/") && !ruta.startsWith("//");
-    }
-
-    if (esRutaInternaSegura(nextParam)) {
-      enlaceLogin.href = `/acceso/login?next=${encodeURIComponent(nextParam)}`;
-      enlaceInicio.href = nextParam;
-    }
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      mensaje.textContent = "";
-
-      const payload = {
-        rtn: document.getElementById("rtn").value.trim(),
-        primer_Nombre: document.getElementById("primer_Nombre").value.trim(),
-        segundo_Nombre: document.getElementById("segundo_Nombre").value.trim() || null,
-        primer_Apellido: document.getElementById("primer_Apellido").value.trim(),
-        segundo_Apellido: document.getElementById("segundo_Apellido").value.trim() || null,
-        genero: document.getElementById("genero").value,
-        telefono: document.getElementById("telefono").value.trim(),
-        correo: document.getElementById("correo").value.trim(),
-        password: document.getElementById("password").value
-      };
-      if (esRutaInternaSegura(nextParam)) {
-        payload.next = nextParam;
-      }
-
-      const endpoint = esRutaInternaSegura(nextParam)
-        ? `/acceso/registro?next=${encodeURIComponent(nextParam)}`
-        : "/acceso/registro";
-
-      try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-
-        if (!res.ok) {
-          mensaje.textContent = data.error || "No se pudo completar el registro";
-          return;
-        }
-
-        window.location.href = data.destino || "/fleet/catalogo";
-      } catch (err) {
-        mensaje.textContent = "Error de conexión con el servidor";
-      }
-    });
-  </script>
+  <script src="{{ url_for('auth.static', filename='js/registro.js') }}"></script>
 </body>
 </html>

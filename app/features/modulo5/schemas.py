@@ -1,4 +1,3 @@
-from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 from pydantic import BaseModel, Field
@@ -18,14 +17,3 @@ class InspeccionUpdate(BaseModel):
     kilometraje: Optional[Decimal] = Field(None, ge=0)
     nivel_Combustible: Optional[Decimal] = Field(None, ge=0, le=100)
     observaciones: Optional[str] = None
-
-
-class InspeccionResponse(BaseModel):
-    id_Inspeccion: int
-    id_Contrato: int
-    id_Empleado: int
-    id_Tipo_Inspeccion: int
-    kilometraje: Decimal
-    nivel_Combustible: Decimal
-    observaciones: Optional[str] = None
-    fecha_Hora_Inspeccion: datetime

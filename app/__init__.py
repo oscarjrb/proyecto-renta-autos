@@ -1,11 +1,7 @@
-"""Archivo principal del app aqui se crea la instancia Flask que utilizaremos"""
-
-from flask import Flask
-from flask_cors import CORS
+# Archivo principal: crea la app de Flask y registra los módulos
+from flask import Flask, redirect, url_for
 from app.core.config import settings
-from app.core.database import fetch_one
 from app.core.docs import spec
-from flask_cors import CORS
 
 from app.features.modulo1.router import auth_bp
 from app.features.modulo2.router import fleet_bp
@@ -17,27 +13,13 @@ from app.features.modulo7.router import rpt_bp
 
 
 def create_app():
-    """Endpoint base del sistema"""
     app = Flask(__name__)
-    CORS(app)
     app.config["DEBUG"] = settings.DEBUG
     app.secret_key = settings.SECRET_KEY
 
     @app.get("/")
-    @spec.validate(tags=["Sistema"])
-    def root():
-        return {"message": f"Bienvenido a {settings.APP_NAME}"}
-
-    @app.get("/health")
-    @spec.validate(tags=["Sistema"])
-    def health():
-        return {"status": "ok"}
-
-    @app.get("/health/db")
-    @spec.validate(tags=["Sistema"])
-    def health_db():
-        row = fetch_one("SELECT 1 AS ok")
-        return {"db": row}
+    def inicio():
+        return redirect(url_for("fleet.vista_catalogo"))
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(fleet_bp)
@@ -47,6 +29,5 @@ def create_app():
     app.register_blueprint(bill_bp)
     app.register_blueprint(rpt_bp)
 
-    spec.register(app)
-
+    spec.register(app)  # documentación de la API en /apidoc/swagger
     return app

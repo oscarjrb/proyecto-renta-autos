@@ -1,82 +1,47 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Editar Inspección #{{ inspeccion.id_Inspeccion }}</title>
-  <link rel="stylesheet" href="{{ url_for('insp_bp.static', filename='css/inspecciones.css') }}">
-</head>
-<body>
-  {% set siguiente_url = request.full_path if request.query_string else request.path %}
-  {% set sesion_activa = session.get('usuario_id') or session.get('id_usuario') %}
+{% extends 'base_inspecciones.html' %}
+{% block titulo %}Editar Inspección #{{ inspeccion.id_Inspeccion }}{% endblock %}
 
-  <header class="topnav">
-    <div class="topnav-left">
-      <a class="topnav-brand" href="{{ url_for('fleet.pagina_admin') }}">Aethelit</a>
-      <nav class="topnav-links">
-        <a href="{{ url_for('fleet.vista_catalogo') }}">Catálogo</a>
-        <a href="{{ url_for('fleet.pagina_admin') }}">Administración</a>
-        <a href="{{ url_for('modulo4.listado') }}">Cotizaciones</a>
-        <a href="{{ url_for('modulo4.nueva') }}">Nueva Cotización</a>
-        <a href="{{ url_for('costumers.vista_clientes') }}">Clientes</a>
-        <a href="{{ url_for('insp_bp.vista') }}" class="activo">Inspecciones</a>
-        <a href="{{ url_for('billing.index') }}">Facturación</a>
-        <a href="{{ url_for('reportes.vista_reportes') }}">Reportes</a>
-      </nav>
+{% block contenido %}
+<div class="caja-form">
+  <h1>Editar Inspección #{{ inspeccion.id_Inspeccion }}</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alerta alerta-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('insp_bp.editar', id_inspeccion=inspeccion.id_Inspeccion) }}">
+    <div class="fila">
+      <label for="id_Tipo_Inspeccion">Tipo de Inspección:</label>
+      <select name="id_Tipo_Inspeccion" id="id_Tipo_Inspeccion" required>
+        {% for t in tipos %}
+          <option value="{{ t.id_Tipo_Inspeccion }}" {% if t.id_Tipo_Inspeccion == inspeccion.id_Tipo_Inspeccion %}selected{% endif %}>
+            {{ t.nombre_Tipo_Inspeccion }}
+          </option>
+        {% endfor %}
+      </select>
     </div>
-    <div class="topnav-user">
-      {% if sesion_activa %}
-        <span class="badge-usuario">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
-        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Cambiar cuenta</a>
-      {% else %}
-        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Iniciar sesión</a>
-      {% endif %}
+
+    <div class="fila">
+      <label for="kilometraje">Kilometraje:</label>
+      <input id="kilometraje" name="kilometraje" type="number" min="0" step="0.01" value="{{ inspeccion.kilometraje }}" required>
     </div>
-  </header>
 
-  <div class="contenedor-mod">
-    <div class="caja-form">
-      <h1>Editar Inspección #{{ inspeccion.id_Inspeccion }}</h1>
-
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          {% for category, message in messages %}
-            <div class="alerta alerta-warn">{{ message }}</div>
-          {% endfor %}
-        {% endif %}
-      {% endwith %}
-
-      <form method="POST" action="{{ url_for('insp_bp.editar', id_inspeccion=inspeccion.id_Inspeccion) }}">
-        <div class="fila">
-          <label for="id_Tipo_Inspeccion">Tipo de Inspección:</label>
-          <select name="id_Tipo_Inspeccion" id="id_Tipo_Inspeccion" required>
-            {% for t in tipos %}
-              <option value="{{ t.id_Tipo_Inspeccion }}" {% if t.id_Tipo_Inspeccion == inspeccion.id_Tipo_Inspeccion %}selected{% endif %}>
-                {{ t.nombre_Tipo_Inspeccion }}
-              </option>
-            {% endfor %}
-          </select>
-        </div>
-
-        <div class="fila">
-          <label for="kilometraje">Kilometraje:</label>
-          <input id="kilometraje" name="kilometraje" type="number" min="0" step="0.01" value="{{ inspeccion.kilometraje }}" required>
-        </div>
-
-        <div class="fila">
-          <label for="nivel_Combustible">Nivel de combustible (%):</label>
-          <input id="nivel_Combustible" name="nivel_Combustible" type="number" min="0" max="100" step="0.01" value="{{ inspeccion.nivel_Combustible }}" required>
-        </div>
-
-        <div class="fila">
-          <label for="observaciones">Observaciones:</label>
-          <textarea id="observaciones" name="observaciones" rows="3">{{ inspeccion.observaciones or '' }}</textarea>
-        </div>
-
-        <button type="submit" class="btn">Guardar cambios</button>
-        <a href="{{ url_for('insp_bp.vista') }}" class="btn btn-secundario">Volver al historial</a>
-      </form>
+    <div class="fila">
+      <label for="nivel_Combustible">Nivel de combustible (%):</label>
+      <input id="nivel_Combustible" name="nivel_Combustible" type="number" min="0" max="100" step="0.01" value="{{ inspeccion.nivel_Combustible }}" required>
     </div>
-  </div>
-</body>
-</html>
+
+    <div class="fila">
+      <label for="observaciones">Observaciones:</label>
+      <textarea id="observaciones" name="observaciones" rows="3">{{ inspeccion.observaciones or '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn">Guardar cambios</button>
+    <a href="{{ url_for('insp_bp.vista') }}" class="btn btn-secundario">Volver al historial</a>
+  </form>
+</div>
+{% endblock %}

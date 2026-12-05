@@ -3,41 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestión de Clientes - Rent-a-Car</title>
+  <title>Gestión de Clientes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
   <link rel="stylesheet" href="{{ url_for('costumers.static', filename='css/clientes.css') }}" />
 </head>
 <body>
-  {% set siguiente_url = request.full_path if request.query_string else request.path %}
-  {% set sesion_activa = session.get('usuario_id') or session.get('id_usuario') %}
-
-  <header class="topnav">
-    <div class="topnav-left">
-      <a class="topnav-brand" href="{{ url_for('fleet.pagina_admin') }}">Aethelit</a>
-      <nav class="topnav-links">
-        <a href="{{ url_for('fleet.vista_catalogo') }}">Catálogo</a>
-        <a href="{{ url_for('fleet.pagina_admin') }}">Administración</a>
-        <a href="{{ url_for('modulo4.listado') }}">Cotizaciones</a>
-        <a href="{{ url_for('modulo4.nueva') }}">Nueva Cotización</a>
-        <a href="{{ url_for('costumers.vista_clientes') }}" class="activo">Clientes</a>
-        <a href="{{ url_for('insp_bp.vista') }}">Inspecciones</a>
-        <a href="{{ url_for('billing.index') }}">Facturación</a>
-        <a href="{{ url_for('reportes.vista_reportes') }}">Reportes</a>
-      </nav>
-    </div>
-    <div class="topnav-user">
-      {% if sesion_activa %}
-        <span class="badge-usuario">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
-        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Cambiar cuenta</a>
-      {% else %}
-        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Iniciar sesión</a>
-      {% endif %}
-    </div>
-  </header>
+  {% include '_navbar.html' %}
 
   <div class="contenedor-mod">
     <h1>Módulo de Clientes</h1>
 
-    <!-- Crear Cliente -->
     <div class="card">
       <h2>Registrar Nuevo Cliente</h2>
       <form id="formCliente">
@@ -45,38 +20,23 @@
           <div>
             <label>Tipo de Cliente</label>
             <select id="id_Tipo_Cliente">
-              <option value="1">Natural</option>
-              <option value="2">Jurídico</option>
-              <option value="3">Empleado</option>
+              <option value="1">Particular</option>
+              <option value="2">Corporativo</option>
+              <option value="3">Frecuente</option>
             </select>
           </div>
           <div>
             <label>Estado Cliente</label>
             <select id="id_Estado_Cliente">
-              <option value="1">1 - Activo</option>
-              <option value="2">2 - Inactivo</option>
+              <option value="1">Activo</option>
+              <option value="2">Restringido</option>
             </select>
           </div>
-          <div>
-            <label>RTN</label>
-            <input type="text" id="rtn" required />
-          </div>
-          <div>
-            <label>Primer Nombre</label>
-            <input type="text" id="primer_Nombre" required />
-          </div>
-          <div>
-            <label>Segundo Nombre</label>
-            <input type="text" id="segundo_Nombre" />
-          </div>
-          <div>
-            <label>Primer Apellido</label>
-            <input type="text" id="primer_Apellido" required />
-          </div>
-          <div>
-            <label>Segundo Apellido</label>
-            <input type="text" id="segundo_Apellido" />
-          </div>
+          <div><label>RTN</label><input type="text" id="rtn" required /></div>
+          <div><label>Primer Nombre</label><input type="text" id="primer_Nombre" required /></div>
+          <div><label>Segundo Nombre</label><input type="text" id="segundo_Nombre" /></div>
+          <div><label>Primer Apellido</label><input type="text" id="primer_Apellido" required /></div>
+          <div><label>Segundo Apellido</label><input type="text" id="segundo_Apellido" /></div>
           <div>
             <label>Género</label>
             <select id="genero">
@@ -84,14 +44,8 @@
               <option value="F">Femenino (F)</option>
             </select>
           </div>
-          <div>
-            <label>Teléfono</label>
-            <input type="text" id="telefono" required />
-          </div>
-          <div>
-            <label>Correo</label>
-            <input type="email" id="correo" required />
-          </div>
+          <div><label>Teléfono</label><input type="text" id="telefono" required /></div>
+          <div><label>Correo</label><input type="email" id="correo" required /></div>
           <div>
             <label>¿Es Exonerado?</label>
             <select id="es_Exonerado">
@@ -99,13 +53,13 @@
               <option value="true">Sí</option>
             </select>
           </div>
+          <div><label>Constancia de exoneración (si aplica)</label><input type="text" id="codigo_Constancia_Exonerado" /></div>
         </div>
         <button type="submit">Guardar Cliente</button>
       </form>
       <div id="mensajeForm" class="msg"></div>
     </div>
 
-    <!-- Editar Cliente -->
     <div id="cardEditar" class="card" style="display:none;">
       <h2>Editar Cliente #<span id="edit_id_label"></span></h2>
       <form id="formEditar">
@@ -114,38 +68,23 @@
           <div>
             <label>Tipo de Cliente</label>
             <select id="edit_id_Tipo_Cliente">
-              <option value="1">Natural</option>
-              <option value="2">Jurídico</option>
-              <option value="3">Empleado</option>
+              <option value="1">Particular</option>
+              <option value="2">Corporativo</option>
+              <option value="3">Frecuente</option>
             </select>
           </div>
           <div>
             <label>Estado Cliente</label>
             <select id="edit_id_Estado_Cliente">
-              <option value="1">1 - Activo</option>
-              <option value="2">2 - Inactivo</option>
+              <option value="1">Activo</option>
+              <option value="2">Restringido</option>
             </select>
           </div>
-          <div>
-            <label>RTN</label>
-            <input type="text" id="edit_rtn" required />
-          </div>
-          <div>
-            <label>Primer Nombre</label>
-            <input type="text" id="edit_primer_Nombre" required />
-          </div>
-          <div>
-            <label>Segundo Nombre</label>
-            <input type="text" id="edit_segundo_Nombre" />
-          </div>
-          <div>
-            <label>Primer Apellido</label>
-            <input type="text" id="edit_primer_Apellido" required />
-          </div>
-          <div>
-            <label>Segundo Apellido</label>
-            <input type="text" id="edit_segundo_Apellido" />
-          </div>
+          <div><label>RTN</label><input type="text" id="edit_rtn" required /></div>
+          <div><label>Primer Nombre</label><input type="text" id="edit_primer_Nombre" required /></div>
+          <div><label>Segundo Nombre</label><input type="text" id="edit_segundo_Nombre" /></div>
+          <div><label>Primer Apellido</label><input type="text" id="edit_primer_Apellido" required /></div>
+          <div><label>Segundo Apellido</label><input type="text" id="edit_segundo_Apellido" /></div>
           <div>
             <label>Género</label>
             <select id="edit_genero">
@@ -153,14 +92,8 @@
               <option value="F">Femenino (F)</option>
             </select>
           </div>
-          <div>
-            <label>Teléfono</label>
-            <input type="text" id="edit_telefono" required />
-          </div>
-          <div>
-            <label>Correo</label>
-            <input type="email" id="edit_correo" required />
-          </div>
+          <div><label>Teléfono</label><input type="text" id="edit_telefono" required /></div>
+          <div><label>Correo</label><input type="email" id="edit_correo" required /></div>
           <div>
             <label>¿Es Exonerado?</label>
             <select id="edit_es_Exonerado">
@@ -168,6 +101,7 @@
               <option value="true">Sí</option>
             </select>
           </div>
+          <div><label>Constancia de exoneración (si aplica)</label><input type="text" id="edit_codigo_Constancia_Exonerado" /></div>
         </div>
         <button type="submit">Guardar Cambios</button>
         <button type="button" class="btn-sec" id="btnCerrarEdicion">Cancelar</button>
@@ -175,7 +109,6 @@
       <div id="mensajeEditar" class="msg"></div>
     </div>
 
-    <!-- Buscar por ID -->
     <div class="card">
       <h2>Buscar Cliente por ID</h2>
       <div class="busqueda-box">
@@ -186,7 +119,6 @@
       <div id="resultadoBusqueda" class="msg"></div>
     </div>
 
-    <!-- Tabla de Clientes -->
     <div class="card">
       <h2>Lista de Clientes</h2>
       <table>
