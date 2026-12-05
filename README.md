@@ -10,7 +10,7 @@ Hecho con Flask (Python) y MySQL.
    2. `CATALOGOS.sql` (departamentos, marcas, roles, estados, etc.)
    3. `INSERTS_DB.sql` (usuarios, empleados, clientes, vehículos y contratos de prueba)
    4. `VISTAS.sql` (vistas `vw_vehiculos_catalogo` y `vw_ingresos_contrato`)
-2. Copiar `.env.example` como `.env` y poner los datos de conexión de su MySQL.
+2. Ingresar a `.env` y poner los datos de conexión de su MySQL.
 3. Crear el entorno virtual e instalar dependencias:
    ```
    python -m venv venv
