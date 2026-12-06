@@ -1,40 +1,34 @@
-from urllib.parse import urlparse
-from flask import Blueprint, jsonify, render_template, request, session
+import pymysql
+from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
 from pydantic import ValidationError
-from app.core.permisos import obtener_config_rol, obtener_rol_actual
-from app.features.modulo1.schemas import ClienteRegistroRequest, LoginRequest
-from app.features.modulo1.service import autenticar_usuario, registrar_cliente_y_usuario
+from app.core.sesion import requiere_rol
+from app.features.modulo3.service import eliminar_tarjeta
+from .schemas import ClienteRegistroRequest, LoginRequest, PerfilUpdate
+from .service import actualizar_perfil, autenticar_usuario, obtener_perfil, registrar_cliente_y_usuario
 
-auth_bp = Blueprint(
-    "auth",
-    __name__,
-    url_prefix="/acceso",
-    template_folder="templates",
-)
+auth_bp = Blueprint("auth", __name__, url_prefix="/acceso", template_folder="templates", static_folder="static")
 
-
-def _es_ruta_segura(ruta: str | None) -> bool:
-    if not ruta:
-        return False
-    parsed = urlparse(ruta)
-    return not parsed.scheme and not parsed.netloc and ruta.startswith("/") and not ruta.startswith("//")
+# Pagina principal despues de entrar
+DESTINOS = {"admin": "/fleet/admin", "gerente": "/fleet/admin", "inspector": "/inspecciones/vista"}
 
 
-def _destino_por_rol(rol: str | None, next_url: str | None = None) -> str:
-    if _es_ruta_segura(next_url):
+def _destino(rol, next_url):
+    # Si venia de otra página se regresa ahí, solo si es una ruta interna del sistema
+    if next_url and next_url.startswith("/") and not next_url.startswith("//"):
         return next_url
-    rol_limpio = str(rol or "").strip().lower()
-    if rol_limpio in {"admin", "administrador", "gerente"}:
-        return "/fleet/admin"
-    if rol_limpio == "inspector":
-        return "/inspecciones/vista"
-    if rol_limpio in {"cliente", "asesor"}:
-        return "/fleet/catalogo"
-    config = obtener_config_rol(rol)
-    destino = config.get("destino_login")
-    if destino and destino not in {"/fleet", "/fleet/", "/inspections", "/inspections/"}:
-        return destino
-    return "/fleet/catalogo"
+    return DESTINOS.get(rol, "/fleet/catalogo")
+
+
+def _iniciar_sesion(usuario):
+    session.clear()
+    session["usuario_id"] = usuario["id_Usuario"]
+    session["rol"] = usuario["rol"]
+    session["cliente_id"] = usuario["id_Cliente"]
+    session["nombre_usuario"] = usuario["nombre"]
+
+
+def _mensaje_validacion(exc):
+    return "; ".join(err["msg"] for err in exc.errors())
 
 
 @auth_bp.get("/login")
@@ -47,82 +41,90 @@ def vista_registro():
     return render_template("registro.html")
 
 
-@auth_bp.get("/sesion")
-def obtener_sesion():
-    rol = obtener_rol_actual()
-    config = obtener_config_rol(rol)
-    return (
-        jsonify(
-            {
-                "autenticado": rol is not None,
-                "usuario_id": session.get("usuario_id"),
-                "cliente_id": session.get("cliente_id"),
-                "rol": rol or "invitado",
-                "destino": _destino_por_rol(rol),
-                "menu": config["menu"],
-                "modulos": sorted(config["modulos"]),
-            }
-        ),
-        200,
-    )
-
-
 @auth_bp.post("/login")
 def post_login():
-    data = request.get_json(silent=True)
-    if not data:
-        return jsonify({"error": "Se requiere un cuerpo JSON válido"}), 400
-
-    next_url = request.args.get("next") or data.get("next")
-
+    data = request.get_json(silent=True) or {}
     try:
         creds = LoginRequest(**data)
-        resultado = autenticar_usuario(creds.identificador, creds.password)
-        session.clear()
-        session["usuario_id"] = resultado["id_Usuario"]
-        session["rol"] = resultado["rol"]
-        if resultado.get("cliente"):
-            session["cliente_id"] = resultado["cliente"].get("id_Cliente")
-
-        respuesta = dict(resultado)
-        respuesta["destino"] = _destino_por_rol(resultado.get("rol"), next_url)
-        return jsonify(respuesta), 200
+        usuario = autenticar_usuario(creds.identificador, creds.password)
     except ValidationError as exc:
-        return jsonify({"error": "Error de validación", "detalles": exc.errors()}), 400
+        return jsonify({"error": _mensaje_validacion(exc)}), 400
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 401
-    except Exception as exc:
-        return jsonify({"error": str(exc)}), 500
+
+    _iniciar_sesion(usuario)
+    return jsonify({"rol": usuario["rol"], "destino": _destino(usuario["rol"], data.get("next"))}), 200
 
 
 @auth_bp.post("/registro")
 def post_registro():
-    data = request.get_json(silent=True)
-    if not data:
-        return jsonify({"error": "Se requiere un cuerpo JSON válido"}), 400
-
-    next_url = request.args.get("next") or data.get("next")
-
+    data = request.get_json(silent=True) or {}
     try:
-        datos_validados = ClienteRegistroRequest(**data)
-        nuevo = registrar_cliente_y_usuario(datos_validados)
-        session.clear()
-        session["usuario_id"] = nuevo["id_Usuario"]
-        session["rol"] = nuevo["rol"]
-        session["cliente_id"] = nuevo["id_Cliente"]
-
-        respuesta = dict(nuevo)
-        respuesta["destino"] = _destino_por_rol(nuevo.get("rol"), next_url)
-        return jsonify(respuesta), 201
+        datos = ClienteRegistroRequest(**data)
+        usuario = registrar_cliente_y_usuario(datos)
     except ValidationError as exc:
-        return jsonify({"error": "Error de validación", "detalles": exc.errors()}), 400
+        return jsonify({"error": _mensaje_validacion(exc)}), 400
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 409
-    except Exception as exc:
-        return jsonify({"error": str(exc)}), 500
+
+    _iniciar_sesion(usuario)
+    return jsonify({"rol": "cliente", "destino": _destino("cliente", data.get("next"))}), 201
 
 
-@auth_bp.post("/logout")
-def post_logout():
+@auth_bp.get("/logout")
+def logout():
     session.clear()
-    return jsonify({"mensaje": "Sesión cerrada", "destino": "/acceso/login"}), 200
+    return redirect(url_for("auth.vista_login"))
+
+
+# ---------- Mi perfil ----------
+
+def _error_bd(exc):
+    if exc.args[0] == 1062 and "numero_Licencia" in exc.args[1]:
+        return jsonify({"error": "Ese número de licencia ya está registrado a otra persona."}), 409
+    if exc.args[0] == 1062:
+        return jsonify({"error": "Ese correo ya está en uso por otra cuenta."}), 409
+    if exc.args[0] == 1452:
+        return jsonify({"error": "El banco, marca, tipo o categoría seleccionado no existe."}), 400
+    return jsonify({"error": f"Error de base de datos: {exc.args[1]}"}), 500
+
+
+@auth_bp.get("/perfil")
+def get_perfil():
+    resp = requiere_rol(json=True)
+    if resp:
+        return resp
+    perfil = obtener_perfil(session["usuario_id"], session["rol"])
+    if perfil is None:
+        return jsonify({"error": "Tu usuario no tiene datos personales registrados."}), 404
+    return jsonify(perfil)
+
+
+@auth_bp.put("/perfil")
+def put_perfil():
+    resp = requiere_rol(json=True)
+    if resp:
+        return resp
+    try:
+        datos = PerfilUpdate(**(request.get_json(silent=True) or {}))
+        session["nombre_usuario"] = actualizar_perfil(session["usuario_id"], session["rol"], datos)
+    except ValidationError as exc:
+        return jsonify({"error": _mensaje_validacion(exc)}), 400
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except pymysql.MySQLError as exc:
+        return _error_bd(exc)
+    return jsonify(obtener_perfil(session["usuario_id"], session["rol"]))
+
+
+@auth_bp.delete("/perfil/tarjetas/<int:id_tarjeta>")
+def delete_tarjeta_perfil(id_tarjeta):
+    resp = requiere_rol(("cliente",), json=True)
+    if resp:
+        return resp
+    try:
+        if not eliminar_tarjeta(session["cliente_id"], id_tarjeta):
+            return jsonify({"error": "Tarjeta no encontrada"}), 404
+    except pymysql.MySQLError as exc:
+        return _error_bd(exc)
+    return jsonify({"mensaje": "Tarjeta eliminada"})

@@ -4,48 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catálogo de Flota y Disponibilidad</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
   <link rel="stylesheet" href="{{ url_for('fleet.static', filename='styles/catalogo.css') }}">
 </head>
 <body class="min-h-screen bg-gray-50">
-  {% set siguiente_url = request.full_path if request.query_string else request.path %}
-  {% set rol_activo = (session.get('rol') or '')|lower %}
-  {% set sesion_activa = (session.get('usuario_id') or session.get('id_usuario')) and (rol_activo != 'invitado') %}
-  {% set es_admin_o_staff = sesion_activa and (rol_activo != 'cliente') %}
-
-  <header style="background-color:#0d6efd; color:#fff; padding:12px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; box-shadow:0 2px 4px rgba(0,0,0,0.08); margin-bottom:24px;">
-    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px;">
-      <a href="{{ url_for('fleet.pagina_admin') if es_admin_o_staff else url_for('fleet.vista_catalogo') }}" style="font-size:24px; font-weight:700; color:#fff; text-decoration:none;">Aethelit</a>
-      <nav style="display:flex; flex-wrap:wrap; align-items:center; gap:16px; font-size:15px;">
-        <a href="{{ url_for('fleet.vista_catalogo') }}" style="color:#fff; font-weight:600; text-decoration:none;">Catálogo</a>
-        {% if es_admin_o_staff %}
-          <a href="{{ url_for('fleet.pagina_admin') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Administración</a>
-          <a href="{{ url_for('modulo4.listado') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Cotizaciones</a>
-          <a href="{{ url_for('modulo4.nueva') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Nueva Cotización</a>
-          <a href="{{ url_for('costumers.vista_clientes') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Clientes</a>
-          <a href="{{ url_for('insp_bp.vista') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Inspecciones</a>
-          <a href="{{ url_for('billing.index') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Facturación</a>
-          <a href="{{ url_for('reportes.vista_reportes') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Reportes</a>
-        {% elif sesion_activa %}
-          <a href="{{ url_for('modulo4.mis_contratos') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Mis Contratos</a>
-          <a href="{{ url_for('modulo4.nueva_cliente') }}" style="color:rgba(255,255,255,0.85); text-decoration:none;">Cotizar</a>
-        {% endif %}
-      </nav>
-    </div>
-    <div style="display:flex; align-items:center; gap:10px;">
-      {% if sesion_activa %}
-        <span style="background:#f8f9fa; color:#212529; font-size:12px; font-weight:700; padding:4px 10px; border-radius:6px;">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
-        <a  href="{{ url_for('auth.vista_login', next=siguiente_url) }}" 
-          class="inline-block bg-[#0d6efd] hover:bg-[#5398ff] text-white text-sm py-1.5 px-4 rounded-full no-underline transition-colors">
-          Cambiar cuenta
-        </a>
-      {% else %}
-        <a  href="{{ url_for('auth.vista_login', next=siguiente_url) }}" 
-          class="inline-block bg-[#0d6efd] hover:bg-[#5398ff] text-white text-sm py-1.5 px-4 rounded-full no-underline transition-colors">
-          Iniciar Sesion
-        </a>
-      {% endif %}
-    </div>
-  </header>
+  {% include '_navbar.html' %}
 
   <main class="content max-w-7xl mx-auto p-5">
     <div class="page-header mt-2 mb-5">

@@ -8,70 +8,6 @@ body {
   background: #f8f9fa;
   color: #212529;
 }
-.topnav {
-  background: #0d6efd;
-  color: #fff;
-  padding: 12px 24px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-  margin-bottom: 24px;
-}
-.topnav-left {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-}
-.topnav-brand {
-  font-size: 24px;
-  font-weight: 700;
-  color: #fff;
-  text-decoration: none;
-}
-.topnav-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-}
-.topnav-links a {
-  color: rgba(255, 255, 255, 0.85);
-  text-decoration: none;
-  font-size: 15px;
-}
-.topnav-links a:hover,
-.topnav-links a.activo {
-  color: #fff;
-  font-weight: 600;
-}
-.topnav-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.badge-usuario {
-  background: #f8f9fa;
-  color: #212529;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 6px;
-}
-.btn-cuenta {
-  background: #198754;
-  color: #fff;
-  padding: 6px 16px;
-  border-radius: 999px;
-  text-decoration: none;
-  font-size: 14px;
-}
-.btn-cuenta:hover {
-  background: #157347;
-}
 .contenedor-mod {
   padding: 0 24px 24px;
 }
@@ -81,6 +17,18 @@ body {
 }
 .titulo-reportes {
   margin-bottom: 16px;
+}
+.alerta {
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  border-left: 4px solid #0d6efd;
+  background: #eff6ff;
+  font-size: 0.9rem;
+}
+.alerta-warning {
+  background: #fef3c7;
+  border-left-color: #d97706;
 }
 .card {
   background: #fff;

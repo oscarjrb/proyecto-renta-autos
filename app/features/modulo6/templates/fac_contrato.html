@@ -23,7 +23,7 @@
     {% else %}
       <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('modulo4.mis_contratos') }}">Mis contratos</a>
     {% endif %}
-    <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.print()">Imprimir</button>
+    <button type="button" class="btn btn-outline-dark btn-sm" id="btnImprimirFactura">Imprimir</button>
   </div>
 </div>
 
@@ -46,7 +46,6 @@
 {% endif %}
 
 <div class="row g-3">
-  <!-- Columna izquierda: Cobro de depósito (Borrador) o Facturación SAR (Activo) -->
   <div class="col-lg-6 no-imprimir">
     {% if es_borrador and not no_facturable %}
       <form method="post" action="{{ url_for('billing.cobrar_deposito', id_contrato=contrato.id_Contrato) }}" class="card mb-3 border-primary">
@@ -112,13 +111,18 @@
       </form>
     {% endif %}
 
+    {% if es_cliente %}
+    <div class="alert alert-info">
+      La factura final (alquiler, seguros y multas) la emite un asesor cuando devuelves el vehículo.
+      Aquí podrás verla cuando esté lista.
+    </div>
+    {% else %}
     <form method="post" action="{{ url_for('billing.emitir_factura', id_contrato=contrato.id_Contrato) }}" class="card">
       <div class="card-body">
         <h2 class="h6 mb-3">
-          {% if es_cliente %}Datos de pago con tarjeta (Factura final){% else %}Emisión fiscal y cierre del contrato{% endif %}
+          Emisión fiscal y cierre del contrato
         </h2>
 
-        {% if not es_cliente %}
           <div class="mb-3">
             <label class="form-label" for="cai">CAI autorizado</label>
             <input type="text" class="form-control" id="cai" name="cai" value="{{ cai }}"
@@ -182,55 +186,6 @@
               Registrar pago recibido y cambiar contrato a <strong>Finalizado</strong>
             </label>
           </div>
-        {% else %}
-          <div class="mb-3">
-            <label class="form-label" for="titular_tarjeta">Nombre del titular de la tarjeta</label>
-            <input type="text" class="form-control" id="titular_tarjeta" name="titular_tarjeta"
-                   value="{{ contrato.cliente_nombre }}" {% if bloqueado %}readonly{% endif %} required>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label" for="numero_tarjeta">Número de tarjeta</label>
-            <input type="text" class="form-control" id="numero_tarjeta" name="numero_tarjeta"
-                   inputmode="numeric" maxlength="19" placeholder="Ej. 4532 0151 1283 0366"
-                   {% if bloqueado %}readonly{% endif %} required>
-          </div>
-
-          <div class="row g-2 mb-3">
-            <div class="col-md-4">
-              <label class="form-label" for="id_banco">Banco</label>
-              <select class="form-select" id="id_banco" name="id_banco" {% if bloqueado %}disabled{% endif %}>
-                {% for b in catalogos.bancos %}
-                  <option value="{{ b.id_Banco }}">{{ b.nombre_Banco }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label" for="id_marca_tarjeta">Marca</label>
-              <select class="form-select" id="id_marca_tarjeta" name="id_marca_tarjeta" {% if bloqueado %}disabled{% endif %}>
-                {% for m in catalogos.marcas %}
-                  <option value="{{ m.id_Marca_Tarjeta }}">{{ m.nombre_Marca_Tarjeta }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label" for="id_tipo_tarjeta">Tipo</label>
-              <select class="form-select" id="id_tipo_tarjeta" name="id_tipo_tarjeta" {% if bloqueado %}disabled{% endif %}>
-                {% for t in catalogos.tipos %}
-                  <option value="{{ t.id_Tipo_Tarjeta }}">{{ t.nombre_Tipo_Tarjeta }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" value="1" id="acepta_cargos" name="acepta_cargos"
-                   {% if bloqueado %}disabled{% endif %} required>
-            <label class="form-check-label" for="acepta_cargos">
-              Confirmo mis datos y autorizo el pago total de <strong>L. {{ '%.2f'|format(desglose.total_factura) }}</strong>
-            </label>
-          </div>
-        {% endif %}
 
         <button type="submit" class="btn btn-primary w-100" {% if bloqueado %}disabled{% endif %}>
           {% if esta_cancelado %}
@@ -241,17 +196,15 @@
             Disponible cuando el contrato esté Activo
           {% elif ya_pagado %}
             Factura emitida y pagada
-          {% elif es_cliente %}
-            Pagar y emitir factura SAR
           {% else %}
             Emitir factura legal SAR
           {% endif %}
         </button>
       </div>
     </form>
+    {% endif %}
   </div>
 
-  <!-- Columna derecha: Comprobante y depósito (único contenido impreso) -->
   <div class="col-lg-6 col-comprobante">
     <div class="card mb-3">
       <div class="card-body">
@@ -270,18 +223,24 @@
           <div><strong>Fecha:</strong> {{ fecha_emision.strftime('%d/%m/%Y %H:%M') }}</div>
         </div>
 
-        <table class="table table-sm mb-0">
+       <table class="table table-sm mb-0">
           <tbody>
             <tr>
               <td>Alquiler base</td>
               <td class="text-end">L. {{ '%.2f'|format(desglose.alquiler_base) }}</td>
             </tr>
+            {% if desglose.descuento > 0 %}
+            <tr>
+              <td>Descuento por tipo de cliente ({{ '%.0f'|format(desglose.porcentaje_descuento) }}%)</td>
+              <td class="text-end">- L. {{ '%.2f'|format(desglose.descuento) }}</td>
+            </tr>
+            {% endif %}
             <tr>
               <td>Seguros (gravados con 15% ISV)</td>
               <td class="text-end">L. {{ '%.2f'|format(desglose.seguros) }}</td>
             </tr>
             <tr>
-              <td>Multas aplicadas</td>
+              <td>Multas aplicadas (exentas de ISV)</td>
               <td class="text-end">L. {{ '%.2f'|format(desglose.multas) }}</td>
             </tr>
             <tr>
@@ -292,8 +251,8 @@
               <td class="text-end">L. {{ '%.2f'|format(desglose.isv_15) }}</td>
             </tr>
             <tr class="table-light fw-bold">
-              <td>Total factura</td>
-              <td class="text-end">L. {{ '%.2f'|format(desglose.total_factura) }}</td>
+              <td>Total factura a cobrar</td>
+              <td class="text-end">L. {{ '%.2f'|format(desglose.total_a_cobrar) }}</td>
             </tr>
           </tbody>
         </table>
@@ -315,16 +274,22 @@
           {% endif %}
         </p>
         <p class="small mb-1">
-          <strong>Monto deducido:</strong> L. {{ '%.2f'|format(desglose.deduccion_deposito) }}
+          <strong>Monto deducido del depósito:</strong> L. {{ '%.2f'|format(desglose.deduccion_deposito) }}
         </p>
         <p class="small mb-2">
           <strong>Monto a devolver al cliente:</strong> L. {{ '%.2f'|format(desglose.devolucion_deposito) }}
         </p>
         {% if observacion_deposito %}
-        <div class="alert alert-light border small mb-0">{{ observacion_deposito }}</div>
+        <div class="p-2 bg-light border rounded small mb-0">
+          <strong>Motivo / observación:</strong> {{ observacion_deposito }}
+        </div>
         {% endif %}
       </div>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('billing.static', filename='js/facturacion.js') }}"></script>
 {% endblock %}

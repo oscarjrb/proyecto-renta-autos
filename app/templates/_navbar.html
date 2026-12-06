@@ -1,0 +1,46 @@
+{# Barra de navegación compartida. Se incluye con {% include '_navbar.html' %}
+   Muestra solo los enlaces que el rol en sesion puede abrir #}
+{% set rol = session.get('rol') %}
+{% set siguiente_url = request.full_path if request.query_string else request.path %}
+
+{% macro enlace(endpoint, texto) %}
+  <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}class="activo"{% endif %}>{{ texto }}</a>
+{% endmacro %}
+
+<header class="topnav">
+  <div class="topnav-left">
+    <a class="topnav-brand" href="{{ url_for('fleet.vista_catalogo') }}">Aethelit</a>
+    <nav class="topnav-links">
+      {{ enlace('fleet.vista_catalogo', 'Catálogo') }}
+      {% if rol in ('admin', 'gerente') %}
+        {{ enlace('fleet.pagina_admin', 'Administración') }}
+      {% endif %}
+      {% if rol in ('admin', 'gerente', 'asesor', 'inspector') %}
+        {{ enlace('modulo4.listado', 'Cotizaciones') }}
+        {{ enlace('modulo4.nueva', 'Nueva Cotización') }}
+      {% endif %}
+      {% if rol in ('admin', 'gerente', 'asesor') %}
+        {{ enlace('costumers.vista_clientes', 'Clientes') }}
+      {% endif %}
+      {% if rol in ('admin', 'gerente', 'asesor', 'inspector') %}
+        {{ enlace('insp_bp.vista', 'Inspecciones') }}
+        {{ enlace('billing.index', 'Facturación') }}
+        {{ enlace('reportes.vista_reportes', 'Reportes') }}
+      {% endif %}
+      {% if rol == 'cliente' %}
+        {{ enlace('modulo4.mis_contratos', 'Mis Contratos') }}
+        {{ enlace('modulo4.nueva', 'Cotizar') }}
+      {% endif %}
+    </nav>
+  </div>
+  <div class="topnav-user">
+    {% if rol %}
+      <button type="button" class="badge-usuario btn-perfil" data-abrir-perfil title="Ver y editar mis datos">{{ session.get('nombre_usuario', 'Usuario') }} · Mi perfil</button>
+      <a class="btn-cuenta" href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+    {% else %}
+      <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Iniciar sesión</a>
+    {% endif %}
+  </div>
+</header>
+
+{% if rol %}{% include '_perfil.html' %}{% endif %}

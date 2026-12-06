@@ -1,90 +1,107 @@
-"""Endpoints de gestion de Clientes"""
-
+import pymysql
+from flask import Blueprint, jsonify, render_template, request
 from pydantic import ValidationError
-from flask import Blueprint, jsonify, request, render_template
-
 from app.core.docs import spec
-from app.features.modulo3.schemas import ClienteCreate, ClienteUpdate
-from app.features.modulo3.service import (
-    actualizar_cliente,
-    crear_cliente,
-    eliminar_cliente,
-    listar_clientes,
-    obtener_cliente_por_id,
+from app.core.sesion import requiere_rol
+from .schemas import ClienteCreate, ClienteUpdate
+from .service import (
+    actualizar_cliente, crear_cliente, eliminar_cliente, eliminar_tarjeta,
+    listar_clientes, obtener_catalogos, obtener_detalle_cliente,
 )
 
-cust_bp = Blueprint(
-    "costumers",
-    __name__,
-    url_prefix="/costumers",
-    template_folder="templates",
-    static_folder="static",
-)
+cust_bp = Blueprint("costumers", __name__, url_prefix="/costumers", template_folder="templates", static_folder="static")
 
-@cust_bp.get("/")
-@spec.validate(tags=["Clientes"])
-def get_clientes():
-    """Lista todos los clientes registrados."""
-    clientes = listar_clientes()
-    return jsonify(clientes), 200
 
-@cust_bp.get("/<int:id_cliente>")
-@spec.validate(tags=["Clientes"])
-def get_cliente(id_cliente: int):
-    """Obtiene un cliente por su id."""
-    cliente = obtener_cliente_por_id(id_cliente)
-    if not cliente:
-        return jsonify({"error": "Cliente no encontrado"}), 404
-    return jsonify(cliente), 200
+@cust_bp.before_request
+def revisar_permisos():
+    # Solo personal de administracion
+    es_api = request.path != "/costumers/vista"
+    return requiere_rol(("admin", "gerente", "asesor"), json=es_api)
 
-@cust_bp.post("/")
-@spec.validate(tags=["Clientes"])
-def post_cliente():
-    """crea un nuevo cliente validando el cuerpo con Pydantic."""
-    data = request.get_json(silent=True)
-    if not data:
-        return jsonify({"error": "se requiere un cuerpo JSON valido"}), 400
 
-    try:
-        datos_validados = ClienteCreate(**data)
-        nuevo_cliente = crear_cliente(datos_validados)
-        return jsonify(nuevo_cliente), 201
-    except ValidationError as exc:
-        return jsonify({"error": "Error de validacion", "detalles": exc.errors()}), 400
-    except Exception as exc:
-        return jsonify({"error": str(exc)}), 400
+def _error(exc):
+    # Traductor de errores de validacion y de MySQL
+    if isinstance(exc, ValidationError):
+        return jsonify({"error": "; ".join(err["msg"] for err in exc.errors())}), 400
+    numero = exc.args[0]
+    if numero == 1062 and "numero_Licencia" in exc.args[1]:
+        return jsonify({"error": "Ese número de licencia ya está registrado a otro cliente."}), 409
+    if numero == 1062:
+        return jsonify({"error": "Ya existe un cliente con ese RTN o correo."}), 409
+    if numero == 1451:
+        return jsonify({"error": "No se puede eliminar: tiene contratos o pagos registrados."}), 409
+    if numero == 1452:
+        return jsonify({"error": "El tipo, estado, banco, marca o categoría indicado no existe."}), 400
+    return jsonify({"error": f"Error de base de datos: {exc.args[1]}"}), 500
 
-@cust_bp.put("/<int:id_cliente>")
-@spec.validate(tags=["Clientes"])
-def put_cliente(id_cliente: int):
-    """Actualiza un cliente existente por su id."""
-    data = request.get_json(silent=True)
-    if not data:
-        return jsonify({"error": "se requiere un cuerpo JSON valido"}), 400
-
-    try:
-        datos_validados = ClienteUpdate(**data)
-        cliente_actualizado = actualizar_cliente(id_cliente, datos_validados)
-        if not cliente_actualizado:
-            return jsonify({"error": "Cliente no encontrado"}), 404
-        return jsonify(cliente_actualizado), 200
-    except ValidationError as exc:
-        return jsonify({"error": "Error de validacion", "detalles": exc.errors()}), 400
-    except Exception as exc:
-        return jsonify({"error": str(exc)}), 400
-
-@cust_bp.delete("/<int:id_cliente>")
-@spec.validate(tags=["Clientes"])
-def delete_cliente(id_cliente: int):
-    """Elimina un cliente por su id."""
-    try:
-        eliminado = eliminar_cliente(id_cliente)
-        if not eliminado:
-            return jsonify({"error": "Cliente no encontrado"}), 404
-        return jsonify({"mensaje": "Cliente eliminado correctamente"}), 200
-    except Exception as exc:
-        return jsonify({"error": str(exc)}), 400
 
 @cust_bp.get("/vista")
 def vista_clientes():
     return render_template("clientes.html")
+
+
+@cust_bp.get("/")
+@spec.validate(tags=["Clientes"])
+def get_clientes():
+    return jsonify(listar_clientes())
+
+
+@cust_bp.get("/catalogos")
+@spec.validate(tags=["Clientes"])
+def get_catalogos():
+    # Bancos, marcas y tipos de tarjeta y categorias de licencia
+    return jsonify(obtener_catalogos())
+
+
+@cust_bp.get("/<int:id_cliente>")
+@spec.validate(tags=["Clientes"])
+def get_cliente(id_cliente):
+    cliente = obtener_detalle_cliente(id_cliente)
+    if not cliente:
+        return jsonify({"error": "Cliente no encontrado"}), 404
+    return jsonify(cliente)
+
+
+@cust_bp.post("/")
+@spec.validate(tags=["Clientes"])
+def post_cliente():
+    try:
+        datos = ClienteCreate(**(request.get_json(silent=True) or {}))
+        return jsonify(crear_cliente(datos)), 201
+    except (ValidationError, pymysql.MySQLError) as exc:
+        return _error(exc)
+
+
+@cust_bp.put("/<int:id_cliente>")
+@spec.validate(tags=["Clientes"])
+def put_cliente(id_cliente):
+    try:
+        datos = ClienteUpdate(**(request.get_json(silent=True) or {}))
+        actualizado = actualizar_cliente(id_cliente, datos)
+    except (ValidationError, pymysql.MySQLError) as exc:
+        return _error(exc)
+    if not actualizado:
+        return jsonify({"error": "Cliente no encontrado"}), 404
+    return jsonify(actualizado)
+
+
+@cust_bp.delete("/<int:id_cliente>")
+@spec.validate(tags=["Clientes"])
+def delete_cliente(id_cliente):
+    try:
+        if not eliminar_cliente(id_cliente):
+            return jsonify({"error": "Cliente no encontrado"}), 404
+    except pymysql.MySQLError as exc:
+        return _error(exc)
+    return jsonify({"mensaje": "Cliente eliminado correctamente"})
+
+
+@cust_bp.delete("/<int:id_cliente>/tarjetas/<int:id_tarjeta>")
+@spec.validate(tags=["Clientes"])
+def delete_tarjeta(id_cliente, id_tarjeta):
+    try:
+        if not eliminar_tarjeta(id_cliente, id_tarjeta):
+            return jsonify({"error": "Tarjeta no encontrada"}), 404
+    except pymysql.MySQLError as exc:
+        return _error(exc)
+    return jsonify({"mensaje": "Tarjeta eliminada correctamente"})

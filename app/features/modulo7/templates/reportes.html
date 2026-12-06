@@ -4,39 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reportes Gerenciales y Rentabilidad</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
   <link rel="stylesheet" href="{{ url_for('reportes.static', filename='css/reportes.css') }}" />
 </head>
 <body>
-  {% set siguiente_url = request.full_path if request.query_string else request.path %}
-  {% set sesion_activa = session.get('usuario_id') or session.get('id_usuario') %}
-
-  <header class="topnav">
-    <div class="topnav-left">
-      <a class="topnav-brand" href="{{ url_for('fleet.pagina_admin') }}">Aethelit</a>
-      <nav class="topnav-links">
-        <a href="{{ url_for('fleet.vista_catalogo') }}">Catálogo</a>
-        <a href="{{ url_for('fleet.pagina_admin') }}">Administración</a>
-        <a href="{{ url_for('modulo4.listado') }}">Cotizaciones</a>
-        <a href="{{ url_for('modulo4.nueva') }}">Nueva Cotización</a>
-        <a href="{{ url_for('costumers.vista_clientes') }}">Clientes</a>
-        <a href="{{ url_for('insp_bp.vista') }}">Inspecciones</a>
-        <a href="{{ url_for('billing.index') }}">Facturación</a>
-        <a href="{{ url_for('reportes.vista_reportes') }}" class="activo">Reportes</a>
-      </nav>
-    </div>
-    <div class="topnav-user">
-      {% if sesion_activa %}
-        <span class="badge-usuario">{{ session.get('nombre_usuario') or 'Usuario' }}</span>
-        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Cambiar cuenta</a>
-      {% else %}
-        <a class="btn-cuenta" href="{{ url_for('auth.vista_login', next=siguiente_url) }}">Iniciar sesión</a>
-      {% endif %}
-    </div>
-  </header>
+  {% include '_navbar.html' %}
 
   <div class="contenedor-mod">
     <div class="container">
       <h1 class="titulo-reportes">Reportes Gerenciales y Rentabilidad</h1>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alerta alerta-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
 
       <form class="card filters" method="get" action="{{ url_for('reportes.vista_reportes') }}">
         <div class="field">
@@ -70,7 +54,7 @@
         </div>
         <div class="card">
           <div class="kpi-label">Ingresos totales</div>
-          <div class="kpi-value">{{ "%.2f"|format(reporte.ingresos_totales) }}</div>
+          <div class="kpi-value">L. {{ "%.2f"|format(reporte.ingresos_totales) }}</div>
         </div>
         <div class="card">
           <div class="kpi-label">Retornos vencidos</div>
@@ -81,8 +65,8 @@
       <div class="grid-2">
         <div class="card">
           <h2>Desglose de ingresos</h2>
-          <div class="row"><span>Renta base</span><strong>{{ "%.2f"|format(reporte.desglose_ingresos.renta_base) }}</strong></div>
-          <div class="row"><span>Penalizaciones</span><strong>{{ "%.2f"|format(reporte.desglose_ingresos.penalizaciones) }}</strong></div>
+          <div class="row"><span>Renta base</span><strong>L. {{ "%.2f"|format(reporte.desglose_ingresos.renta_base) }}</strong></div>
+          <div class="row"><span>Penalizaciones</span><strong>L. {{ "%.2f"|format(reporte.desglose_ingresos.penalizaciones) }}</strong></div>
         </div>
 
         <div class="card">
@@ -94,7 +78,7 @@
                 <tr>
                   <td>{{ item.categoria }}</td>
                   <td>{{ item.dias }}</td>
-                  <td>{{ "%.2f"|format(item.ingresos) }}</td>
+                  <td>L. {{ "%.2f"|format(item.ingresos) }}</td>
                 </tr>
               {% else %}
                 <tr><td colspan="3" class="empty">Sin datos para mostrar</td></tr>
@@ -115,7 +99,7 @@
                   <td>{{ item.vehiculo }}</td>
                   <td>{{ item.dias }}</td>
                   <td>{{ item.ocupacion }}%</td>
-                  <td>{{ "%.2f"|format(item.ingresos) }}</td>
+                  <td>L. {{ "%.2f"|format(item.ingresos) }}</td>
                 </tr>
               {% else %}
                 <tr><td colspan="4" class="empty">Sin datos para mostrar</td></tr>

@@ -1,12 +1,10 @@
-"""En este archivo se crea la conexion (session) a la bd"""
-
+# Conexión a MySQL y funciones cortas para las consultas más comunes
 import pymysql
 from pymysql.cursors import DictCursor
-from app.core.config import settings #Para esto ocupaba el objeto con la info del .env
+from app.core.config import settings
 
 
 def get_connection():
-    """Se conecta y crea una session con la bd, usando la info del .env"""
     return pymysql.connect(
         host=settings.DB_HOST,
         port=settings.DB_PORT,
@@ -18,7 +16,7 @@ def get_connection():
 
 
 def fetch_all(sql, params=()):
-    """Select * from ..."""
+    # SELECT que devuelve varias filas
     conn = get_connection()
     try:
         with conn.cursor() as cur:
@@ -29,7 +27,7 @@ def fetch_all(sql, params=()):
 
 
 def fetch_one(sql, params=()):
-    """Select item1 from..."""
+    # SELECT que devuelve una sola fila (o None)
     conn = get_connection()
     try:
         with conn.cursor() as cur:
@@ -40,12 +38,12 @@ def fetch_one(sql, params=()):
 
 
 def execute(sql, params=()):
-    """Ejecuta DELETES, INSERTS, UPDATES"""
+    # INSERT, UPDATE o DELETE. Devuelve el id insertado (sirve en los INSERT)
     conn = get_connection()
     try:
         with conn.cursor() as cur:
             cur.execute(sql, params)
-        conn.commit()
-        return cur.lastrowid
+            conn.commit()
+            return cur.lastrowid
     finally:
         conn.close()

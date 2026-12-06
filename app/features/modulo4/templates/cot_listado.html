@@ -128,7 +128,6 @@
   </div>
 </div>
 
-<!-- Modal: Vista rápida de contrato -->
 <div class="modal fade" id="modalDetalleContrato" tabindex="-1" aria-labelledby="modalDetalleTitulo" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -153,7 +152,6 @@
   </div>
 </div>
 
-<!-- Modal: Editar estado y sucursal del contrato -->
 <div class="modal fade" id="modalEditarContrato" tabindex="-1" aria-labelledby="modalEditarTitulo" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
@@ -173,5 +171,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('modulo4.static', filename='js/cotizaciones.js') }}"></script>
+<script src="{{ url_for('modulo4.static', filename='js/cotizaciones_listado.js') }}"></script>
 {% endblock %}
