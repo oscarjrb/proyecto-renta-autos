@@ -1,8 +1,8 @@
 """Archivo principal del app aqui se crea la instancia Flask que utilizaremos"""
 
 from flask import Flask, render_template
-from flask_cors import CORS
 from app.core.config import settings
+from app.core.database import fetch_one
 from app.core.docs import spec
 
 from app.features.modulo1.router import auth_bp
