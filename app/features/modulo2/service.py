@@ -114,7 +114,7 @@ def insertar_vehiculo(datos):
              datos.kilometraje_actual,
              datos.nivel_combustible_actual,
              datos.tarifa_personalizada,
-             datos.imagen_Url
+             datos.imagen_url
             )
         )
         return {
