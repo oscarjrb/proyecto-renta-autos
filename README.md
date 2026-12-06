@@ -62,11 +62,14 @@ Cada módulo tiene `router.py` (rutas), `service.py` (consultas SQL), `schemas.p
 
 | Módulo | Admin | Gerente | Asesor | Inspector | Cliente |
 |---|---|---|---|---|---|
-| Catálogo | sí | sí | sí | sí | sí (también sin sesión) |
-| Administración de flota | sí | sí | no | no | no |
-| Clientes | sí | sí | sí | no | no |
-| Cotizaciones | sí | sí | sí | sí | solo las suyas |
-| Inspecciones | sí (editar/eliminar) | sí | sí | sí | no |
-| Facturación | sí | sí | sí | sí | ver las suyas y pagar el depósito |
-| Reportes | sí | sí | sí | sí | no |
+| Catálogo | sí | sí | sí | no (se redirige a Inspecciones) | sí (también sin sesión) |
+| Administración de flota | sí (ver y modificar) | sí (ver y modificar) | solo consulta | no | no |
+| Clientes | sí (todo) | sí (todo) | ver, crear y editar (no eliminar) | no | no |
+| Cotizaciones | sí (todo) | sí (todo) | ver y crear (no eliminar ni cambiar el estado del contrato) | no | solo las suyas |
+| Inspecciones | sí (ver, registrar, editar y eliminar) | sí (ver, registrar, editar y eliminar) | solo consultar | ver y registrar | no |
+| Facturación | sí | sí | sí | no | ver las suyas y pagar el depósito |
+| Reportes | no | sí | no | no | no |
 | Mi perfil (botón con su nombre en la barra) | sí | sí | sí | sí | sí (datos, licencia y tarjetas) |
+
+Resumen: el **Admin** ve todo menos Reportes; el **Gerente** tiene lo mismo que el Admin más Reportes; el **Asesor**
+ve los mismos apartados que el Admin (menos Reportes) pero con acciones restringidas; el **Inspector** solo ve Inspecciones.

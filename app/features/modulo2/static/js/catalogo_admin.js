@@ -1,6 +1,9 @@
 const API = "/fleet";
 const $ = id => document.getElementById(id);
 
+// Lo define catalogo_admin.html: solo admin y gerente pueden modificar la flota
+const PUEDE_MODIFICAR = window.PUEDE_MODIFICAR === true;
+
 let vehiculos = [];
 let editando = false;
 
@@ -102,8 +105,10 @@ function renderVehiculos() {
                 <td class="p-3">${Number(v.kilometraje_actual).toLocaleString()} km</td>
                 <td class="p-3">${v.disponibilidad}</td>
                 <td class="p-3 whitespace-nowrap">
+                    ${PUEDE_MODIFICAR ? `
                     <button data-editar="${v.id_vehiculo}" class="text-blue-600 mr-2 cursor-pointer">Editar</button>
                     <button data-eliminar="${v.id_vehiculo}" class="text-red-600 cursor-pointer">Eliminar</button>
+                    ` : `<span class="text-gray-400">Solo consulta</span>`}
                 </td>
             </tr>
         `).join("")

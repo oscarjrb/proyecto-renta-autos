@@ -3,6 +3,8 @@ from flask import flash, jsonify, redirect, request, session, url_for
 # Roles que guarda el login en session["rol"]
 STAFF = ("admin", "gerente", "asesor", "inspector")
 ADMINS = ("admin", "gerente")
+OFICINA = ("admin", "gerente", "asesor")  # todo el personal menos el inspector
+GERENTE = ("gerente",)
 
 
 def rol_actual():
@@ -29,6 +31,7 @@ def requiere_rol(roles=None, json=False):
         if json:
             return jsonify({"error": "No tienes permisos para esta acción."}), 403
         flash("No tienes permisos para acceder a esa página.", "warning")
-        return redirect(url_for("fleet.vista_catalogo"))
+        destino = "insp_bp.vista" if rol == "inspector" else "fleet.vista_catalogo"
+        return redirect(url_for(destino))
 
     return None

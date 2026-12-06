@@ -1,8 +1,8 @@
 import pymysql
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, render_template, request, session
 from pydantic import ValidationError
 from app.core.docs import spec
-from app.core.sesion import requiere_rol
+from app.core.sesion import ADMINS, requiere_rol
 from .schemas import ClienteCreate, ClienteUpdate
 from .service import (
     actualizar_cliente, crear_cliente, eliminar_cliente, eliminar_tarjeta,
@@ -37,7 +37,7 @@ def _error(exc):
 
 @cust_bp.get("/vista")
 def vista_clientes():
-    return render_template("clientes.html")
+    return render_template("clientes.html", puede_eliminar=session.get("rol") in ADMINS)
 
 
 @cust_bp.get("/")
@@ -88,6 +88,10 @@ def put_cliente(id_cliente):
 @cust_bp.delete("/<int:id_cliente>")
 @spec.validate(tags=["Clientes"])
 def delete_cliente(id_cliente):
+    # El asesor puede consultar, crear y editar clientes, pero no eliminarlos
+    resp = requiere_rol(ADMINS, json=True)
+    if resp:
+        return resp
     try:
         if not eliminar_cliente(id_cliente):
             return jsonify({"error": "Cliente no encontrado"}), 404
@@ -99,6 +103,9 @@ def delete_cliente(id_cliente):
 @cust_bp.delete("/<int:id_cliente>/tarjetas/<int:id_tarjeta>")
 @spec.validate(tags=["Clientes"])
 def delete_tarjeta(id_cliente, id_tarjeta):
+    resp = requiere_rol(ADMINS, json=True)
+    if resp:
+        return resp
     try:
         if not eliminar_tarjeta(id_cliente, id_tarjeta):
             return jsonify({"error": "Tarjeta no encontrada"}), 404

@@ -1,6 +1,6 @@
 from datetime import date
 from flask import Blueprint, flash, render_template, request
-from app.core.sesion import STAFF, requiere_rol
+from app.core.sesion import GERENTE, requiere_rol
 from .service import generar_reporte
 
 rpt_bp = Blueprint("reportes", __name__, url_prefix="/reportes", template_folder="templates", static_folder="static")
@@ -8,7 +8,7 @@ rpt_bp = Blueprint("reportes", __name__, url_prefix="/reportes", template_folder
 
 @rpt_bp.before_request
 def revisar_permisos():
-    return requiere_rol(STAFF)
+    return requiere_rol(GERENTE)
 
 
 @rpt_bp.get("/")

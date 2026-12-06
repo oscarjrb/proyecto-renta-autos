@@ -3,7 +3,7 @@ import pymysql
 from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, session, url_for
 from spectree import Response
 from app.core.docs import spec
-from app.core.sesion import es_cliente, requiere_rol
+from app.core.sesion import es_cliente, requiere_rol, rol_actual
 from . import service
 from .schemas import (
     ClienteQuery,
@@ -22,7 +22,7 @@ rent_bp = Blueprint("modulo4", __name__, url_prefix="/cotizaciones", template_fo
 
 @rent_bp.before_request
 def revisar_sesion():
-    return requiere_rol(json=request.path.startswith("/cotizaciones/api/"))
+    return requiere_rol(("admin", "gerente", "asesor", "cliente"), json=request.path.startswith("/cotizaciones/api/"))
 
 
 def _cliente_sesion():
@@ -111,6 +111,10 @@ def abrir_contrato():
 
 @rent_bp.post("/<int:id_contrato>/eliminar")
 def eliminar_cotizacion(id_contrato):
+    if rol_actual() == "asesor":
+        flash("Solo un administrador o gerente puede eliminar cotizaciones.", "danger")
+        return _volver_al_listado()
+
     cliente = _cliente_sesion()
     if cliente is not None:
         contrato = service.obtener_contrato(id_contrato)
@@ -131,6 +135,10 @@ def eliminar_cotizacion(id_contrato):
 
 @rent_bp.route("/contrato/<int:id_contrato>/editar", methods=["GET", "POST"])
 def editar_contrato(id_contrato):
+    if rol_actual() == "asesor":
+        flash("Solo un administrador o gerente puede cambiar el estado de un contrato.", "danger")
+        return redirect(url_for("modulo4.listado"))
+
     if es_cliente():
         flash("Los clientes no pueden editar estados de contratos.", "danger")
         return redirect(url_for("modulo4.mis_contratos"))

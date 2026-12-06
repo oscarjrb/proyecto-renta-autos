@@ -13,7 +13,7 @@ bill_bp = Blueprint("billing", __name__, url_prefix="/facturacion", template_fol
 
 @bill_bp.before_request
 def revisar_sesion():
-    return requiere_rol()
+    return requiere_rol(("admin", "gerente", "asesor", "cliente"))
 
 
 def _datos_contrato(id_contrato):

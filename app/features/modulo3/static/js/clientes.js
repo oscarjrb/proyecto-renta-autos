@@ -1,6 +1,9 @@
 const API_URL = "/costumers";
 const $ = (id) => document.getElementById(id);
 
+// Lo define clientes.html: el asesor puede crear y editar, pero no eliminar
+const PUEDE_ELIMINAR = window.PUEDE_ELIMINAR === true;
+
 // Evita que un texto de la BD se interprete como HTML
 const esc = (texto) => String(texto ?? "")
   .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
@@ -89,7 +92,7 @@ function renderizarFila(c) {
       <td>${esc(c.correo)}</td>
       <td>
         <button type="button" class="btn-edit" data-id="${c.id_Cliente}">Editar</button>
-        <button type="button" class="btn-del" data-id="${c.id_Cliente}">Eliminar</button>
+        ${PUEDE_ELIMINAR ? `<button type="button" class="btn-del" data-id="${c.id_Cliente}">Eliminar</button>` : ""}
       </td>
     </tr>
   `;
@@ -133,7 +136,7 @@ function renderizarTarjetas(cliente) {
     <div class="tarjeta-item">
       <span>${esc(t.nombre_Marca_Tarjeta)} ${esc(t.nombre_Tipo_Tarjeta)} **** ${esc(t.ultimos_Digitos)}
         (${esc(t.nombre_Banco)})${t.es_Principal ? " <strong>Principal</strong>" : ""}</span>
-      <button type="button" class="btn-del btn-del-tarjeta" data-id="${t.id_Tarjeta}">Eliminar</button>
+      ${PUEDE_ELIMINAR ? `<button type="button" class="btn-del btn-del-tarjeta" data-id="${t.id_Tarjeta}">Eliminar</button>` : ""}
     </div>
   `).join("");
 }
