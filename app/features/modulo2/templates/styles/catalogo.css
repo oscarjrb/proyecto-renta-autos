@@ -400,9 +400,6 @@
   .cursor-pointer {
     cursor: pointer;
   }
-  .resize {
-    resize: both;
-  }
   .grid-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
@@ -723,9 +720,6 @@
   .no-underline {
     text-decoration-line: none;
   }
-  .underline {
-    text-decoration-line: underline;
-  }
   .shadow-md {
     --tw-shadow: 0 4px 6px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 2px 4px -2px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -767,12 +761,6 @@
     }
   }
   @media (hover: hover) {
-    .hover\:border-white:hover {
-      border-color: var(--color-white);
-    }
-    .hover\:bg-\[\#7aafff\]:hover {
-      background-color: #7aafff;
-    }
     .hover\:bg-\[\#5398ff\]:hover {
       background-color: #5398ff;
     }
