@@ -87,7 +87,7 @@ async function buscarVehiculos() {
             item.pasajeros,
             item.combustible,
             item.tarifa_diaria,
-            item.urlCotizar,
+            urlCotizar,
             item.imagen_url
         );
 
