@@ -2,13 +2,152 @@
 {% block titulo %}Inspecciones{% endblock %}
 
 {% block contenido %}
+<style>
+  .caja {
+    max-width: 1180px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+  }
+  .barra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  h1, h2 {
+    margin: 0 0 8px 0;
+  }
+  .btn {
+    display: inline-block;
+    padding: 8px 14px;
+    background-color: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    border: none;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    background-color: #1d4ed8;
+  }
+  .btn-limpiar-busqueda {
+    background-color: #e5e7eb;
+    color: #111;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .btn-limpiar-busqueda:hover {
+    background-color: #d1d5db;
+  }
+  .acciones-fila {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .acciones-fila form {
+    margin: 0;
+    display: inline-flex;
+  }
+  .btn-ver {
+    background-color: #2563eb;
+    color: #fff;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .btn-ver:hover {
+    background-color: #1d4ed8;
+  }
+  .btn-editar {
+    background-color: #e5e7eb;
+    color: #111;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .btn-editar:hover {
+    background-color: #d1d5db;
+  }
+  .btn-eliminar {
+    background-color: #dc2626;
+    color: #fff;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .btn-eliminar:hover {
+    background-color: #b91c1c;
+  }
+  .barra-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 14px;
+  }
+  .campo-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .campo-filtro label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #374151;
+  }
+  select, input[type="text"] {
+    padding: 7px 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  input[type="text"] {
+    min-width: 280px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background-color: #f9fafb;
+  }
+  th:last-child, td:last-child {
+    white-space: nowrap;
+    width: 1%;
+  }
+  .alerta {
+    padding: 10px 12px;
+    background-color: #eff6ff;
+    border-left: 4px solid #2563eb;
+    margin-bottom: 14px;
+    border-radius: 4px;
+  }
+</style>
+
 <div class="caja">
   <div class="barra">
     <div>
       <h1>Inspecciones</h1>
-      <span>Historial de salidas, llegadas y mantenimientos</span>
+      <span>Historial de salidas y retornos</span>
     </div>
-    <a href="{{ url_for('insp_bp.registrar') }}" class="btn">Registrar nueva inspección</a>
+    {% if puede_registrar %}
+      <a href="{{ url_for('insp_bp.registrar') }}" class="btn">Registrar nueva inspección</a>
+    {% endif %}
   </div>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
@@ -19,16 +158,34 @@
     {% endif %}
   {% endwith %}
 
-  <form method="GET" action="{{ url_for('insp_bp.vista') }}" class="filtro-inline">
-    <label for="filtro_tipo">Filtrar por tipo:</label>
-    <select name="tipo" id="filtro_tipo">
-      <option value="TODOS" {% if tipo_filtro == 'TODOS' %}selected{% endif %}>Todos</option>
-      {% for t in tipos %}
-        <option value="{{ t.nombre_Tipo_Inspeccion }}" {% if tipo_filtro == t.nombre_Tipo_Inspeccion %}selected{% endif %}>
-          {{ t.nombre_Tipo_Inspeccion }}
-        </option>
-      {% endfor %}
-    </select>
+  <form method="GET" action="{{ url_for('insp_bp.vista') }}" class="barra-filtros">
+    <div class="campo-filtro">
+      <label for="buscar_inspeccion">Buscar inspección:</label>
+      <input
+        type="text"
+        name="q"
+        id="buscar_inspeccion"
+        value="{{ busqueda or '' }}"
+        placeholder="# contrato, cliente o empleado..."
+      >
+    </div>
+
+    <div class="campo-filtro">
+      <label for="filtro_tipo">Filtrar por tipo:</label>
+      <select name="tipo" id="filtro_tipo" onchange="this.form.submit()">
+        <option value="TODOS" {% if tipo_filtro == 'TODOS' %}selected{% endif %}>Todos</option>
+        {% for t in tipos %}
+          <option value="{{ t.nombre_Tipo_Inspeccion }}" {% if tipo_filtro == t.nombre_Tipo_Inspeccion %}selected{% endif %}>
+            {{ t.nombre_Tipo_Inspeccion }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="submit" class="btn" style="padding: 7px 13px; font-size: 13px;">Buscar</button>
+    {% if busqueda or (tipo_filtro and tipo_filtro != 'TODOS') %}
+      <a href="{{ url_for('insp_bp.vista') }}" class="btn btn-limpiar-busqueda">Limpiar</a>
+    {% endif %}
   </form>
 
   <h2>Historial de inspecciones</h2>
@@ -37,15 +194,14 @@
       <tr>
         <th>ID</th>
         <th>Contrato</th>
+        <th>Cliente</th>
         <th>Tipo</th>
         <th>Empleado</th>
         <th>Kilometraje</th>
         <th>Combustible (%)</th>
         <th>Observaciones</th>
         <th>Fecha y hora</th>
-        {% if es_admin %}
-          <th>Acciones</th>
-        {% endif %}
+        <th>Acciones</th>
       </tr>
     </thead>
     <tbody>
@@ -53,24 +209,28 @@
         <tr>
           <td>{{ ins.id_Inspeccion }}</td>
           <td>Contrato #{{ ins.id_Contrato }}</td>
+          <td>{{ ins.nombre_Cliente or 'Sin cliente' }}</td>
           <td>{{ ins.nombre_Tipo_Inspeccion }}</td>
           <td>{{ ins.nombre_Empleado }}</td>
           <td>{{ ins.kilometraje }}</td>
           <td>{{ ins.nivel_Combustible }}%</td>
           <td>{{ ins.observaciones or 'Sin observaciones' }}</td>
           <td>{{ ins.fecha_Hora_Inspeccion }}</td>
-          {% if es_admin %}
-            <td>
-              <a href="{{ url_for('insp_bp.editar', id_inspeccion=ins.id_Inspeccion) }}" class="btn btn-editar">Editar</a>
-              <form method="POST" action="{{ url_for('insp_bp.eliminar', id_inspeccion=ins.id_Inspeccion) }}" class="form-inline form-eliminar-inspeccion">
-                <button type="submit" class="btn btn-eliminar">Eliminar</button>
-              </form>
-            </td>
-          {% endif %}
+          <td>
+            <div class="acciones-fila">
+              <a href="{{ url_for('insp_bp.ver', id_inspeccion=ins.id_Inspeccion) }}" class="btn btn-ver">Ver</a>
+              {% if es_administrador %}
+                <a href="{{ url_for('insp_bp.editar', id_inspeccion=ins.id_Inspeccion) }}" class="btn btn-editar">Editar</a>
+                <form method="POST" action="{{ url_for('insp_bp.eliminar', id_inspeccion=ins.id_Inspeccion) }}" onsubmit="return confirm('¿Seguro que deseas eliminar esta inspección?');">
+                  <button type="submit" class="btn btn-eliminar">Eliminar</button>
+                </form>
+              {% endif %}
+            </div>
+          </td>
         </tr>
       {% else %}
         <tr>
-          <td colspan="{{ 9 if es_admin else 8 }}">No hay inspecciones registradas.</td>
+          <td colspan="10">No hay inspecciones registradas.</td>
         </tr>
       {% endfor %}
     </tbody>
