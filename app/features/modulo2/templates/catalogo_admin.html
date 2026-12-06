@@ -44,7 +44,7 @@
                 <option value="">Todos los estados</option>
             </select>
 
-            <button id="nuevoVehiculo" class="bg-blue-500 text-white rounded-lg px-4 py-2 cursor-pointer transition duration-300 ease-in-out hover:bg-blue-600">
+            <button id="nuevoVehiculo" {% if not puede_modificar %}hidden{% endif %} class="bg-blue-500 text-white rounded-lg px-4 py-2 cursor-pointer transition duration-300 ease-in-out hover:bg-blue-600">
                 Nuevo vehículo
             </button>
         </section>
@@ -75,7 +75,7 @@
         <section class="bg-white rounded-xl border border-gray-200 p-5 mt-6">
             <div class="flex justify-between items-center">
                 <h2 class="font-bold text-lg">Mantenimiento</h2>
-                <button id="nuevoMantenimiento"
+                <button id="nuevoMantenimiento" {% if not puede_modificar %}hidden{% endif %}
                     class="bg-orange-500 text-white rounded-lg px-4 py-2 cursor-pointer transition duration-300 ease-in-out hover:bg-orange-600">
                     Agendar mantenimiento
                 </button>
@@ -135,6 +135,7 @@
         </form>
     </dialog>
 
+    <script>window.PUEDE_MODIFICAR = {{ puede_modificar|tojson }};</script>
     <script type="module" src="{{ url_for('fleet.static', filename='js/catalogo_admin.js') }}"></script>
 </body>
 </html>

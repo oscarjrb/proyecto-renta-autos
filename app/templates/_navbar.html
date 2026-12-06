@@ -9,22 +9,24 @@
 
 <header class="topnav">
   <div class="topnav-left">
-    <a class="topnav-brand" href="{{ url_for('fleet.vista_catalogo') }}">Aethelit</a>
+    <a class="topnav-brand" href="{{ url_for('insp_bp.vista') if rol == 'inspector' else url_for('fleet.vista_catalogo') }}">Aethelit</a>
     <nav class="topnav-links">
-      {{ enlace('fleet.vista_catalogo', 'Catálogo') }}
-      {% if rol in ('admin', 'gerente') %}
-        {{ enlace('fleet.pagina_admin', 'Administración') }}
-      {% endif %}
-      {% if rol in ('admin', 'gerente', 'asesor', 'inspector') %}
-        {{ enlace('modulo4.listado', 'Cotizaciones') }}
-        {{ enlace('modulo4.nueva', 'Nueva Cotización') }}
+      {% if rol != 'inspector' %}
+        {{ enlace('fleet.vista_catalogo', 'Catálogo') }}
       {% endif %}
       {% if rol in ('admin', 'gerente', 'asesor') %}
+        {{ enlace('fleet.pagina_admin', 'Administración') }}
+        {{ enlace('modulo4.listado', 'Cotizaciones') }}
+        {{ enlace('modulo4.nueva', 'Nueva Cotización') }}
         {{ enlace('costumers.vista_clientes', 'Clientes') }}
       {% endif %}
       {% if rol in ('admin', 'gerente', 'asesor', 'inspector') %}
         {{ enlace('insp_bp.vista', 'Inspecciones') }}
+      {% endif %}
+      {% if rol in ('admin', 'gerente', 'asesor') %}
         {{ enlace('billing.index', 'Facturación') }}
+      {% endif %}
+      {% if rol == 'gerente' %}
         {{ enlace('reportes.vista_reportes', 'Reportes') }}
       {% endif %}
       {% if rol == 'cliente' %}

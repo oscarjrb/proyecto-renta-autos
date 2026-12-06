@@ -96,7 +96,7 @@
                   Ver
                 </button>
 
-                {% if item.estado not in ['Finalizado', 'Vencido', 'Cancelado'] %}
+                {% if item.estado not in ['Finalizado', 'Vencido', 'Cancelado'] and session.get('rol') != 'asesor' %}
                 <button type="button"
                         class="btn btn-sm btn-outline-primary btn-modal-editar"
                         data-bs-toggle="modal"
@@ -108,7 +108,7 @@
                 </button>
                 {% endif %}
 
-                {% if item.estado == 'Borrador' %}
+                {% if item.estado == 'Borrador' and session.get('rol') != 'asesor' %}
                 <form method="post" action="{{ url_for('modulo4.eliminar_cotizacion', id_contrato=item.id_Contrato) }}"
                       onsubmit="return confirm('¿Eliminar la cotización #{{ item.id_Contrato }}?');">
                   <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>

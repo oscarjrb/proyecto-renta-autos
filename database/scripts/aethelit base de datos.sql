@@ -59,7 +59,7 @@ create table Categorias_Presupuesto(
 	constraint CHK_Categorias_Presupuesto_monto_garantia check (monto_garantia >= 0)
 );
 
--- Tabla: Categorias_Vehiculo 
+-- Tabla: Categorias_Vehiculo
 create table Categorias_Vehiculo(
 	id_Categoria_Vehiculo int auto_increment primary key,
 	nombre_Categoria_Vehiculo varchar(50) unique not null,
@@ -190,10 +190,10 @@ create table Empleados(
 	segundo_Nombre varchar(100) null,
 	primer_Apellido varchar(100) not null,
 	segundo_Apellido varchar(100) null,
-    genero varchar(1) not null,
+	genero varchar(1) not null,
 	telefono varchar(30) not null,
 	correo varchar(150) unique not null,
-    constraint CHK_Empleados_genero check (genero in ('F', 'M')),
+	constraint CHK_Empleados_genero check (genero in ('F', 'M')),
 	constraint FK_EMPLEADOS_USUARIOS foreign key (id_Usuario) references Usuarios(id_Usuario)
 	on delete restrict on update cascade,
 	constraint FK_EMPLEADOS_SUCURSALES foreign key (id_Sucursal) references Sucursales(id_Sucursal)
@@ -292,13 +292,13 @@ create table Clientes(
 	segundo_Nombre varchar(100) null,
 	primer_Apellido varchar(100) not null,
 	segundo_Apellido varchar(100) null,
-    genero varchar(1) not null,
+	genero varchar(1) not null,
 	telefono varchar(30) not null,
 	correo varchar(150) unique not null,
 	es_Exonerado boolean not null default 0,
 	codigo_Constancia_Exonerado varchar(50) null,
 	codigo_Registro_SAG varchar(50) null,
-    constraint CHK_Clientes_genero check (genero in ('F', 'M')),
+	constraint CHK_Clientes_genero check (genero in ('F', 'M')),
 	constraint CHK_Clientes_exoneracion check (es_Exonerado = 0 or codigo_Constancia_Exonerado is not null),
 	constraint FK_CLIENTES_USUARIOS foreign key (id_Usuario) references Usuarios(id_Usuario)
 	on delete restrict on update cascade,
@@ -508,6 +508,7 @@ create table Inspecciones(
 	kilometraje decimal(10,2) not null,
 	nivel_Combustible decimal(5,2) not null,
 	observaciones text null,
+	marcas_danos longtext null,
 	fecha_Hora_Inspeccion datetime not null default current_timestamp,
 	constraint CHK_Inspecciones_kilometraje check (kilometraje >= 0),
 	constraint CHK_Inspecciones_nivel_Combustible check (nivel_Combustible between 0 and 100),

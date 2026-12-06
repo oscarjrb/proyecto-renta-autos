@@ -1,9 +1,9 @@
 """Endpoints de gestion de Flota"""
 
-from flask import Blueprint, request, render_template
+from flask import Blueprint, request, render_template, session, redirect, url_for
 from spectree import Response
 from app.core.docs import spec
-from app.core.sesion import ADMINS, requiere_rol
+from app.core.sesion import ADMINS, OFICINA, requiere_rol
 from app.features.modulo2.schemas import (
     ActualizarVehiculo,
     AdminResumen,
@@ -44,10 +44,15 @@ fleet_bp = Blueprint(
 
 @fleet_bp.before_request
 def revisar_permisos():
-    """El catalogo es publico, todo lo que esta debajo de /fleet/admin es solo para admin y gerente"""
+    """El catalogo es publico (menos para el inspector). Bajo /fleet/admin el personal de oficina
+    (admin, gerente, asesor) solo puede consultar; modificar es solo para admin y gerente"""
+    rol = session.get("rol")
+    if rol == "inspector" and request.path == "/fleet/catalogo":
+        return redirect(url_for("insp_bp.vista"))
     if request.path.startswith("/fleet/admin"):
         es_api = request.path != "/fleet/admin"
-        return requiere_rol(ADMINS, json=es_api)
+        roles = OFICINA if request.method == "GET" else ADMINS
+        return requiere_rol(roles, json=es_api)
     return None
 
 @fleet_bp.get("/catalogo")
@@ -184,7 +189,7 @@ def listar_estados_vehiculo():
 @fleet_bp.get("/admin")
 def pagina_admin():
     """pagina web para admin flota"""
-    return render_template("catalogo_admin.html")
+    return render_template("catalogo_admin.html", puede_modificar=session.get("rol") in ADMINS)
 
 
 # VEHICULOS ADMINISTRATIVOS
