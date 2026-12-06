@@ -4,7 +4,10 @@ from pydantic import ValidationError
 from app.core.docs import spec
 from app.core.sesion import requiere_rol
 from .schemas import ClienteCreate, ClienteUpdate
-from .service import actualizar_cliente, crear_cliente, eliminar_cliente, listar_clientes, obtener_cliente_por_id
+from .service import (
+    actualizar_cliente, crear_cliente, eliminar_cliente, eliminar_tarjeta,
+    listar_clientes, obtener_catalogos, obtener_detalle_cliente,
+)
 
 cust_bp = Blueprint("costumers", __name__, url_prefix="/costumers", template_folder="templates", static_folder="static")
 
@@ -21,12 +24,14 @@ def _error(exc):
     if isinstance(exc, ValidationError):
         return jsonify({"error": "; ".join(err["msg"] for err in exc.errors())}), 400
     numero = exc.args[0]
+    if numero == 1062 and "numero_Licencia" in exc.args[1]:
+        return jsonify({"error": "Ese número de licencia ya está registrado a otro cliente."}), 409
     if numero == 1062:
         return jsonify({"error": "Ya existe un cliente con ese RTN o correo."}), 409
     if numero == 1451:
-        return jsonify({"error": "No se puede eliminar: el cliente tiene contratos, licencias o tarjetas registradas."}), 409
+        return jsonify({"error": "No se puede eliminar: tiene contratos o pagos registrados."}), 409
     if numero == 1452:
-        return jsonify({"error": "El tipo, estado o usuario indicado no existe."}), 400
+        return jsonify({"error": "El tipo, estado, banco, marca o categoría indicado no existe."}), 400
     return jsonify({"error": f"Error de base de datos: {exc.args[1]}"}), 500
 
 
@@ -41,10 +46,17 @@ def get_clientes():
     return jsonify(listar_clientes())
 
 
+@cust_bp.get("/catalogos")
+@spec.validate(tags=["Clientes"])
+def get_catalogos():
+    # Bancos, marcas y tipos de tarjeta y categorias de licencia
+    return jsonify(obtener_catalogos())
+
+
 @cust_bp.get("/<int:id_cliente>")
 @spec.validate(tags=["Clientes"])
 def get_cliente(id_cliente):
-    cliente = obtener_cliente_por_id(id_cliente)
+    cliente = obtener_detalle_cliente(id_cliente)
     if not cliente:
         return jsonify({"error": "Cliente no encontrado"}), 404
     return jsonify(cliente)
@@ -82,3 +94,14 @@ def delete_cliente(id_cliente):
     except pymysql.MySQLError as exc:
         return _error(exc)
     return jsonify({"mensaje": "Cliente eliminado correctamente"})
+
+
+@cust_bp.delete("/<int:id_cliente>/tarjetas/<int:id_tarjeta>")
+@spec.validate(tags=["Clientes"])
+def delete_tarjeta(id_cliente, id_tarjeta):
+    try:
+        if not eliminar_tarjeta(id_cliente, id_tarjeta):
+            return jsonify({"error": "Tarjeta no encontrada"}), 404
+    except pymysql.MySQLError as exc:
+        return _error(exc)
+    return jsonify({"mensaje": "Tarjeta eliminada correctamente"})

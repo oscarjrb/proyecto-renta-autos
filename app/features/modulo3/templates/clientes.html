@@ -54,6 +54,23 @@
             </select>
           </div>
           <div><label>Constancia de exoneración (si aplica)</label><input type="text" id="codigo_Constancia_Exonerado" /></div>
+          <div><label>Registro SAG (si aplica)</label><input type="text" id="codigo_Registro_SAG" /></div>
+        </div>
+
+        <h3 class="subtitulo">Licencia de conducir</h3>
+        <div class="grid">
+          <div><label>Número de licencia</label><input type="text" id="numero_Licencia" /></div>
+          <div><label>Fecha de vencimiento</label><input type="date" id="fecha_Vencimiento" /></div>
+          <div><label>Categorías</label><div id="categorias" class="checks"></div></div>
+        </div>
+
+        <h3 class="subtitulo">Tarjeta</h3>
+        <div class="grid">
+          <div><label>Número de tarjeta</label><input type="text" id="numero_Tarjeta" inputmode="numeric" maxlength="23" placeholder="Solo se guardan los últimos 4" /></div>
+          <div><label>Banco</label><select id="id_Banco" class="sel-bancos"></select></div>
+          <div><label>Marca</label><select id="id_Marca_Tarjeta" class="sel-marcas"></select></div>
+          <div><label>Tipo</label><select id="id_Tipo_Tarjeta" class="sel-tipos"></select></div>
+          <div class="check-linea"><label><input type="checkbox" id="es_Principal" checked /> Usar como tarjeta principal</label></div>
         </div>
         <button type="submit">Guardar Cliente</button>
       </form>
@@ -102,6 +119,25 @@
             </select>
           </div>
           <div><label>Constancia de exoneración (si aplica)</label><input type="text" id="edit_codigo_Constancia_Exonerado" /></div>
+          <div><label>Registro SAG (si aplica)</label><input type="text" id="edit_codigo_Registro_SAG" /></div>
+        </div>
+
+        <h3 class="subtitulo">Licencia de conducir</h3>
+        <div class="grid">
+          <div><label>Número de licencia</label><input type="text" id="edit_numero_Licencia" /></div>
+          <div><label>Fecha de vencimiento</label><input type="date" id="edit_fecha_Vencimiento" /></div>
+          <div><label>Categorías</label><div id="edit_categorias" class="checks"></div></div>
+        </div>
+
+        <h3 class="subtitulo">Tarjetas registradas</h3>
+        <div id="edit_listaTarjetas" class="lista-tarjetas"></div>
+        <p><strong>Agregar otra tarjeta (opcional)</strong></p>
+        <div class="grid">
+          <div><label>Número de tarjeta</label><input type="text" id="edit_numero_Tarjeta" inputmode="numeric" maxlength="23" placeholder="Solo se guardan los últimos 4" /></div>
+          <div><label>Banco</label><select id="edit_id_Banco" class="sel-bancos"></select></div>
+          <div><label>Marca</label><select id="edit_id_Marca_Tarjeta" class="sel-marcas"></select></div>
+          <div><label>Tipo</label><select id="edit_id_Tipo_Tarjeta" class="sel-tipos"></select></div>
+          <div class="check-linea"><label><input type="checkbox" id="edit_es_Principal" checked /> Usar como tarjeta principal</label></div>
         </div>
         <button type="submit">Guardar Cambios</button>
         <button type="button" class="btn-sec" id="btnCerrarEdicion">Cancelar</button>

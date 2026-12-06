@@ -107,3 +107,42 @@ th {
 .err {
   color: #b91c1c;
 }
+/* Secciones de licencia y tarjeta */
+.subtitulo {
+  font-size: 15px;
+  margin: 18px 0 8px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+.checks label,
+.check-linea label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: normal;
+  margin-right: 14px;
+}
+.checks input,
+.check-linea input {
+  width: auto;
+}
+.check-linea {
+  align-self: end;
+}
+.lista-tarjetas {
+  margin-bottom: 10px;
+}
+.tarjeta-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.tarjeta-item button {
+  margin-top: 0;
+  padding: 4px 10px;
+}

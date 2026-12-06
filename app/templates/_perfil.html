@@ -1,0 +1,69 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css') }}">
+
+<div id="modalPerfil" class="perfil-fondo" hidden>
+  <div class="perfil-caja" role="dialog" aria-modal="true" aria-labelledby="perfilTitulo">
+    <div class="perfil-encabezado">
+      <h2 id="perfilTitulo">Mi perfil</h2>
+      <button type="button" class="perfil-x" data-cerrar-perfil aria-label="Cerrar">&times;</button>
+    </div>
+
+    <form id="formPerfil" class="perfil-form" novalidate>
+      <p id="pf_info" class="perfil-info"></p>
+
+      <h3>Datos personales</h3>
+      <div class="perfil-grid">
+        <label>Primer nombre<input type="text" id="pf_primer_Nombre" required></label>
+        <label>Segundo nombre<input type="text" id="pf_segundo_Nombre"></label>
+        <label>Primer apellido<input type="text" id="pf_primer_Apellido" required></label>
+        <label>Segundo apellido<input type="text" id="pf_segundo_Apellido"></label>
+        <label>Género
+          <select id="pf_genero">
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+          </select>
+        </label>
+        <label>Teléfono<input type="text" id="pf_telefono" required></label>
+        <label class="perfil-ancho">Correo<input type="email" id="pf_correo" required></label>
+      </div>
+
+      <div id="pf_seccionCliente" hidden>
+        <h3>Licencia de conducir</h3>
+        <div class="perfil-grid">
+          <label>Número de licencia<input type="text" id="pf_numero_Licencia"></label>
+          <label>Fecha de vencimiento<input type="date" id="pf_fecha_Vencimiento"></label>
+          <div class="perfil-ancho">
+            <span class="perfil-etiqueta">Categorías</span>
+            <div id="pf_categorias" class="perfil-checks"></div>
+          </div>
+        </div>
+
+        <h3>Tarjetas</h3>
+        <div id="pf_tarjetas"></div>
+        <p class="perfil-nota">Agregar una tarjeta nueva (opcional). Solo se guardan los últimos 4 dígitos.</p>
+        <div class="perfil-grid">
+          <label class="perfil-ancho">Número de tarjeta<input type="text" id="pf_numero_Tarjeta" inputmode="numeric" maxlength="23"></label>
+          <label>Banco<select id="pf_id_Banco"></select></label>
+          <label>Marca<select id="pf_id_Marca_Tarjeta"></select></label>
+          <label>Tipo<select id="pf_id_Tipo_Tarjeta"></select></label>
+          <label class="perfil-check"><input type="checkbox" id="pf_es_Principal" checked> Usar como principal</label>
+        </div>
+      </div>
+
+      <h3>Cambiar contraseña (opcional)</h3>
+      <div class="perfil-grid">
+        <label>Contraseña actual<input type="password" id="pf_password_actual" autocomplete="current-password"></label>
+        <label>Contraseña nueva<input type="password" id="pf_password_nueva" autocomplete="new-password"></label>
+        <label>Repetir contraseña nueva<input type="password" id="pf_password_repetir" autocomplete="new-password"></label>
+      </div>
+
+      <div id="pf_mensaje" class="perfil-msg"></div>
+
+      <div class="perfil-botones">
+        <button type="button" class="perfil-btn-sec" data-cerrar-perfil>Cerrar</button>
+        <button type="submit" class="perfil-btn">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/perfil.js') }}"></script>

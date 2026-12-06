@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal, Optional
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -32,6 +33,39 @@ def _validar_exoneracion(es_exonerado, codigo):
         raise ValueError("si es_Exonerado es verdadero, debe indicar codigo_Constancia_Exonerado.")
 
 
+class LicenciaDatos(BaseModel):
+    numero_Licencia: str = Field(..., min_length=3, max_length=50)
+    fecha_Vencimiento: date
+    categorias: list[int] = Field(..., min_length=1)
+
+    @field_validator("numero_Licencia", mode="before")
+    @classmethod
+    def limpiar_numero(cls, valor):
+        return valor.strip().upper() if isinstance(valor, str) else valor
+
+    @field_validator("categorias")
+    @classmethod
+    def sin_repetidas(cls, valor):
+        return sorted(set(valor))
+
+
+class TarjetaNueva(BaseModel):
+    # Se recibe el numero completo, pero solo se guardan solo los ultimos 4 digitos
+    id_Banco: int = Field(..., gt=0)
+    id_Marca_Tarjeta: int = Field(..., gt=0)
+    id_Tipo_Tarjeta: int = Field(..., gt=0)
+    numero_Tarjeta: str
+    es_Principal: bool = True
+
+    @field_validator("numero_Tarjeta", mode="before")
+    @classmethod
+    def solo_digitos(cls, valor):
+        digitos = "".join(ch for ch in str(valor or "") if ch.isdigit())
+        if not 13 <= len(digitos) <= 19:
+            raise ValueError("el número de tarjeta debe tener entre 13 y 19 dígitos.")
+        return digitos
+
+
 class ClienteCreate(BaseModel):
     id_Usuario: Optional[int] = Field(default=None, gt=0)
     id_Tipo_Cliente: int = Field(..., gt=0)
@@ -47,6 +81,8 @@ class ClienteCreate(BaseModel):
     es_Exonerado: bool = False
     codigo_Constancia_Exonerado: Optional[str] = Field(default=None, max_length=50)
     codigo_Registro_SAG: Optional[str] = Field(default=None, max_length=50)
+    licencia: Optional[LicenciaDatos] = None
+    tarjeta: Optional[TarjetaNueva] = None
 
     @field_validator("genero", mode="before")
     @classmethod
@@ -79,6 +115,8 @@ class ClienteUpdate(BaseModel):
     es_Exonerado: Optional[bool] = None
     codigo_Constancia_Exonerado: Optional[str] = Field(default=None, max_length=50)
     codigo_Registro_SAG: Optional[str] = Field(default=None, max_length=50)
+    licencia: Optional[LicenciaDatos] = None
+    tarjeta: Optional[TarjetaNueva] = None
 
     @field_validator("genero", mode="before")
     @classmethod
