@@ -149,6 +149,7 @@ function abrirVehiculo(id = null) {
         $("kilometraje").value = v.kilometraje_actual;
         $("combustibleActual").value = v.nivel_combustible_actual;
         $("tarifa").value = v.tarifa_personalizada ?? "";
+        $("imagen").value = v.imagen_url ?? "";
     }
 
     $("modalVehiculo").showModal();
@@ -168,7 +169,8 @@ $("formVehiculo").addEventListener("submit", async e => {
             color: $("color").value.trim(),
             kilometraje_actual: Number($("kilometraje").value),
             nivel_combustible_actual: Number($("combustibleActual").value),
-            tarifa_personalizada: $("tarifa").value ? Number($("tarifa").value) : null
+            tarifa_personalizada: $("tarifa").value ? Number($("tarifa").value) : null,
+            imagen_url: $("imagen").value.trim() || null
         };
 
         if (!datos.id_version || !datos.id_sucursal_actual || !datos.id_estado ||

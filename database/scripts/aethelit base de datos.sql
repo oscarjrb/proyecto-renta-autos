@@ -127,6 +127,7 @@ create table Vehiculos(
 	kilometraje_Actual decimal(10,2) not null default 0,
 	nivel_Combustible_Actual decimal(5,2) not null default 100,
 	tarifa_Personalizada decimal(10,2),
+	imagen_Url VARCHAR(500) NULL,
 	constraint CHK_Vehiculos_kilometraje_Actual check (kilometraje_Actual >= 0),
 	constraint CHK_Vehiculos_nivel_Combustible_Actual check (nivel_Combustible_Actual between 0 and 100),
 	constraint CHK_Vehiculos_tarifa_Personalizada check (tarifa_Personalizada is null or tarifa_Personalizada > 0),

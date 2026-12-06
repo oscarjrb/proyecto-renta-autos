@@ -58,6 +58,7 @@ class AgregarVehiculo(BaseModel):
     kilometraje_actual: Decimal = Field(ge=0)
     nivel_combustible_actual: Decimal = Field(default=Decimal("100.00"), ge=0, le=100)
     tarifa_personalizada: Decimal | None = Field(default=None, gt=0)
+    imagen_url: str | None = Field(default=None, max_length=500)
 
 class ActualizarVehiculo(BaseModel):
     """Validacion para actualizaciones de vehiculo"""
@@ -71,6 +72,7 @@ class ActualizarVehiculo(BaseModel):
     kilometraje_actual: Decimal | None = Field(default=None, ge=0)
     nivel_combustible_actual: Decimal | None = Field(default=None, ge=0, le=100)
     tarifa_personalizada: Decimal | None = Field(default=None, gt=0)
+    imagen_url: str | None = Field(default=None, max_length=500)
 
 class VehiculosResponses(BaseModel):
     """mensaje de retorno al agregar un vehiculo con exito"""
@@ -109,6 +111,7 @@ class AdminVehiculoResponse(BaseModel):
     combustible: str
     disponibilidad: str
     tarifa_diaria: Decimal
+    imagen_url: str | None = None
 
 
 class AdminVehiculosResponse(BaseModel):

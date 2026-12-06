@@ -87,7 +87,8 @@ async function buscarVehiculos() {
             item.pasajeros,
             item.combustible,
             item.tarifa_diaria,
-            urlCotizar
+            item.urlCotizar,
+            item.imagen_url
         );
 
         cardContainer.appendChild(cardVehicle);

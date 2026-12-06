@@ -1,7 +1,5 @@
 USE aethelit_db;
 
--- Vista del catálogo de vehículos (la usa el módulo 2)
--- Si el vehículo tiene tarifa personalizada se muestra esa, si no la de su versión
 CREATE OR REPLACE VIEW vw_vehiculos_catalogo AS
 SELECT
     v.id_Vehiculo AS id_vehiculo,
@@ -14,7 +12,8 @@ SELECT
     ve.capacidad_Pasajeros AS pasajeros,
     tc.nombre_Combustible AS combustible,
     ev.nombre_Estado AS disponibilidad,
-    COALESCE(v.tarifa_Personalizada, ve.tarifa_Diaria) AS tarifa_diaria
+    COALESCE(v.tarifa_Personalizada, ve.tarifa_Diaria) AS tarifa_diaria,
+    v.imagen_Url AS imagen_url
 FROM Vehiculos v
 INNER JOIN Versiones ve ON v.id_Version = ve.id_Version
 INNER JOIN Modelos mo ON ve.id_Modelo = mo.id_Modelo
@@ -24,10 +23,7 @@ INNER JOIN Tipos_Transmision tt ON ve.id_Transmision = tt.id_Transmision
 INNER JOIN Tipos_Combustible tc ON ve.id_Combustible = tc.id_Combustible
 INNER JOIN Estados_Vehiculo ev ON v.id_Estado = ev.id_Estado;
 
--- Vista de ingresos por contrato (la usa el módulo 7)
--- Suma solo facturas válidas y deja fuera los depósitos de garantía (DEP-...),
--- porque el depósito se le devuelve al cliente y no es una venta.
--- Al agrupar por contrato queda una sola fila por contrato y los reportes no duplican datos.
+
 CREATE OR REPLACE VIEW vw_ingresos_contrato AS
 SELECT
     f.id_Contrato,

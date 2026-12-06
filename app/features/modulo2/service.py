@@ -98,10 +98,11 @@ def insertar_vehiculo(datos):
             color,
             kilometraje_Actual,
             nivel_Combustible_actual,
-            tarifa_Personalizada
+            tarifa_Personalizada,
+            imagen_Url
             )
             VALUES
-            (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (datos.id_version,
              datos.id_sucursal_actual,
@@ -112,7 +113,8 @@ def insertar_vehiculo(datos):
              datos.color,
              datos.kilometraje_actual,
              datos.nivel_combustible_actual,
-             datos.tarifa_personalizada
+             datos.tarifa_personalizada,
+             datos.imagen_Url
             )
         )
         return {
@@ -135,7 +137,8 @@ equivalencias = {
     "numero_motor": "numero_Motor",
     "kilometraje_actual": "kilometraje_Actual",
     "nivel_combustible_actual": "nivel_Combustible_Actual",
-    "tarifa_personalizada": "tarifa_Personalizada"
+    "tarifa_personalizada": "tarifa_Personalizada",
+    "imagen_url": "imagen_Url"
 }
 
 def update_vehiculo(id_vehiculo, datos):
@@ -264,7 +267,8 @@ def obtener_vehiculos_admin():
             tt.nombre_Transmision AS transmision,
             tc.nombre_Combustible AS combustible,
             ev.nombre_Estado AS disponibilidad,
-            ve.tarifa_Diaria AS tarifa_diaria
+            ve.tarifa_Diaria AS tarifa_diaria,
+            v.imagen_Url AS imagen_url
 
         FROM Vehiculos v
 

@@ -9,16 +9,18 @@ function createCard(
     pasajeros,
     tipoCombustible,
     precio,
-    urlRentar
+    urlRentar,
+    imagenUrl
 ) {
     const cardCar = document.createElement("article");
-    cardCar.className = "overflow-hidden rounded-xl border border-gray-200 bg-white shadow-md";
+    cardCar.className = "overflow-hidden rounded-xl border border-gray-200 bg-white shadow-md w-";
 
     const photo = document.createElement("div");
-    photo.className = "relative flex h-36 items-center justify-center bg-gray-100 text-5xl";
+    photo.className = "relative flex h-36 min-w-full items-center justify-center bg-gray-100 text-5xl overflow-hidden;";
 
     const imgAuto = document.createElement("img");
-    imgAuto.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7iKVgg-LmgtMmzH1L1qQUGIaTFp_QYIlx-nIXCoBGoA&s=10";
+    imgAuto.className = "object-cover h-36 min-w-full"
+    imgAuto.src = imagenUrl || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7iKVgg-LmgtMmzH1L1qQUGIaTFp_QYIlx-nIXCoBGoA&s=10";
 
     const statusSpan = document.createElement("span");
     statusSpan.textContent = estado;
