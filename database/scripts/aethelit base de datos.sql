@@ -508,8 +508,8 @@ create table Inspecciones(
 	kilometraje decimal(10,2) not null,
 	nivel_Combustible decimal(5,2) not null,
 	observaciones text null,
-	marcas_danos longtext null,
 	fecha_Hora_Inspeccion datetime not null default current_timestamp,
+	marcas_danos text null,
 	constraint CHK_Inspecciones_kilometraje check (kilometraje >= 0),
 	constraint CHK_Inspecciones_nivel_Combustible check (nivel_Combustible between 0 and 100),
 	constraint FK_INSPECCIONES_CONTRATOS foreign key (id_Contrato) references Contratos(id_Contrato)

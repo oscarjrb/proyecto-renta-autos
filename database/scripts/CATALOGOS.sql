@@ -60,7 +60,7 @@ INSERT INTO Estados_Vehiculo (nombre_Estado) VALUES
 ('En Inspección'),
 ('Mantenimiento');
 
--- 3. Seguridad y empleados
+-- 3. Seguridad de usuarios y empleados
 INSERT INTO Roles (nombre_Rol) VALUES
 ('Administrador'),
 ('Gerente'),
