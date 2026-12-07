@@ -204,7 +204,13 @@ async function eliminarVehiculo(id) {
     if (!confirm("¿Deseas eliminar este vehículo?")) return;
 
     try {
-        await peticion(`/admin/vehiculos/${id}`, "DELETE");
+        const resultado = await peticion(`/admin/vehiculos/${id}`, "DELETE");
+
+        if (resultado.codigo !== 204) {
+            alert("No se puede eliminar: el vehículo tiene contratos o registros asociados.");
+            return;
+        }
+
         await cargarDatos();
     } catch (error) {
         alert(error.message);
