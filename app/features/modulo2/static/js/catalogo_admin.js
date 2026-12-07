@@ -178,8 +178,7 @@ $("formVehiculo").addEventListener("submit", async e => {
             imagen_url: $("imagen").value.trim() || null
         };
 
-        if (!datos.id_version || !datos.id_sucursal_actual || !datos.id_estado ||
-            datos.vin.length <= 16  || datos.kilometraje_actual < 0 ||
+        if (!datos.id_version || !datos.id_sucursal_actual || !datos.id_estado|| datos.kilometraje_actual < 0 ||
             datos.nivel_combustible_actual < 0 || datos.nivel_combustible_actual > 100) {
             throw new Error("Revisa los campos obligatorios.");
         }
