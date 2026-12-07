@@ -178,8 +178,7 @@ $("formVehiculo").addEventListener("submit", async e => {
             imagen_url: $("imagen").value.trim() || null
         };
 
-        if (!datos.id_version || !datos.id_sucursal_actual || !datos.id_estado ||
-            datos.vin.length >= 16 && datos.vin.length <= 17 || datos.kilometraje_actual < 0 ||
+        if (!datos.id_version || !datos.id_sucursal_actual || !datos.id_estado|| datos.kilometraje_actual < 0 ||
             datos.nivel_combustible_actual < 0 || datos.nivel_combustible_actual > 100) {
             throw new Error("Revisa los campos obligatorios.");
         }
@@ -205,7 +204,13 @@ async function eliminarVehiculo(id) {
     if (!confirm("¿Deseas eliminar este vehículo?")) return;
 
     try {
-        await peticion(`/admin/vehiculos/${id}`, "DELETE");
+        const resultado = await peticion(`/admin/vehiculos/${id}`, "DELETE");
+
+        if (resultado.codigo !== 204) {
+            alert("No se puede eliminar: el vehículo tiene contratos o registros asociados.");
+            return;
+        }
+
         await cargarDatos();
     } catch (error) {
         alert(error.message);

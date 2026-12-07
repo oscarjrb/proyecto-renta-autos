@@ -41,16 +41,16 @@ INSERT INTO Empleados (
 INSERT INTO Vehiculos (
 	id_Version, id_Sucursal_Actual, id_Estado,
 	vin, placa, numero_Motor, color,
-	kilometraje_Actual, nivel_Combustible_Actual, tarifa_Personalizada
+	kilometraje_Actual, nivel_Combustible_Actual, tarifa_Personalizada, imagen_Url
 ) VALUES
-(1, 1, 1, 'VINCOROLLA20230001', 'HAA1021', 'MOT-COR-1001', 'Blanco Perla', 24500.00, 100.00, NULL),
-(2, 1, 1, 'VINHILUX20240002', 'HBB4092', 'MOT-HIL-2002', 'Gris Plata', 15200.00, 75.00, 1950.00),
-(3, 2, 1, 'VINTUCSON20230003', 'HCC7783', 'MOT-TUC-3003', 'Negro', 18900.00, 100.00, NULL),
-(4, 1, 3, 'VINSENTRA20220004', 'HDD3154', 'MOT-SEN-4004', 'Azul Marino', 31000.00, 50.00, NULL),
-(1, 2, 1, 'VINCOROLLA20230005', 'HEE5510', 'MOT-COR-1005', 'Rojo Metálico', 12300.00, 100.00, 1150.00),
-(2, 2, 1, 'VINHILUX20240006', 'HFF6620', 'MOT-HIL-2006', 'Blanco', 8400.00, 100.00, NULL),
-(3, 1, 4, 'VINTUCSON20230007', 'HGG7730', 'MOT-TUC-3007', 'Plateado', 42100.00, 25.00, NULL),
-(4, 2, 2, 'VINSENTRA20220008', 'HHH8840', 'MOT-SEN-4008', 'Gris Oscuro', 27600.00, 80.00, NULL);
+(1, 1, 1, 'VINCOROLLA20230001', 'HAA1021', 'MOT-COR-1001', 'Blanco Perla', 24500.00, 100.00, NULL, 'https://images.unsplash.com/photo-1744804166135-ee25510e4a51?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'),
+(2, 1, 1, 'VINHILUX20240002', 'HBB4092', 'MOT-HIL-2002', 'Gris Plata', 15200.00, 75.00, 1950.00, 'https://images.unsplash.com/photo-1559416523-140ddc3d238c?q=80&w=851&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'),
+(3, 2, 1, 'VINTUCSON20230003', 'HCC7783', 'MOT-TUC-3003', 'Negro', 18900.00, 100.00, NULL, 'https://images.unsplash.com/photo-1575090536203-2a6193126514?q=80&w=871&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'),
+(4, 1, 3, 'VINSENTRA20220004', 'HDD3154', 'MOT-SEN-4004', 'Azul Marino', 31000.00, 50.00, NULL, 'https://images.unsplash.com/photo-1611312752514-9439fdba223d?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'),
+(1, 2, 1, 'VINCOROLLA20230005', 'HEE5510', 'MOT-COR-1005', 'Rojo Metálico', 12300.00, 100.00, 1150.00, null),
+(2, 2, 1, 'VINHILUX20240006', 'HFF6620', 'MOT-HIL-2006', 'Blanco', 8400.00, 100.00, NULL, 'https://images.unsplash.com/photo-1758393605683-e28bb39d8917?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'),
+(3, 1, 4, 'VINTUCSON20230007', 'HGG7730', 'MOT-TUC-3007', 'Plateado', 42100.00, 25.00, NULL, 'https://images.unsplash.com/photo-1646029642262-022158ff5794?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'),
+(4, 2, 2, 'VINSENTRA20220008', 'HHH8840', 'MOT-SEN-4008', 'Gris Oscuro', 27600.00, 80.00, NULL, 'https://images.unsplash.com/photo-1581540222194-0def2dda95b8?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D');
 
 -- 4. Clientes vinculados a su id_Usuario correspondiente (usando subconsulta por correo_Acceso)
 INSERT INTO Clientes (
